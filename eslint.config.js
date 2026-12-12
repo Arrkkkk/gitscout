@@ -13,7 +13,7 @@ const PARENT_IMPORT = {
 
 // One-way imports: shared folders, then features, then routes.
 const SHARED_FILES = [
-  "src/{api,components,config,constants,helpers,hooks,i18n,lib,providers,schemas,stores,styles,test,types}/**/*.{ts,tsx}",
+  "src/{api,server,components,config,constants,helpers,hooks,i18n,lib,providers,schemas,stores,styles,test,types}/**/*.{ts,tsx}",
   "src/env.ts"
 ]
 const SHARED_IMPORT = {

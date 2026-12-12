@@ -7,18 +7,18 @@ import {
   updateAccountBirthDate,
   updateAccountCountry,
   updateAccountProfileDetails
-} from "@/api/account-store"
-import { requireEligibleViewer, requireViewer } from "@/api/viewer-guard"
+} from "@/server/account-store.server"
+import { requireEligibleViewer, requireViewer } from "@/server/viewer-guard.server"
 import { startStub } from "@/test/server-fn"
 
 vi.mock("@tanstack/react-start", () => startStub)
 vi.mock("@/lib/cdn-cache", () => ({ purgePlayerPages: vi.fn() }))
-vi.mock("@/api/list-cache", () => ({ markListStale: vi.fn() }))
-vi.mock("@/api/viewer-guard", () => ({
+vi.mock("@/server/list-cache.server", () => ({ markListStale: vi.fn() }))
+vi.mock("@/server/viewer-guard.server", () => ({
   requireViewer: vi.fn(),
   requireEligibleViewer: vi.fn()
 }))
-vi.mock("@/api/account-store", () => ({
+vi.mock("@/server/account-store.server", () => ({
   dismissAccountProfileSetup: vi.fn(),
   updateAccountBirthDate: vi.fn(),
   updateAccountCountry: vi.fn(),

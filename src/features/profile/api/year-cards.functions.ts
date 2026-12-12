@@ -5,7 +5,7 @@ import type { YearCard } from "@/types/year-card.types"
 
 import { getCurrentViewer } from "@/lib/auth.functions"
 
-import { getYearEndCards } from "@/api/year-card-store"
+import { getYearEndCards } from "@/server/year-card-store.server"
 
 /** The signed-in person's kept year-end cards; never cached between people. */
 export const getMyYearCards = createServerFn({ method: "GET" }).handler(

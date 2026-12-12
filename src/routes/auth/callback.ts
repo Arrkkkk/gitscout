@@ -17,7 +17,10 @@ import { localizedUrl } from "@/helpers/localized-url"
 import { loginReturnPath } from "@/helpers/login-return"
 import { loginErrorFor, readCallback } from "@/helpers/sign-in-outcome"
 
-import { NotPersonalAccountError, syncGithubAccount } from "@/features/account/api/sync-account.api"
+import {
+  NotPersonalAccountError,
+  syncGithubAccount
+} from "@/features/account/server/sync-account.server"
 import { baseLocale, locales } from "@/paraglide/runtime.js"
 
 const placementSchema = z.enum(SIGN_IN_PLACEMENTS).optional().catch(undefined)

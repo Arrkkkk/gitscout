@@ -31,9 +31,9 @@ import { companyLogo, companyNames, pickCompanyLabel } from "@/helpers/company/c
 import { canSeeCompanyRace } from "@/helpers/company/company-race"
 import { daysLeft, monthStart, rankMembers } from "@/helpers/league-month"
 
-import { getCompanyPlayerRows, getFriendLeagueRows } from "@/api/company-store"
-import { cachedPlayers } from "@/api/list-cache"
 import { usesSampleData } from "@/env.server"
+import { getCompanyPlayerRows, getFriendLeagueRows } from "@/server/company-store.server"
+import { cachedPlayers } from "@/server/list-cache.server"
 
 /**
  * Company points come from calendars that refresh daily at best, so the companies and friend leagues are read together

@@ -7,15 +7,15 @@ import {
   insertLeagueMember,
   removeLeague,
   removeLeagueMember
-} from "@/api/league-store"
-import { requireViewer } from "@/api/viewer-guard"
+} from "@/server/league-store.server"
+import { requireViewer } from "@/server/viewer-guard.server"
 import { startStub } from "@/test/server-fn"
 
 vi.mock("@tanstack/react-start", () => startStub)
 vi.mock("@tanstack/react-start/server", () => ({ setResponseHeader: vi.fn() }))
 vi.mock("@/lib/auth.functions", () => ({ getCurrentViewer: vi.fn() }))
-vi.mock("@/api/viewer-guard", () => ({ requireViewer: vi.fn() }))
-vi.mock("@/api/league-store", () => ({
+vi.mock("@/server/viewer-guard.server", () => ({ requireViewer: vi.fn() }))
+vi.mock("@/server/league-store.server", () => ({
   areMonthPointsFinal: vi.fn(),
   claimStaleMonths: vi.fn(),
   getLeagueChampions: vi.fn(),

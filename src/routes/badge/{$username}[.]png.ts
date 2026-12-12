@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { badgeCardSizeSchema, badgeLocaleSchema } from "@/schemas/badge.schema"
 
-import { playerBadgeCardResponse } from "@/features/og/api/badge-card.api"
+import { playerBadgeCardResponse } from "@/features/og/server/badge-card.server"
 
 /**
  * The README card badge: `?size=medium` (default) or `?size=full`, language chosen with `?lang=tr`.

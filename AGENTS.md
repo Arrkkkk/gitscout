@@ -53,7 +53,9 @@ Every merge to `master` triggers a paid Vercel production build, so merges are b
 
 Project additions to the ViraStack `architecture` rule, until the rule itself covers them.
 
-- A feature is one page or one route group: `home`, `profile`, `account`, `leaderboard`, `league`, `duel`, `recap`, `about`, plus `og` (share and badge images) and `jobs` (cron). A new page opens a new feature; never grow one feature into the whole site.
+- A feature is the largest meaningful domain (`profile`, `account`, `leaderboard`, `league`, `duel`, `recap`, `og`, `jobs`), not a page: a route may compose several features. New work joins the domain it belongs to or opens a new one; never grow one feature into the whole site.
 - Code used by two or more features moves to the shared `src/` folders, grouped in subfolders when a topic has several files (`src/components/shared/player/`, `src/helpers/scoring/`).
-- `src/api/`: server code shared by features (database stores, caches, server functions). The shared counterpart of a feature's `api/` folder; the only folder added to the ViraStack tree.
-- `eslint.config.js` enforces the boundaries: a feature never imports another feature, and the shared folders (`src/api` included) never import a feature. Suite-wide tests in `src/test` may read several features.
+- `api/` and `server/`, both in a feature and in `src/`:
+  - `api/`: what the browser side calls: `*.queries.ts` (TanStack Query options), `*.functions.ts` (`createServerFn`) and query keys. Hooks and components import only these.
+  - `server/`: server-only code (database stores, caches, GitHub requests, image rendering, cron work), every file named `*.server.ts(x)`. TanStack Start's import protection keeps `*.server.*` out of the browser bundle: a production build fails on such an import. Only server function handlers, server routes and other server files import them.
+- `eslint.config.js` enforces the boundaries: a feature never imports another feature, and the shared folders (`src/api` and `src/server` included) never import a feature. Suite-wide tests in `src/test` may read several features.

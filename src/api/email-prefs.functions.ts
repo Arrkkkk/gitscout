@@ -6,8 +6,8 @@ import type { EmailPrefs } from "@/schemas/email-prefs.schema"
 
 import { getCurrentViewer } from "@/lib/auth.functions"
 
-import { getAccountEmailPrefs, setAccountEmailPrefs } from "@/api/account-store"
-import { requireViewer } from "@/api/viewer-guard"
+import { getAccountEmailPrefs, setAccountEmailPrefs } from "@/server/account-store.server"
+import { requireViewer } from "@/server/viewer-guard.server"
 
 /** The signed-in owner's email choices; null when signed out. */
 export const getEmailPrefs = createServerFn({ method: "GET" }).handler(

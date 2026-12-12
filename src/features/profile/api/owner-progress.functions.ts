@@ -4,7 +4,7 @@ import { setResponseHeader } from "@tanstack/react-start/server"
 import { getCurrentViewer } from "@/lib/auth.functions"
 
 import { topPercent } from "@/features/profile/helpers/top-percent"
-import { getOwnerActivity } from "@/api/player-activity-store"
+import { getOwnerActivity } from "@/server/player-activity-store.server"
 
 /** What the owner's panel on their profile compares with: the last stored measurement and recent views. */
 export type OwnerProgress = {

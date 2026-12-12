@@ -2,9 +2,9 @@ import { screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { BIRTHDAY_OVR } from "@/helpers/birthday"
+import { sampleListPlayers } from "@/helpers/sample-data"
 
 import { HomeSpecialCards } from "@/features/home/components/HomeSpecialCards"
-import { sampleListPlayers } from "@/api/sample-store"
 import { renderWithProviders } from "@/test/render"
 
 function renderSpecialCards(player = sampleListPlayers()[0] ?? null) {

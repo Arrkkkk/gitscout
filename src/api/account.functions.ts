@@ -13,9 +13,9 @@ import {
   updateAccountBirthDate,
   updateAccountCountry,
   updateAccountProfileDetails
-} from "@/api/account-store"
-import { markListStale } from "@/api/list-cache"
-import { requireEligibleViewer, requireViewer } from "@/api/viewer-guard"
+} from "@/server/account-store.server"
+import { markListStale } from "@/server/list-cache.server"
+import { requireEligibleViewer, requireViewer } from "@/server/viewer-guard.server"
 
 /** Country changes by the same person are at least this many seconds apart. */
 const COUNTRY_UPDATE_INTERVAL_SECONDS = 10

@@ -3,8 +3,9 @@ import type { ReactNode } from "react"
 import { render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { sampleListPlayers } from "@/helpers/sample-data"
+
 import { SignInPanel } from "@/components/shared/account/SignInPanel"
-import { sampleListPlayers } from "@/api/sample-store"
 import * as m from "@/paraglide/messages.js"
 
 const sample = sampleListPlayers()[0] ?? null

@@ -7,7 +7,7 @@ import { featuredOrder } from "@/helpers/featured-players"
 import { countPlayerCountries } from "@/helpers/player-country"
 import { verifiedExamples } from "@/helpers/verified-examples"
 
-import { cachedList } from "@/api/list-cache"
+import { cachedList } from "@/server/list-cache.server"
 
 /** Cards sent with the page; "Another card" cycles through them, as on the home page. */
 const FEATURED_LIMIT = 12

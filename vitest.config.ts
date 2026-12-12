@@ -1,7 +1,11 @@
 import viteReact from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 
-const SERVER_TESTS = ["src/features/*/api/**/*.test.{ts,tsx}", "src/api/**/*.test.{ts,tsx}"]
+const SERVER_TESTS = [
+  "src/api/**/*.test.{ts,tsx}",
+  "src/server/**/*.test.{ts,tsx}",
+  "src/features/*/{api,server}/**/*.test.{ts,tsx}"
+]
 
 export default defineConfig({
   plugins: [viteReact()],

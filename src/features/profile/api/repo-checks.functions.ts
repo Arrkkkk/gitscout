@@ -7,7 +7,7 @@ import { documenterNeed, repoChecks } from "@/helpers/repo-checks"
 import type { RepoReport } from "@/helpers/repo-checks"
 import { sameLogin } from "@/helpers/same-login"
 
-import { getOwnedRepoFields } from "@/api/player-store"
+import { getOwnedRepoFields } from "@/server/player-store.server"
 
 /** The repo checklist, only for the profile's signed-in owner; anyone else gets an empty report. */
 export const getRepoChecks = createServerFn({ method: "GET" })

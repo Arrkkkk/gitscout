@@ -5,9 +5,9 @@ import { z } from "zod"
 import { getCurrentViewer } from "@/lib/auth.functions"
 import { purgePlayerPages } from "@/lib/cdn-cache"
 
-import { getAccountAiToolsHidden, setAccountAiToolsHidden } from "@/api/account-store"
-import { markListStale } from "@/api/list-cache"
-import { requireEligibleViewer } from "@/api/viewer-guard"
+import { getAccountAiToolsHidden, setAccountAiToolsHidden } from "@/server/account-store.server"
+import { markListStale } from "@/server/list-cache.server"
+import { requireEligibleViewer } from "@/server/viewer-guard.server"
 
 /** Whether the signed-in, verified owner hid the AI assist card; null when signed out or not verified. */
 export const getAiToolsHidden = createServerFn({ method: "GET" }).handler(

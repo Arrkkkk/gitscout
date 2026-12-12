@@ -6,8 +6,8 @@ import type { ListPlayer } from "@/types/player.types"
 import { getCurrentViewer } from "@/lib/auth.functions"
 import { toListPlayer } from "@/helpers/list-player"
 
-import { cachedPlayers } from "@/api/list-cache"
-import { getScoredPlayer } from "@/api/player-store"
+import { cachedPlayers } from "@/server/list-cache.server"
+import { getScoredPlayer } from "@/server/player-store.server"
 
 /** Who is looking at the recap link: nobody, or the signed-in person with their card when they have one. */
 export type SeasonEntry = { login: string; card: ListPlayer | null } | null

@@ -20,14 +20,14 @@ import { playerCountry } from "@/helpers/player-country"
 import { rankChanges } from "@/helpers/scoring/rank-change"
 import { matchesPlayer } from "@/helpers/search-text"
 
+import { locales } from "@/paraglide/runtime.js"
 import {
   cachedList,
   cachedPlayers,
   cachedRankBaseline,
   cachedTrends,
   cachedViews
-} from "@/api/list-cache"
-import { locales } from "@/paraglide/runtime.js"
+} from "@/server/list-cache.server"
 
 const HOUR_MS = 60 * 60_000
 

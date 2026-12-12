@@ -30,11 +30,11 @@ import {
   cachedPlayers,
   cachedRises,
   cachedSnapshotRatings
-} from "@/api/list-cache"
-import { cachedProfile } from "@/api/profile-cache"
-import { cachedFrozenSeason, cachedSeasonFacts } from "@/api/season-cache"
-import { freezeSeason } from "@/api/season-freeze.api"
-import { getSeasonFacts } from "@/api/season-store"
+} from "@/server/list-cache.server"
+import { cachedProfile } from "@/server/profile-cache.server"
+import { cachedFrozenSeason, cachedSeasonFacts } from "@/server/season-cache.server"
+import { freezeSeason } from "@/server/season-freeze.server"
+import { getSeasonFacts } from "@/server/season-store.server"
 
 /**
  * The first `limit` players of the cached list and the data's timestamp; for the public `/api/top.json`.

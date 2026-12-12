@@ -4,10 +4,10 @@ import { FileText } from "lucide-react"
 
 import type { BadgeLocale } from "@/schemas/badge.schema"
 
+import { sampleListPlayers } from "@/helpers/sample-data"
 import { playerBadgeSize, playerBadgeSvg, svgDataUri } from "@/helpers/scoring/player-badge"
 
 import { BadgeCardPreview } from "@/components/shared/BadgeCardPreview"
-import { sampleListPlayers } from "@/api/sample-store"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 

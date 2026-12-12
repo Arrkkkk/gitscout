@@ -19,7 +19,8 @@ import {
   rankMembers
 } from "@/helpers/league-month"
 
-import { fetchCalendars } from "@/api/get-github-data.api"
+import { findListPlayers } from "@/api/player-list.functions"
+import { fetchCalendars } from "@/server/get-github-data.server"
 import {
   areMonthPointsFinal,
   claimStaleMonths,
@@ -33,10 +34,9 @@ import {
   removeLeagueMember,
   saveLeagueChampions,
   saveMonthPoints
-} from "@/api/league-store"
-import type { LeagueRow } from "@/api/league-store"
-import { findListPlayers } from "@/api/player-list.functions"
-import { requireViewer } from "@/api/viewer-guard"
+} from "@/server/league-store.server"
+import type { LeagueRow } from "@/server/league-store.server"
+import { requireViewer } from "@/server/viewer-guard.server"
 
 type Member = LeagueRow["members"][number]
 

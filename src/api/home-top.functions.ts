@@ -42,7 +42,7 @@ import {
   cachedSnapshotRatings,
   cachedTrends,
   cachedWeekRises
-} from "@/api/list-cache"
+} from "@/server/list-cache.server"
 
 const HOUR_MS = 60 * 60_000
 
