@@ -6,7 +6,7 @@ type RescoreResult = { status: "done" | "out-of-time" | "failed"; rescored: numb
 
 /**
  * Rescores cards left behind by a formula change, batch by batch, until none is left or the time is up.
- * An error doesn't stop the rest of the hourly job: it is logged and the next run tries again.
+ * An error doesn't stop the rest of the refresh job: it is logged and the next run tries again.
  */
 export async function rescoreOutdatedPlayers(
   clock: () => number = Date.now

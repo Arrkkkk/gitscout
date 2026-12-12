@@ -52,7 +52,7 @@ describe("refreshStalePlayers", () => {
     expect(getStaleLogins).toHaveBeenCalledWith(REFRESH.maxPerRun, before, before)
   })
 
-  it("onaylı kartları bir gün, diğerlerini bir hafta sonra eskimiş sayar", async () => {
+  it("counts verified cards stale from the start of the UTC day, the rest after maxAgeDays", async () => {
     vi.mocked(getStaleLogins).mockResolvedValue([])
     const now = Date.parse("2026-12-06T12:00:00Z")
     const day = 24 * 60 * 60_000
@@ -62,7 +62,7 @@ describe("refreshStalePlayers", () => {
     expect(getStaleLogins).toHaveBeenCalledWith(
       REFRESH.maxPerRun,
       new Date(now - REFRESH.maxAgeDays * day),
-      new Date(now - REFRESH.verifiedMaxAgeDays * day)
+      new Date("2026-12-06T00:00:00Z")
     )
   })
 

@@ -38,6 +38,7 @@ export function HeroCardEntry({ source }: { source: CardRequestSource }) {
       source={source}
       variant="command"
       submitLabel={own ? m.home_other_card_submit() : undefined}
+      autoFocus={lookingUp}
     />
   )
 }

@@ -166,8 +166,10 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
     shownOccasion ? `gitscout-${username}-${shownOccasion}` : `gitscout-${username}`
   )
 
+  // Pinned to UTC: the server renders in UTC and the browser in the visitor's zone, so a card refreshed
+  // near midnight would print two different days and break hydration (React #418).
   const updatedLabel = m.last_updated({
-    date: new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium" }).format(
+    date: new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeZone: "UTC" }).format(
       new Date(player.fetchedAt)
     )
   })

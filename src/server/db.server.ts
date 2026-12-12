@@ -27,7 +27,7 @@ export function getDb(): postgres.Sql {
 let refreshClient: postgres.Sql | null = null
 
 /**
- * Used only by the weekly refresh job. The `gitscout_refresher` role can read and update the raw data;
+ * Used only by the refresh job (`/api/cron/refresh`). The `gitscout_refresher` role can read and update the raw data;
  * it has no insert or delete rights. The site's normal requests never touch this connection.
  */
 export function getRefreshDb(): postgres.Sql {

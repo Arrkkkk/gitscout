@@ -147,29 +147,26 @@ describe("freezeClosedSeasons", () => {
 
   it("waits for the year's last refresh before freezing anything", async () => {
     vi.mocked(pendingCatchUp).mockResolvedValueOnce(30)
-    const result = await freezeClosedSeasons(2026, { hourly: false, clock: () => RUSH })
+    const result = await freezeClosedSeasons(2026, { clock: () => RUSH })
     expect(result.waiting).toBe(30)
     expect(getUnfrozenLogins).not.toHaveBeenCalled()
   })
 
   it("skips the database entirely while the season is open", async () => {
     const result = await freezeClosedSeasons(2026, {
-      hourly: true,
       clock: () => Date.parse("2026-12-31T23:59:00Z")
     })
     expect(result.frozen).toEqual([])
     expect(getUnfrozenLogins).not.toHaveBeenCalled()
   })
 
-  it("freezes on every run on the first day, but only hourly after it", async () => {
+  it("freezes more players a run on the first day than later in January", async () => {
     vi.mocked(getUnfrozenLogins).mockResolvedValue([])
-    await freezeClosedSeasons(2026, { hourly: false, clock: () => RUSH })
+    await freezeClosedSeasons(2026, { clock: () => RUSH })
     expect(getUnfrozenLogins).toHaveBeenCalledWith(2026, 120)
 
     vi.mocked(getUnfrozenLogins).mockClear()
-    await freezeClosedSeasons(2026, { hourly: false, clock: () => LATER })
-    expect(getUnfrozenLogins).not.toHaveBeenCalled()
-    await freezeClosedSeasons(2026, { hourly: true, clock: () => LATER })
+    await freezeClosedSeasons(2026, { clock: () => LATER })
     expect(getUnfrozenLogins).toHaveBeenCalledWith(2026, 40)
   })
 
@@ -183,7 +180,7 @@ describe("freezeClosedSeasons", () => {
           batch.filter((login) => login !== "p3").map((login, index) => [login, calendar(index)])
         )
     )
-    const result = await freezeClosedSeasons(2026, { hourly: false, clock: () => RUSH })
+    const result = await freezeClosedSeasons(2026, { clock: () => RUSH })
     expect(fetchSeasonCalendars).toHaveBeenCalledTimes(2)
     expect(vi.mocked(fetchSeasonCalendars).mock.calls[0]?.[0]).toHaveLength(10)
     expect(result.failed).toEqual(["p3"])
@@ -196,7 +193,7 @@ describe("freezeClosedSeasons", () => {
     vi.mocked(fetchSeasonCalendars)
       .mockImplementationOnce(async (batch) => new Map(batch.map((login) => [login, calendar(1)])))
       .mockRejectedValueOnce(new GithubError("limit", "rate-limit"))
-    const result = await freezeClosedSeasons(2026, { hourly: false, clock: () => RUSH })
+    const result = await freezeClosedSeasons(2026, { clock: () => RUSH })
     expect(result.frozen).toHaveLength(10)
     expect(result.failed).toHaveLength(10)
     expect(result.skipped).toBe(5)

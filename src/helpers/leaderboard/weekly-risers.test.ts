@@ -32,7 +32,7 @@ describe("weeklyRisers", () => {
   })
 
   it("names the next monthly snapshot after an off-schedule one", () => {
-    expect(weeklyRisers(rises, []).nextAt).toBe("2027-01-01T12:00:00.000Z")
+    expect(weeklyRisers(rises, []).nextAt).toBe("2027-01-01T00:00:00.000Z")
   })
 
   it("has no next date before the first snapshot", () => {

@@ -22,9 +22,9 @@ type YearEndResult =
 const PERSIST_YEAR_END = !import.meta.env.DEV
 
 /**
- * Keeps every player's card once their year ends. Called by the hourly job; costs a single date check for
+ * Keeps every player's card once their year ends. Called by the refresh job; costs a single date check for
  * all but one day a year. While some card still carries an older formula it waits for the next run, so the
- * year is never kept with mixed formulas; while the month-end refresh still has cards to go it waits for them. A failure is logged and retried on the next run.
+ * year is never kept with mixed formulas; while 1 January's refresh still has cards to go it waits for them. A failure is logged and retried on the next run.
  */
 export async function captureYearEndCards(
   clock: () => number = Date.now,

@@ -49,6 +49,8 @@ type AddPlayerFormProps = {
   submitLabel?: string
   /** A second button beside the submit one, such as leaving the search; only the default variant shows it. */
   secondaryAction?: ReactNode
+  /** Focuses the field on mount, for a search the person just opened on purpose. */
+  autoFocus?: boolean
 }
 
 export function AddPlayerForm({
@@ -58,7 +60,8 @@ export function AddPlayerForm({
   variant = "default",
   destination = "card",
   submitLabel = m.add_submit(),
-  secondaryAction
+  secondaryAction,
+  autoFocus = false
 }: AddPlayerFormProps) {
   const navigate = useNavigate()
   const storySource = useRecapStorySource()
@@ -150,6 +153,7 @@ export function AddPlayerForm({
                 <Input
                   {...field}
                   id={field.name}
+                  autoFocus={autoFocus}
                   placeholder={m.add_placeholder_handle()}
                   autoComplete="off"
                   autoCapitalize="none"
