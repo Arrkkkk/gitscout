@@ -6,9 +6,9 @@ import { siteConfig } from "@/config/site.config"
 import { ogVersion } from "@/helpers/card/og-version"
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { DuelNotFound } from "@/features/duel/components/DuelNotFound"
-import { DuelSkeleton } from "@/features/duel/components/DuelSkeleton"
-import { DuelView } from "@/features/duel/components/DuelView"
+import { DuelNotFound } from "@/features/duels/components/DuelNotFound"
+import { DuelSkeleton } from "@/features/duels/components/DuelSkeleton"
+import { DuelView } from "@/features/duels/components/DuelView"
 import { playerQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 

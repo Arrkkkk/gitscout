@@ -6,7 +6,7 @@ import { pageMeta } from "@/config/seo.config"
 import { hreflangLinks } from "@/helpers/localized-url"
 
 import { SpecialCardsSkeleton } from "@/components/shared/SpecialCardsSkeleton"
-import { GithubStarsPage } from "@/features/profile/components/GithubStarsPage"
+import { GithubStarsPage } from "@/features/players/components/GithubStarsPage"
 import { playersByLoginQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 

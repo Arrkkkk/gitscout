@@ -18,9 +18,9 @@ import {
   imageCacheHeader,
   INCOMPLETE_IMAGE_CACHE_CONTROL
 } from "@/features/og/server/image-cache.server"
+import { runWithLocale } from "@/features/og/server/locale-scope.server"
 import { loadAvatar, redirectTo } from "@/features/og/server/og-image.server"
-import { getBadgePlayer } from "@/api/players.functions"
-import { runWithLocale } from "@/server/locale-scope.server"
+import { getBadgePlayer } from "@/server/player-reads.server"
 
 /** Drawn at 2x so it stays sharp on retina screens in a README; Markdown `width` scales it down. */
 const SCALE = 2

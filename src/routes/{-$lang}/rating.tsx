@@ -4,8 +4,8 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { RatingPage } from "@/features/profile/components/RatingPage"
-import { DEFAULT_EXAMPLE_LOGIN } from "@/features/profile/helpers/worked-example"
+import { RatingPage } from "@/features/players/components/RatingPage"
+import { DEFAULT_EXAMPLE_LOGIN } from "@/features/players/helpers/worked-example"
 import { playerQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 

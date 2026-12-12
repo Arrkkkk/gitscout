@@ -4,9 +4,9 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { CompanyLeagueNotFound } from "@/features/league/components/CompanyLeagueNotFound"
-import { CompanyLeaguePage } from "@/features/league/components/CompanyLeaguePage"
-import { LeagueBoardSkeleton } from "@/features/league/components/LeagueBoardSkeleton"
+import { CompanyLeagueNotFound } from "@/features/leagues/components/CompanyLeagueNotFound"
+import { CompanyLeaguePage } from "@/features/leagues/components/CompanyLeaguePage"
+import { LeagueBoardSkeleton } from "@/features/leagues/components/LeagueBoardSkeleton"
 import { companyLeagueQueryOptions } from "@/api/league.queries"
 import * as m from "@/paraglide/messages.js"
 

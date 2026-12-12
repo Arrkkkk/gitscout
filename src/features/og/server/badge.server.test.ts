@@ -3,13 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { ListPlayer } from "@/types/player.types"
 
 import { playerBadgeResponse } from "@/features/og/server/badge.server"
-import { getBadgePlayer } from "@/api/players.functions"
+import { getBadgePlayer } from "@/server/player-reads.server"
 
-vi.mock("@/api/players.functions", () => ({
+vi.mock("@/server/player-reads.server", () => ({
   getBadgePlayer: vi.fn()
 }))
-vi.mock("@/api/home-top.functions", () => ({}))
-vi.mock("@/api/player-list.functions", () => ({}))
 
 const stat = (key: string, value: number) => ({ key, value })
 

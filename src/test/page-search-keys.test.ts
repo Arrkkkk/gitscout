@@ -4,9 +4,9 @@ import { homeSearchSchema, leaderboardPageSearchSchema } from "@/schemas/leaderb
 
 import { pageSearchKeys } from "@/helpers/cacheable-page"
 
-import { duelSearchSchema } from "@/features/duel/schemas/duel-search.schema"
-import { specialCardsSearchSchema } from "@/features/profile/schemas/special-cards-search.schema"
-import { seasonSearchSchema } from "@/features/recap/schemas/season-search.schema"
+import { duelSearchSchema } from "@/features/duels/schemas/duel-search.schema"
+import { specialCardsSearchSchema } from "@/features/players/schemas/special-cards-search.schema"
+import { seasonSearchSchema } from "@/features/recaps/schemas/season-search.schema"
 
 // The redirect that drops unknown query keys must never drop one a page reads.
 describe("pageSearchKeys", () => {

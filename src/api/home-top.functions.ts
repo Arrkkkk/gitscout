@@ -1,5 +1,5 @@
 import { notFound } from "@tanstack/react-router"
-import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
+import { createServerFn } from "@tanstack/react-start"
 import { z } from "zod"
 
 import type {
@@ -7,31 +7,21 @@ import type {
   ListPlayer,
   RisersPageData,
   Top,
-  TopEntry,
   TopHub,
   TopProgress,
-  TopSubject,
   WeeklyRisers
 } from "@/types/player.types"
-import {
-  COUNTRY_PAGE_MIN,
-  TOP_PAGE_LIMIT,
-  UPCOMING_LIMIT,
-  UPCOMING_MIN
-} from "@/constants/country-pages.constants"
+import { COUNTRY_PAGE_MIN, UPCOMING_LIMIT, UPCOMING_MIN } from "@/constants/country-pages.constants"
 import { EXAMPLE_LOGINS, TR_DUEL_SAMPLE_LOGINS } from "@/constants/example-players.constants"
-import { LANGUAGE_PAGE_MIN, LANGUAGE_SLUGS } from "@/constants/language.constants"
+import { LANGUAGE_PAGE_MIN } from "@/constants/language.constants"
 import { risersSearchSchema } from "@/schemas/risers-search.schema"
 
 import { specialSample } from "@/helpers/card/special-sample"
 import { featuredOrder } from "@/helpers/featured-players"
-import { countryFromSlug, countrySlug, playersByCountry } from "@/helpers/leaderboard/country-pages"
-import { countrySummary } from "@/helpers/leaderboard/country-summary"
 import { liveRisers } from "@/helpers/leaderboard/live-risers"
 import { weekId } from "@/helpers/leaderboard/riser-weeks"
 import { weeklyRisers } from "@/helpers/leaderboard/weekly-risers"
 import { countPlayerCountries, playerCountry } from "@/helpers/player-country"
-import { languageFromSlug, playersByLanguage } from "@/helpers/player-language"
 
 import { cacheServerFnAnswer, LIST_ANSWER_SECONDS } from "@/server/cdn-cache.server"
 import {
@@ -43,6 +33,8 @@ import {
   cachedTrends,
   cachedWeekRises
 } from "@/server/list-cache.server"
+import { countryGroups, findTop, languageGroups, topEntries } from "@/server/top-pages.server"
+import type { TopGroup } from "@/server/top-pages.server"
 
 const HOUR_MS = 60 * 60_000
 
@@ -150,39 +142,6 @@ export const getRisers = createServerFn({ method: "GET" })
     return page(newest, latest ? weekId(latest.takenAt) : null, false)
   })
 
-type TopGroup = TopSubject & { slug: string; min: number; players: ListPlayer[] }
-
-const countryGroups = (players: ListPlayer[]): TopGroup[] =>
-  [...playersByCountry(players)].map(([country, group]) => ({
-    kind: "country",
-    country,
-    slug: countrySlug(country),
-    min: COUNTRY_PAGE_MIN,
-    players: group
-  }))
-
-const languageGroups = (players: ListPlayer[]): TopGroup[] =>
-  [...playersByLanguage(players)].map(([language, group]) => ({
-    kind: "language",
-    language,
-    slug: LANGUAGE_SLUGS[language],
-    min: LANGUAGE_PAGE_MIN,
-    players: group
-  }))
-
-/** Groups big enough for a page, biggest first. */
-const openGroups = (groups: TopGroup[]): TopGroup[] =>
-  groups
-    .filter((group) => group.players.length >= group.min)
-    .sort((a, b) => b.players.length - a.players.length)
-
-/** Open groups as hub entries: name, size and the number one. */
-const topEntries = (groups: TopGroup[]): TopEntry[] =>
-  openGroups(groups).flatMap(({ players: group, min: _min, ...rest }) => {
-    const [leader] = group
-    return leader ? [{ ...rest, total: group.length, leader }] : []
-  })
-
 /** Countries and languages with their own page, each with those closest to one, for the "top developers" hub. */
 export const getTopHub = createServerFn({ method: "GET" }).handler(async (): Promise<TopHub> => {
   const players = await cachedPlayers()
@@ -205,47 +164,6 @@ export const getTopHub = createServerFn({ method: "GET" }).handler(async (): Pro
   }
 })
 
-/** The country or language behind a `/top/…` segment; their segments never overlap. */
-function topGroupFromSlug(slug: string, players: ListPlayer[]): TopGroup | null {
-  const country = countryFromSlug(slug)
-  if (country) {
-    return {
-      kind: "country",
-      country,
-      slug: countrySlug(country),
-      min: COUNTRY_PAGE_MIN,
-      players: playersByCountry(players).get(country) ?? []
-    }
-  }
-  const language = languageFromSlug(slug)
-  if (!language) return null
-  return {
-    kind: "language",
-    language,
-    slug: LANGUAGE_SLUGS[language],
-    min: LANGUAGE_PAGE_MIN,
-    players: playersByLanguage(players).get(language) ?? []
-  }
-}
-
-/**
- * One top page's data by its URL segment, or null for an unknown segment. Server-only so the page and its
- * link preview image read the same cached list.
- */
-export const findTop = createServerOnlyFn(async (slug: string): Promise<Top | null> => {
-  const group = topGroupFromSlug(slug, await cachedPlayers())
-  if (!group) return null
-  const { players, ...rest } = group
-  return {
-    ...rest,
-    unlocked: players.length >= group.min,
-    ...countrySummary(players),
-    players: players
-      .slice(0, TOP_PAGE_LIMIT)
-      .map((player, index) => ({ ...player, rank: index + 1 }))
-  }
-})
-
 /** One country's or language's page by its URL segment; an unknown segment is a 404. */
 export const getTop = createServerFn({ method: "GET" })
   .validator(z.object({ slug: z.string().max(60) }))
@@ -254,11 +172,3 @@ export const getTop = createServerFn({ method: "GET" })
     if (!top) throw notFound()
     return top
   })
-
-/** URL segments of the countries and languages that have a page, for the sitemap. */
-export const getTopPageSlugs = createServerOnlyFn(async (): Promise<string[]> => {
-  const players = await cachedPlayers()
-  return openGroups([...countryGroups(players), ...languageGroups(players)]).map(
-    (group) => group.slug
-  )
-})

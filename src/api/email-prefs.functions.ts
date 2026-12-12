@@ -4,9 +4,9 @@ import { setResponseHeader } from "@tanstack/react-start/server"
 import { emailPrefsInputSchema } from "@/schemas/email-prefs.schema"
 import type { EmailPrefs } from "@/schemas/email-prefs.schema"
 
-import { getCurrentViewer } from "@/api/auth.functions"
 import { getAccountEmailPrefs, setAccountEmailPrefs } from "@/server/account-store.server"
 import { requireViewer } from "@/server/viewer-guard.server"
+import { getCurrentViewer } from "@/server/viewer.server"
 
 /** The signed-in owner's email choices; null when signed out. */
 export const getEmailPrefs = createServerFn({ method: "GET" }).handler(

@@ -14,7 +14,7 @@ import { legoBadgeSvg, pixelBadgeSvg } from "@/features/og/helpers/style-badge-s
 import { loadAvatarCells } from "@/features/og/server/avatar-cells.server"
 import { badgeCacheHeaders } from "@/features/og/server/badge-cache.server"
 import { redirectTo } from "@/features/og/server/og-image.server"
-import { getBadgePlayer } from "@/api/players.functions"
+import { getBadgePlayer } from "@/server/player-reads.server"
 
 /**
  * Since usernames stay in READMEs for years, an unknown or invalid name also returns 200 and

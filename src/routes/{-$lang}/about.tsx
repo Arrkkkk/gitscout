@@ -5,9 +5,9 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { VerifiedBenefitList } from "@/features/account/components/VerifiedBenefitList"
-import { AboutPage } from "@/features/site/components/AboutPage"
-import { aboutFaqJsonLd } from "@/features/site/helpers/about-faq"
+import { VerifiedBenefitList } from "@/features/accounts/components/VerifiedBenefitList"
+import { AboutPage } from "@/features/content/components/AboutPage"
+import { aboutFaqJsonLd } from "@/features/content/helpers/about-faq"
 import { playersByLoginQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 

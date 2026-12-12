@@ -4,7 +4,7 @@ import type { Viewer } from "@/server/session.server"
 import { requireEligibleViewer, requireViewer } from "@/server/viewer-guard.server"
 
 const getCurrentViewer = vi.fn<() => Promise<Viewer | null>>()
-vi.mock("@/api/auth.functions", () => ({ getCurrentViewer: () => getCurrentViewer() }))
+vi.mock("@/server/viewer.server", () => ({ getCurrentViewer: () => getCurrentViewer() }))
 
 const viewer = (eligible: boolean) => ({ login: "octocat", eligible }) as Viewer
 

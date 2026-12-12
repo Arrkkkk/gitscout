@@ -2,20 +2,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ListPlayer } from "@/types/player.types"
 
-import { getCompanyLeagueSlugs } from "@/api/company-league.functions"
-import { getTopPageSlugs } from "@/api/home-top.functions"
+import { getCompanyLeagueSlugs } from "@/server/company-leagues.server"
 import { cachedPlayers } from "@/server/list-cache.server"
 import { sitemapResponse } from "@/server/sitemap.server"
+import { getTopPageSlugs } from "@/server/top-pages.server"
 
 vi.mock("@/server/list-cache.server", () => ({
   cachedPlayers: vi.fn()
 }))
 
-vi.mock("@/api/company-league.functions", () => ({
+vi.mock("@/server/company-leagues.server", () => ({
   getCompanyLeagueSlugs: vi.fn()
 }))
 
-vi.mock("@/api/home-top.functions", () => ({
+vi.mock("@/server/top-pages.server", () => ({
   getTopPageSlugs: vi.fn()
 }))
 

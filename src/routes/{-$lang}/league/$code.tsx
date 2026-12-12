@@ -5,9 +5,9 @@ import { siteConfig } from "@/config/site.config"
 
 import { dayStamp, ogVersion } from "@/helpers/card/og-version"
 
-import { LeagueNotFound } from "@/features/league/components/LeagueNotFound"
-import { LeaguePage } from "@/features/league/components/LeaguePage"
-import { LeaguePageSkeleton } from "@/features/league/components/LeaguePageSkeleton"
+import { LeagueNotFound } from "@/features/leagues/components/LeagueNotFound"
+import { LeaguePage } from "@/features/leagues/components/LeaguePage"
+import { LeaguePageSkeleton } from "@/features/leagues/components/LeaguePageSkeleton"
 import { leagueQueryOptions } from "@/api/league.queries"
 import * as m from "@/paraglide/messages.js"
 

@@ -11,15 +11,15 @@ import { profileJsonLd } from "@/helpers/seo-json-ld"
 
 import { AddPlayerForm } from "@/components/shared/AddPlayerForm"
 import { LostCard } from "@/components/shared/LostCard"
-import { PrivateContributionsTip } from "@/features/account/components/PrivateContributionsTip"
-import { PlayerDetail } from "@/features/profile/components/PlayerDetail"
-import { PlayerDetailSkeleton } from "@/features/profile/components/PlayerDetailSkeleton"
+import { PrivateContributionsTip } from "@/features/accounts/components/PrivateContributionsTip"
+import { PlayerDetail } from "@/features/players/components/PlayerDetail"
+import { PlayerDetailSkeleton } from "@/features/players/components/PlayerDetailSkeleton"
 import { playerQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 // Only a card's owner ever sees the setup, and it pulls the date picker and form code: visitors skip it.
 const ProfileSetup = lazy(() =>
-  import("@/features/account/components/ProfileSetup").then((module) => ({
+  import("@/features/accounts/components/ProfileSetup").then((module) => ({
     default: module.ProfileSetup
   }))
 )

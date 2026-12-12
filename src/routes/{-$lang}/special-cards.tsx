@@ -5,8 +5,8 @@ import { pageMeta } from "@/config/seo.config"
 import { hreflangLinks } from "@/helpers/localized-url"
 
 import { SpecialCardsSkeleton } from "@/components/shared/SpecialCardsSkeleton"
-import { SpecialCardsPage } from "@/features/profile/components/SpecialCardsPage"
-import { specialCardsSearchSchema } from "@/features/profile/schemas/special-cards-search.schema"
+import { SpecialCardsPage } from "@/features/players/components/SpecialCardsPage"
+import { specialCardsSearchSchema } from "@/features/players/schemas/special-cards-search.schema"
 import { specialCardsSampleQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 

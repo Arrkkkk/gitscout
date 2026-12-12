@@ -7,14 +7,12 @@ import { BADGE_CARD_SIZES } from "@/constants/badge.constants"
 import { renderOgPng } from "@/lib/og-image"
 
 import { playerBadgeCardResponse } from "@/features/og/server/badge-card.server"
-import { getBadgePlayer } from "@/api/players.functions"
+import { getBadgePlayer } from "@/server/player-reads.server"
 import { server } from "@/test/server"
 
-vi.mock("@/api/players.functions", () => ({
+vi.mock("@/server/player-reads.server", () => ({
   getBadgePlayer: vi.fn()
 }))
-vi.mock("@/api/home-top.functions", () => ({}))
-vi.mock("@/api/player-list.functions", () => ({}))
 
 vi.mock("@/lib/og-image", () => ({
   OG_FONT_FAMILY: "JetBrains Mono",

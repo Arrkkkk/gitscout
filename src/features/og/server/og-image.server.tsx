@@ -28,13 +28,12 @@ import {
   imageCacheHeader,
   INCOMPLETE_IMAGE_CACHE_CONTROL
 } from "@/features/og/server/image-cache.server"
-import { findTop } from "@/api/home-top.functions"
-import { findLeague } from "@/api/league.functions"
-import { findListPlayers } from "@/api/player-list.functions"
-import { loadSeasonReport } from "@/api/players.functions"
 import { getLocale } from "@/paraglide/runtime.js"
+import { findLeague } from "@/server/leagues.server"
 import { cachedList } from "@/server/list-cache.server"
+import { findListPlayers, loadSeasonReport } from "@/server/player-reads.server"
 import { getScoredPlayer } from "@/server/player-store.server"
+import { findTop } from "@/server/top-pages.server"
 
 /** A 280px avatar is ~30 KB; anything far bigger isn't an avatar and would bloat the render. */
 const MAX_AVATAR_BYTES = 1024 * 1024

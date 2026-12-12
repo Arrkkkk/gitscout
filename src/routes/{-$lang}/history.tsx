@@ -4,8 +4,8 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { SignInPanel } from "@/features/account/components/SignInPanel"
-import { CardHistoryPage } from "@/features/profile/components/CardHistoryPage"
+import { SignInPanel } from "@/features/accounts/components/SignInPanel"
+import { CardHistoryPage } from "@/features/players/components/CardHistoryPage"
 import { specialCardsSampleQueryOptions, verifiedProofQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 

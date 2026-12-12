@@ -4,7 +4,7 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { SettingsPage } from "@/features/account/components/SettingsPage"
+import { SettingsPage } from "@/features/accounts/components/SettingsPage"
 import { specialCardsSampleQueryOptions, verifiedProofQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 

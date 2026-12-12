@@ -1,9 +1,9 @@
 import { localizedUrl } from "@/helpers/localized-url"
 
-import { getCompanyLeagueSlugs } from "@/api/company-league.functions"
-import { getTopPageSlugs } from "@/api/home-top.functions"
 import { locales } from "@/paraglide/runtime.js"
+import { getCompanyLeagueSlugs } from "@/server/company-leagues.server"
 import { cachedPlayers } from "@/server/list-cache.server"
+import { getTopPageSlugs } from "@/server/top-pages.server"
 
 const PATHS = [
   "/",

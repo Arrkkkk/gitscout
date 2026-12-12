@@ -18,32 +18,29 @@ import {
   recapOgResponse,
   topOgResponse
 } from "@/features/og/server/og-image.server"
-import { findTop } from "@/api/home-top.functions"
-import { findLeague } from "@/api/league.functions"
-import { findListPlayers } from "@/api/player-list.functions"
-import { loadSeasonReport } from "@/api/players.functions"
+import { findLeague } from "@/server/leagues.server"
+import { findListPlayers, loadSeasonReport } from "@/server/player-reads.server"
 import { getScoredPlayer } from "@/server/player-store.server"
+import { findTop } from "@/server/top-pages.server"
 import { server } from "@/test/server"
 
 vi.mock("@/server/player-store.server", () => ({
   getScoredPlayer: vi.fn()
 }))
 
-vi.mock("@/api/league.functions", () => ({
+vi.mock("@/server/leagues.server", () => ({
   findLeague: vi.fn()
 }))
 
-vi.mock("@/api/home-top.functions", () => ({
+vi.mock("@/server/top-pages.server", () => ({
   findTop: vi.fn()
 }))
 const listState = vi.hoisted(() => ({ at: 0 }))
 vi.mock("@/server/list-cache.server", () => ({
   cachedList: vi.fn(async () => ({ at: listState.at }))
 }))
-vi.mock("@/api/player-list.functions", () => ({
-  findListPlayers: vi.fn()
-}))
-vi.mock("@/api/players.functions", () => ({
+vi.mock("@/server/player-reads.server", () => ({
+  findListPlayers: vi.fn(),
   loadSeasonReport: vi.fn()
 }))
 

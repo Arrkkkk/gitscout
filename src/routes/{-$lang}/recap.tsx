@@ -5,8 +5,8 @@ import { pageMeta } from "@/config/seo.config"
 import { hreflangLinks } from "@/helpers/localized-url"
 import { SEASON_YEAR } from "@/helpers/season/season"
 
-import { getSeasonEntry } from "@/features/recap/api/season-entry.functions"
-import { RecapLanding } from "@/features/recap/components/RecapLanding"
+import { getSeasonEntry } from "@/features/recaps/api/season-entry.functions"
+import { RecapLanding } from "@/features/recaps/components/RecapLanding"
 import { recapLandingQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 

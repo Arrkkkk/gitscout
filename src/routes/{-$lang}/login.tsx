@@ -5,7 +5,7 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { LoginPage } from "@/features/account/components/LoginPage"
+import { LoginPage } from "@/features/accounts/components/LoginPage"
 import { specialCardsSampleQueryOptions, verifiedProofQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
