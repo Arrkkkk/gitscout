@@ -1,8 +1,8 @@
 import type { EmailPrefs } from "@/schemas/email-prefs.schema"
 
-import { SavingStatus } from "@/components/shared/account/SavingStatus"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
+import { SavingStatus } from "@/features/account/components/SavingStatus"
 import * as m from "@/paraglide/messages.js"
 
 type EmailPrefsFieldsProps = {

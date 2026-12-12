@@ -8,7 +8,7 @@ import type { Team } from "@/constants/team.constants"
 
 import { useProfileForm } from "@/hooks/use-profile-form"
 
-import { ProfileForm } from "@/components/shared/account/ProfileForm"
+import { ProfileForm } from "@/features/account/components/ProfileForm"
 import {
   updateBirthDate,
   updateProfileCountry,

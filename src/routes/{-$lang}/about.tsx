@@ -5,6 +5,7 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
+import { VerifiedBenefitList } from "@/features/account/components/VerifiedBenefitList"
 import { AboutPage } from "@/features/site/components/AboutPage"
 import { aboutFaqJsonLd } from "@/features/site/helpers/about-faq"
 import { playersByLoginQueryOptions } from "@/api/players.queries"
@@ -20,5 +21,9 @@ export const Route = createFileRoute("/{-$lang}/about")({
     links: hreflangLinks("/about"),
     scripts: [{ type: "application/ld+json", children: aboutFaqJsonLd() }]
   }),
-  component: AboutPage
+  component: AboutRoute
 })
+
+function AboutRoute() {
+  return <AboutPage verifiedBenefits={<VerifiedBenefitList layout="stacked" className="mt-3" />} />
+}

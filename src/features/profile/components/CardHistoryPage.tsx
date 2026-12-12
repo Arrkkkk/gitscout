@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { useQuery } from "@tanstack/react-query"
 import { History } from "lucide-react"
 import { cn } from "cn"
@@ -9,7 +11,6 @@ import { historyYears, yearCardPending } from "@/helpers/year-end"
 
 import { useViewer } from "@/hooks/use-viewer"
 
-import { SignInPanel } from "@/components/shared/account/SignInPanel"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -21,7 +22,12 @@ import * as m from "@/paraglide/messages.js"
  * The signed-in person's card, one per year, as it stood when each year ended. The live card leads, so the
  * page is never empty; until the first year is kept, an empty slot of the card's size stands next to it.
  */
-export function CardHistoryPage() {
+type CardHistoryPageProps = {
+  /** Shown to signed-out visitors in place of the shelf; the account feature draws it. */
+  signIn: ReactNode
+}
+
+export function CardHistoryPage({ signIn }: CardHistoryPageProps) {
   const { data: viewer, isPending } = useViewer()
 
   return (
@@ -43,14 +49,7 @@ export function CardHistoryPage() {
           <Shelf login={viewer.login} />
         </>
       ) : (
-        // The sign-in page's panel, coming back here after GitHub rather than to the profile.
-        <SignInPanel
-          placement="history"
-          returnTo="history"
-          headingLevel="h1"
-          title={m.history_signed_out_title()}
-          lead={m.history_signed_out_lead()}
-        />
+        signIn
       )}
     </main>
   )

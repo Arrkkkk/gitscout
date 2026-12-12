@@ -8,7 +8,7 @@ import { trackEvent } from "@/lib/analytics"
 import { useEmailPrefs } from "@/hooks/use-email-prefs"
 import { useUpdateEmailPrefs } from "@/hooks/use-update-email-prefs"
 
-import { EmailPrefsFields } from "@/components/shared/account/EmailPrefsFields"
+import { EmailPrefsFields } from "@/features/account/components/EmailPrefsFields"
 import * as m from "@/paraglide/messages.js"
 
 /** Settings section for the email choices; each tick saves at once. */

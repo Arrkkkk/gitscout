@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { PrivateContributionsTip } from "@/components/shared/account/PrivateContributionsTip"
+import { PrivateContributionsTip } from "@/features/account/components/PrivateContributionsTip"
 
 const { getViewer } = vi.hoisted(() => ({ getViewer: vi.fn() }))
 

@@ -6,6 +6,7 @@ import { cn } from "cn"
 
 import type { CardOccasion } from "@/types/card-preview.types"
 import type { ListPlayer } from "@/types/player.types"
+import type { ProfileSetupProps } from "@/types/profile-setup.types"
 import type { Gender } from "@/constants/account.constants"
 import { FLAG_CLASS } from "@/constants/country-flag.constants"
 import { FIELD_TRIGGER_CLASS } from "@/constants/form.constants"
@@ -30,9 +31,6 @@ import { useUpdateEmailPrefs } from "@/hooks/use-update-email-prefs"
 import { useUpdateProfileCountry } from "@/hooks/use-update-profile-country"
 import { useUpdateProfileDetails } from "@/hooks/use-update-profile-details"
 
-import { BirthDateField } from "@/components/shared/account/BirthDateField"
-import { EmailPrefsFields } from "@/components/shared/account/EmailPrefsFields"
-import { CountryField } from "@/components/shared/account/ProfileForm"
 import { FlagImage } from "@/components/shared/FlagImage"
 import { TeamCrest } from "@/components/shared/icons/TeamCrest"
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
@@ -48,10 +46,12 @@ import {
 import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { PROFILE_SETUP_STEPS } from "@/features/profile/constants/profile-setup.constants"
-import type { ProfileSetupStep } from "@/features/profile/constants/profile-setup.constants"
-import { TURKEY_CITIES } from "@/features/profile/constants/turkey-cities.constants"
-import type { PublicViewer } from "@/api/auth.functions"
+import { BirthDateField } from "@/features/account/components/BirthDateField"
+import { EmailPrefsFields } from "@/features/account/components/EmailPrefsFields"
+import { CountryField } from "@/features/account/components/ProfileForm"
+import { PROFILE_SETUP_STEPS } from "@/features/account/constants/profile-setup.constants"
+import type { ProfileSetupStep } from "@/features/account/constants/profile-setup.constants"
+import { TURKEY_CITIES } from "@/features/account/constants/turkey-cities.constants"
 import * as m from "@/paraglide/messages.js"
 
 /** Radio value for "rather not say". */
@@ -99,18 +99,6 @@ const COUNTED_STEPS = PROFILE_SETUP_STEPS.length - 1
 
 /** One save of a setup step, and the profile field it writes. */
 type Save = { field: ProfileField; run: () => Promise<unknown> }
-
-type ProfileSetupProps = {
-  player: ListPlayer
-  viewer: PublicViewer | null
-  /** Development preview: every step works, nothing is saved. */
-  preview: boolean
-  /** Shows the picked team's card on the profile before and after it's saved. */
-  onPreviewFace: (face: CardOccasion | null) => void
-  /** Shows the picked country's flag on the card; `null` is "from GitHub", `undefined` drops the preview. */
-  onPreviewCountry: (country: CountryCode | null | undefined) => void
-  onClose: () => void
-}
 
 /**
  * An optional four-step setup on the owner's profile: team (which turns the card into the team card), place,

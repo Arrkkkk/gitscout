@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import { Lock } from "lucide-react"
 
-import { FieldInfo } from "@/components/shared/account/FieldInfo"
+import { FieldInfo } from "@/features/account/components/FieldInfo"
 import * as m from "@/paraglide/messages.js"
 
 type FieldHeadingProps = {

@@ -5,8 +5,8 @@ import type { BadgeLocale, BadgeStyle } from "@/schemas/badge.schema"
 import { codeBadgeSvg } from "@/helpers/card/code-badge-svg"
 import { playerBadgeSize, playerBadgeSvg, svgDataUri } from "@/helpers/scoring/player-badge"
 
-import { GithubProfileMock } from "@/components/shared/account/GithubProfileMock"
 import { BadgeCardPreview } from "@/components/shared/BadgeCardPreview"
+import { GithubProfileMock } from "@/components/shared/readme-badge/GithubProfileMock"
 import * as m from "@/paraglide/messages.js"
 
 /** The cards' widths in the mock, scaled down from the README's 220 and 320 px to sit beside its text. */

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { sampleListPlayers } from "@/helpers/sample-data"
 
-import { SignInPanel } from "@/components/shared/account/SignInPanel"
+import { SignInPanel } from "@/features/account/components/SignInPanel"
 import * as m from "@/paraglide/messages.js"
 
 const sample = sampleListPlayers()[0] ?? null

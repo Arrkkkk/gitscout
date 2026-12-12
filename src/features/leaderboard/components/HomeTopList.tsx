@@ -8,12 +8,12 @@ import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 import { number } from "@/helpers/player-text"
 
+import { RarityLegend } from "@/components/shared/player/RarityLegend"
+import { buttonVariants } from "@/components/ui/button"
 import { EmptyLeaderboard } from "@/features/leaderboard/components/EmptyLeaderboard"
 import { LeaderboardTable } from "@/features/leaderboard/components/LeaderboardTable"
 import { TopViewSwitch } from "@/features/leaderboard/components/TopViewSwitch"
 import type { TopView } from "@/features/leaderboard/components/TopViewSwitch"
-import { RarityLegend } from "@/components/shared/player/RarityLegend"
-import { buttonVariants } from "@/components/ui/button"
 import * as m from "@/paraglide/messages.js"
 
 /** Rows in the top list; must match the server's home top limit. */

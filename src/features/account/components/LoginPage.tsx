@@ -1,4 +1,4 @@
-import { SignInPanel } from "@/components/shared/account/SignInPanel"
+import { SignInPanel } from "@/features/account/components/SignInPanel"
 import * as m from "@/paraglide/messages.js"
 
 type LoginPageProps = {

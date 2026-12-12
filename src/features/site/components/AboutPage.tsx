@@ -7,7 +7,6 @@ import { Calculator, CircleHelp, Coffee, FileBadge, ShieldCheck } from "lucide-r
 import { getLangParam } from "@/helpers/localized-url"
 import { RATING_CEILING, RATING_FLOOR } from "@/helpers/scoring/shown-rarity-range"
 
-import { VerifiedBenefitList } from "@/components/shared/account/VerifiedBenefitList"
 import { BuyMeACoffeeButton } from "@/components/shared/BuyMeACoffeeButton"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { RichInlineText, RichText } from "@/components/shared/RichText"
@@ -52,7 +51,12 @@ const bodyClass = "max-w-prose text-base/7 text-pretty text-foreground/80"
 /** FAQ answers open from the address: `/about#faq-org` lands on that question, already open. */
 const FAQ_HASH_PREFIX = "faq-"
 
-export function AboutPage() {
+type AboutPageProps = {
+  /** The verified account's benefits, shown under their FAQ answer; the account feature draws them. */
+  verifiedBenefits: ReactNode
+}
+
+export function AboutPage({ verifiedBenefits }: AboutPageProps) {
   const [openFaq, setOpenFaq] = useState<string[]>([])
 
   // The address is the outside system: the hash never reaches the server, so it is read in the browser, on
@@ -144,9 +148,7 @@ export function AboutPage() {
                     <AboutRoleBadges />
                   </div>
                 ) : null}
-                {item.id === "verify" ? (
-                  <VerifiedBenefitList layout="stacked" className="mt-3" />
-                ) : null}
+                {item.id === "verify" ? verifiedBenefits : null}
                 {item.after ? <RichText className="mt-1.5" text={item.after} /> : null}
               </AccordionContent>
             </AccordionItem>

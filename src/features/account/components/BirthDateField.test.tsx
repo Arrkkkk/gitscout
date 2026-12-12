@@ -4,7 +4,7 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
-import { BirthDateField } from "@/components/shared/account/BirthDateField"
+import { BirthDateField } from "@/features/account/components/BirthDateField"
 import { renderWithProviders } from "@/test/render"
 
 function Harness({ initial, onChange }: { initial: string; onChange: (value: string) => void }) {

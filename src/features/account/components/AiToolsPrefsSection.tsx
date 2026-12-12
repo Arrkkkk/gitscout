@@ -1,9 +1,9 @@
 import { Sparkles } from "lucide-react"
 import { toast } from "sonner"
 
-import { SavingStatus } from "@/components/shared/account/SavingStatus"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { SavingStatus } from "@/features/account/components/SavingStatus"
 import { useAiToolsHidden } from "@/features/account/hooks/use-ai-tools-hidden"
 import { useUpdateAiToolsHidden } from "@/features/account/hooks/use-update-ai-tools-hidden"
 import * as m from "@/paraglide/messages.js"

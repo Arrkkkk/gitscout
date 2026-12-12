@@ -7,10 +7,10 @@ import type { BadgeLocale, BadgeStyle } from "@/schemas/badge.schema"
 
 import { useReadmeBadgeCopy } from "@/hooks/use-readme-badge-copy"
 
-import { ReadmeBadgeLocaleTabs } from "@/components/shared/account/ReadmeBadgeLocaleTabs"
-import { ReadmeBadgePreview } from "@/components/shared/account/ReadmeBadgePreview"
-import { ReadmeBadgeStyleTabs } from "@/components/shared/account/ReadmeBadgeStyleTabs"
 import { CopyStateIcon } from "@/components/shared/icons/CopyStateIcon"
+import { ReadmeBadgeLocaleTabs } from "@/components/shared/readme-badge/ReadmeBadgeLocaleTabs"
+import { ReadmeBadgePreview } from "@/components/shared/readme-badge/ReadmeBadgePreview"
+import { ReadmeBadgeStyleTabs } from "@/components/shared/readme-badge/ReadmeBadgeStyleTabs"
 import {
   Accordion,
   AccordionContent,

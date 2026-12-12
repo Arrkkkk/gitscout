@@ -53,7 +53,7 @@ Every merge to `master` triggers a paid Vercel production build, so merges are b
 
 Project additions to the ViraStack `architecture` rule, until the rule itself covers them.
 
-- A feature is the largest meaningful domain (`profile`, `account`, `leaderboard`, `league`, `duel`, `recap`, `og`, `jobs`), not a page: a route may compose several features. New work joins the domain it belongs to or opens a new one; never grow one feature into the whole site.
+- A feature is the largest meaningful domain (`profile`, `account`, `leaderboard`, `league`, `duel`, `recap`, `site` for the content pages, `og`, `jobs`), not a page: a route may compose several features. New work joins the domain it belongs to or opens a new one; never grow one feature into the whole site.
 - Code used by two or more features moves to the shared `src/` folders, grouped in subfolders when a topic has several files (`src/components/shared/player/`, `src/helpers/scoring/`).
 - `api/` and `server/`, both in a feature and in `src/`:
   - `api/`: what the browser side calls: `*.queries.ts` (TanStack Query options), `*.functions.ts` (`createServerFn`) and query keys. Hooks and components import only these.

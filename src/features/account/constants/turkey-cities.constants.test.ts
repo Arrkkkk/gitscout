@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { profileFormSchema } from "@/schemas/profile.schema"
 
-import { TURKEY_CITIES } from "@/features/profile/constants/turkey-cities.constants"
+import { TURKEY_CITIES } from "@/features/account/constants/turkey-cities.constants"
 
 describe("TURKEY_CITIES", () => {
   it("lists all 81 provinces once", () => {

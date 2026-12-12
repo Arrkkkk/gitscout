@@ -35,11 +35,6 @@ import { useUpdateBirthDate } from "@/hooks/use-update-birth-date"
 import { useUpdateProfileCountry } from "@/hooks/use-update-profile-country"
 import { useUpdateProfileDetails } from "@/hooks/use-update-profile-details"
 
-import { BirthDateField } from "@/components/shared/account/BirthDateField"
-import { CardFaceField } from "@/components/shared/account/CardFaceField"
-import { DreamTeamField } from "@/components/shared/account/DreamTeamField"
-import { FavoriteTeamField } from "@/components/shared/account/FavoriteTeamField"
-import { FieldHeading } from "@/components/shared/account/FieldHeading"
 import { FlagImage } from "@/components/shared/FlagImage"
 import {
   Accordion,
@@ -60,6 +55,11 @@ import { Field, FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { BirthDateField } from "@/features/account/components/BirthDateField"
+import { CardFaceField } from "@/features/account/components/CardFaceField"
+import { DreamTeamField } from "@/features/account/components/DreamTeamField"
+import { FavoriteTeamField } from "@/features/account/components/FavoriteTeamField"
+import { FieldHeading } from "@/features/account/components/FieldHeading"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 

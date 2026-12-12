@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
-import { DreamTeamField } from "@/components/shared/account/DreamTeamField"
+import { DreamTeamField } from "@/features/account/components/DreamTeamField"
 
 vi.mock("@/api/player-list.functions", () => ({
   searchPlayers: vi.fn().mockResolvedValue([])

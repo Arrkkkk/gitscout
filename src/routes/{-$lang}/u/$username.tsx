@@ -1,3 +1,5 @@
+import { lazy } from "react"
+
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
@@ -9,10 +11,22 @@ import { profileJsonLd } from "@/helpers/seo-json-ld"
 
 import { AddPlayerForm } from "@/components/shared/AddPlayerForm"
 import { LostCard } from "@/components/shared/LostCard"
+import { PrivateContributionsTip } from "@/features/account/components/PrivateContributionsTip"
 import { PlayerDetail } from "@/features/profile/components/PlayerDetail"
 import { PlayerDetailSkeleton } from "@/features/profile/components/PlayerDetailSkeleton"
 import { playerQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
+
+// Only a card's owner ever sees the setup, and it pulls the date picker and form code: visitors skip it.
+const ProfileSetup = lazy(() =>
+  import("@/features/account/components/ProfileSetup").then((module) => ({
+    default: module.ProfileSetup
+  }))
+)
+
+const renderPrivateTip = (login: string) => (
+  <PrivateContributionsTip login={login} placement="profile" />
+)
 
 export const Route = createFileRoute("/{-$lang}/u/$username")({
   loader: ({ context, params }) =>
@@ -57,7 +71,14 @@ function PlayerPage() {
   const { username } = Route.useParams()
   // The local replay button sets a new value, which remounts the profile so its reveal plays again.
   const replay = useLocation({ select: (location) => location.state.revealReplay })
-  return <PlayerDetail key={replay} username={username} />
+  return (
+    <PlayerDetail
+      key={replay}
+      username={username}
+      ProfileSetup={ProfileSetup}
+      renderPrivateTip={renderPrivateTip}
+    />
+  )
 }
 
 function PlayerNotFound() {

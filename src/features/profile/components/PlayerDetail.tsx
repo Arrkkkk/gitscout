@@ -1,10 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
+import type { ComponentType, ReactNode } from "react"
 
 import { Link, useHydrated } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
 import { cn } from "cn"
 
 import type { CardOccasion } from "@/types/card-preview.types"
+import type { ProfileSetupProps } from "@/types/profile-setup.types"
 import { CREATOR_CARD_BY_ID } from "@/constants/creator-cards.constants"
 import type { CountryCode } from "@/constants/player-country.constants"
 
@@ -24,7 +26,6 @@ import { usePlayerCompanyLeague } from "@/hooks/use-league"
 import { usePlayer } from "@/hooks/use-player"
 import { useViewer } from "@/hooks/use-viewer"
 
-import { PrivateContributionsTip } from "@/components/shared/account/PrivateContributionsTip"
 import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { CardTilt } from "@/components/shared/player/CardTilt"
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
@@ -67,13 +68,6 @@ import { useProfileSetupOffer } from "@/features/profile/hooks/use-profile-setup
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-// Only a card's owner ever sees the setup, and it pulls the date picker and form code: visitors skip it.
-const ProfileSetup = lazy(() =>
-  import("@/features/profile/components/ProfileSetup").then((module) => ({
-    default: module.ProfileSetup
-  }))
-)
-
 /** Rarities that get confetti when their card is first revealed. */
 const CELEBRATED_RARITIES = new Set(["silver", "gold", "icon"])
 /** The score starts counting once the card has finished turning. */
@@ -86,9 +80,13 @@ const README_BADGE_ID = "readme-badge"
 
 type PlayerDetailProps = {
   username: string
+  /** The owner's setup, drawn by the account feature; pass it lazy, so visitors never load it. */
+  ProfileSetup: ComponentType<ProfileSetupProps>
+  /** The tip about private contributions, drawn by the account feature. */
+  renderPrivateTip: (login: string) => ReactNode
 }
 
-export function PlayerDetail({ username }: PlayerDetailProps) {
+export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: PlayerDetailProps) {
   const { data: savedPlayer } = usePlayer(username)
   // The country picked in the setup shows on the card before it's saved; `null` means the GitHub location.
   const [setupCountry, setSetupCountry] = useState<CountryCode | null | undefined>(undefined)
@@ -271,7 +269,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           ) : lookedUp && !player.verified ? (
             <OwnerNudge player={player} placement="card_lookup" />
           ) : null}
-          <PrivateContributionsTip login={player.login} placement="profile" />
+          {renderPrivateTip(player.login)}
           <SeasonLinks login={player.login} seasons={player.seasons} />
           {/* Most visits land on a profile, and none of them saw a way to star the project before. */}
           <GithubStarLink placement="profile" className="self-center" />
