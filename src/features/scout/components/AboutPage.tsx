@@ -2,9 +2,11 @@ import { useEffect, useState } from "react"
 import type { ComponentType, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Calculator, CircleHelp, Coffee, FileBadge, ShieldCheck } from "lucide-react"
+import { ArrowRight, Calculator, CircleHelp, Coffee, FileBadge, ShieldCheck } from "lucide-react"
 
 import { getLangParam } from "@/helpers/localized-url"
+
+import { useViewer } from "@/hooks/use-viewer"
 
 import { BuyMeACoffeeButton } from "@/components/shared/BuyMeACoffeeButton"
 import {
@@ -51,6 +53,41 @@ const bodyClass = "max-w-prose text-base/7 text-pretty text-foreground/80"
 
 /** FAQ answers open from the address: `/about#faq-org` lands on that question, already open. */
 const FAQ_HASH_PREFIX = "faq-"
+
+const linkClass =
+  "inline-flex items-center gap-1 rounded-sm font-medium text-foreground underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring"
+
+/**
+ * The other README badge kinds are picked on the person's own card, drawn with their own data. Signed out, the
+ * link goes to sign-in, which lands on that card.
+ */
+function AboutBadgeMore() {
+  const lang = getLangParam()
+  const { data: viewer } = useViewer()
+
+  return (
+    // The sentence and the link wrap as whole pieces, so a narrow screen never leaves one word on its own line.
+    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-balance text-muted-foreground">
+      <span>{m.about_badge_more()}</span>
+      {viewer ? (
+        <Link
+          to="/{-$lang}/u/$username"
+          params={{ lang, username: viewer.login }}
+          hash="readme-badge"
+          className={linkClass}
+        >
+          {m.about_badge_more_own()}
+          <ArrowRight aria-hidden className="size-3.5" />
+        </Link>
+      ) : (
+        <Link to="/{-$lang}/login" params={{ lang }} className={linkClass}>
+          {m.about_badge_more_sign_in()}
+          <ArrowRight aria-hidden className="size-3.5" />
+        </Link>
+      )}
+    </p>
+  )
+}
 
 export function AboutPage() {
   const [openFaq, setOpenFaq] = useState<string[]>([])
@@ -159,6 +196,7 @@ export function AboutPage() {
       <Section id="about-badge" icon={FileBadge} title={m.about_badge_title()}>
         <RichText className={bodyClass} text={m.about_badge_body()} />
         <AboutBadgeExamples />
+        <AboutBadgeMore />
       </Section>
 
       <Section id="about-support" icon={Coffee} title={m.about_support_title()}>
