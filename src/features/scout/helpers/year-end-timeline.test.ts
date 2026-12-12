@@ -23,13 +23,13 @@ const window = (now: string, takenAt: string) =>
 const isStale = (fetchedAt: string, now: string) =>
   at(fetchedAt).getTime() < at(now).getTime() - REFRESH.maxAgeDays * DAY_MS
 
-const DECEMBER_SNAPSHOT = "2026-12-01T12:00:00Z"
+const DECEMBER_SNAPSHOT = "2026-12-04T18:34:36Z"
 
 describe("the turn of the year", () => {
   it("refreshes nothing for the snapshot during December", () => {
     expect(window("2026-12-31T23:59:00Z", DECEMBER_SNAPSHOT)).toBeNull()
     // A card refreshed on 1 December is not due again before the new year.
-    expect(isStale(DECEMBER_SNAPSHOT, "2026-12-31T23:59:00Z")).toBe(false)
+    expect(isStale("2026-12-01T00:00:00Z", "2026-12-31T23:59:00Z")).toBe(false)
   })
 
   it("refreshes every card from midnight UTC on 1 January", () => {
@@ -41,9 +41,10 @@ describe("the turn of the year", () => {
     expect(yearEndDue(at("2027-01-01T00:05:00Z"))).toBe(2026)
     expect(window("2027-01-01T00:05:00Z", DECEMBER_SNAPSHOT)).not.toBeNull()
     expect(isFreezeWindow(2026, at("2027-01-01T00:05:00Z"))).toBe(true)
-    // The wait ends at 20:00 UTC on 1 January, before the year-end window closes at 21:00.
-    expect(window("2027-01-01T20:00:00Z", DECEMBER_SNAPSHOT)).toBeNull()
-    expect(yearEndDue(at("2027-01-01T20:30:00Z"))).toBe(2026)
+    // The wait ends at 18:00 UTC on 1 January; the year-end window stays open through 2 January's runs.
+    expect(window("2027-01-01T18:00:00Z", DECEMBER_SNAPSHOT)).toBeNull()
+    expect(yearEndDue(at("2027-01-02T03:20:00Z"))).toBe(2026)
+    expect(yearEndDue(at("2027-01-02T21:00:00Z"))).toBeNull()
   })
 
   it("then refreshes on the 1st of every month", () => {

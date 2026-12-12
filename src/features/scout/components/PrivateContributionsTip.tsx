@@ -46,8 +46,7 @@ export function PrivateContributionsTip({
         </p>
         {/* Only the signed-in owner sees this, and signing in verifies, so the card follows the verified cycle. */}
         <p className="text-xs text-pretty text-muted-foreground">
-          {m.private_tip_body()}{" "}
-          {m.private_tip_refresh({ days: Math.ceil(REFRESH.verifiedMaxAgeHours / 24) })}
+          {m.private_tip_body()} {m.private_tip_refresh({ days: REFRESH.verifiedMaxAgeDays })}
         </p>
       </div>
       <a

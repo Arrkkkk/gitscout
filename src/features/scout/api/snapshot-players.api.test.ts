@@ -74,7 +74,7 @@ describe("snapshotPlayers", () => {
     vi.mocked(countStaleBefore).mockResolvedValue(3)
     vi.mocked(insertSnapshot).mockResolvedValue(2000)
 
-    expect(await snapshotPlayers(() => Date.parse("2027-02-01T20:00:00Z"))).toEqual({
+    expect(await snapshotPlayers(() => Date.parse("2027-02-01T18:00:00Z"))).toEqual({
       status: "taken",
       players: 2000
     })

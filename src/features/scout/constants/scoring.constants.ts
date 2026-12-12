@@ -31,8 +31,8 @@ export const NOT_FOUND_TTL_MS = 10 * 60_000
 /**
  * Automatic refresh: cards whose data is older than `maxAgeDays` days are refreshed oldest first. Each run
  * lasts until `timeBudgetMs` runs out or `maxPerRun` cards are reached; so the cards refreshed per run grow
- * with the card count, and no work is done when nothing is stale. The job runs only in two windows (the
- * crons in `vite.config.ts`): every two minutes on the 1st, when every card is refreshed, and a short window each
+ * with the card count, and no work is done when nothing is stale. The job runs only in two windows
+ * (`CRON_SCHEDULES`): every two minutes on the 1st, when every card is refreshed, and a short window each
  * morning for verified owners' cards and any card the 1st missed.
  * The time limit is checked before starting a new card; the last card may run slightly over it.
  */
@@ -43,10 +43,10 @@ export const REFRESH = {
    */
   maxAgeDays: 32,
   /**
-   * Verified owners' cards refresh daily: a perk of verifying, and cheap at ~9 quota points a card. Under a
-   * day, so a card refreshed late in yesterday's morning window is due again at the start of today's.
+   * Verified owners' cards refresh daily: a perk of verifying, and cheap at ~9 quota points a card. Counted in
+   * UTC days, so a card fetched any time yesterday is due in this morning's window.
    */
-  verifiedMaxAgeHours: 20,
+  verifiedMaxAgeDays: 1,
   maxPerRun: 30,
   timeBudgetMs: 50_000,
   /** Cards refreshed at once in a run; big profiles take 15-25 s each, so one at a time fits only ~3 a run. */
@@ -80,8 +80,8 @@ export const SEASON_FREEZE = {
 /**
  * Score and rank history: the job records every player's score and rank once a month, on `dayOfMonth`
  * from `hourUtc` on (the 1st, 00:00 UTC), as soon as that day's refresh is done, so the risers and the cards
- * change on a day people can remember. A slot closer than `minGapDays` to the previous snapshot is skipped, so a snapshot taken off
- * schedule is not followed by a near-empty month. A `SCORE_VERSION` change still takes one at once.
+ * change on a day people can remember. A slot closer than `minGapDays` to the previous snapshot is skipped,
+ * so a snapshot taken off schedule is not followed by a near-empty month. A `SCORE_VERSION` change still takes one at once.
  */
 export const SNAPSHOT_SCHEDULE = { dayOfMonth: 1, hourUtc: 0, minGapDays: 3 }
 
@@ -89,11 +89,11 @@ export const SNAPSHOT_SCHEDULE = { dayOfMonth: 1, hourUtc: 0, minGapDays: 3 }
  * Before each monthly snapshot every card is refreshed, so the snapshot holds this month's ratings rather than
  * ones up to `REFRESH.maxAgeDays` old. From the slot on (the 1st, 00:00 UTC), cards not refreshed since then
  * are due; the snapshot, the year-end cards and the season freeze wait for them, at most `maxWaitHours` past
- * the slot, so a card that keeps failing can't hold them back and all of it still happens on the 1st. The
- * refresh manages ~350 cards an hour, so ~7,000 cards fit in the wait; cards past that refresh in the
- * following mornings.
+ * the slot, so a card that keeps failing can't hold them back. 18 hours keeps the snapshot ahead of the
+ * monthly report reminder (the 1st, 19:00 UTC). The refresh manages ~350 cards an hour, so ~6,000 cards fit
+ * in the wait; cards past that are left stale in the snapshot and refresh in the following mornings.
  */
-export const SNAPSHOT_CATCH_UP = { hoursBefore: 0, maxWaitHours: 20 }
+export const SNAPSHOT_CATCH_UP = { hoursBefore: 0, maxWaitHours: 18 }
 
 /**
  * The leaderboard's change column compares with the snapshot before the newest: comparing with the newest one

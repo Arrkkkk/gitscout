@@ -8,6 +8,7 @@ import { rescoreOutdatedPlayers } from "@/features/scout/api/rescore-players.api
 import { freezeClosedSeasons } from "@/features/scout/api/season-freeze.api"
 import { snapshotPlayers } from "@/features/scout/api/snapshot-players.api"
 import { captureYearEndCards } from "@/features/scout/api/year-end-cards.api"
+import { CRON_SCHEDULES } from "@/features/scout/constants/cron.constants"
 import {
   REFRESH,
   SNAPSHOT_CATCH_UP,
@@ -37,8 +38,7 @@ async function staleBefore(): Promise<Date | undefined> {
 }
 
 /**
- * Vercel Cron calls this every two minutes on the 1st and in a short window each morning (see the crons in
- * `vite.config.ts`). Every run takes every step; each one decides for itself whether it is due and costs a
+ * Vercel Cron calls this every two minutes on the 1st and for an hour each morning (`CRON_SCHEDULES`). Every run takes every step; each one decides for itself whether it is due and costs a
  * read or two when it is not. On the 1st the refresh renews every card first, and the snapshot, the year-end
  * cards and the season freeze wait for it, so they follow in that order in the runs after it ends.
  */
@@ -48,6 +48,13 @@ export const Route = createFileRoute("/api/cron/refresh")({
       GET: async ({ request }) => {
         if (!isAuthorizedCron(request.headers.get("authorization"))) {
           return new Response("Unauthorized", { status: 401 })
+        }
+        // On the 1st the monthly schedule does the work; the morning one would run beside it.
+        if (
+          request.headers.get("x-vercel-cron-schedule") === CRON_SCHEDULES.daily &&
+          new Date().getUTCDate() === 1
+        ) {
+          return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } })
         }
         // Rescoring comes first: the snapshot waits until every card carries the current formula.
         const startedAt = Date.now()

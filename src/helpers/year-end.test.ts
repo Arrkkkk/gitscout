@@ -21,9 +21,9 @@ describe("yearEndDue", () => {
     expect(yearEndDue(new Date("2027-01-01T10:00:00Z"))).toBe(2026)
   })
 
-  it("closes a day after the cutoff", () => {
-    expect(yearEndDue(new Date("2027-01-01T20:59:59Z"))).toBe(2026)
-    expect(yearEndDue(new Date("2027-01-01T21:00:00Z"))).toBeNull()
+  it("closes two days after the cutoff", () => {
+    expect(yearEndDue(new Date("2027-01-02T20:59:59Z"))).toBe(2026)
+    expect(yearEndDue(new Date("2027-01-02T21:00:00Z"))).toBeNull()
   })
 
   it("is closed for the rest of the year", () => {
@@ -59,8 +59,8 @@ describe("historyYears", () => {
 describe("yearCardPending", () => {
   it("is pending until the capture window closes", () => {
     expect(yearCardPending(2026, new Date("2026-12-03T12:00:00Z"))).toBe(true)
-    expect(yearCardPending(2026, new Date("2027-01-01T20:59:59Z"))).toBe(true)
-    expect(yearCardPending(2026, new Date("2027-01-01T21:00:00Z"))).toBe(false)
+    expect(yearCardPending(2026, new Date("2027-01-02T20:59:59Z"))).toBe(true)
+    expect(yearCardPending(2026, new Date("2027-01-02T21:00:00Z"))).toBe(false)
   })
 })
 

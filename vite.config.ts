@@ -6,6 +6,8 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { nitro } from "nitro/vite"
 import { defineConfig } from "vite"
 
+import { CRON_SCHEDULES } from "./src/features/scout/constants/cron.constants"
+
 // Files in public/ keep their names across deployments, so they are never immutable: a day in the browser, then a
 // background refresh. Vercel's CDN already keeps them per deployment.
 const STATIC_CACHE = {
@@ -44,13 +46,10 @@ const config = defineConfig({
       vercel: {
         config: {
           version: 3,
-          // UTC. Every two minutes on the 1st: the month's refresh, then the snapshot, the year-end cards and
-          // the season freeze. Eleven runs each morning from the 2nd: verified owners' cards and any card the
-          // 1st missed. Never both on the 1st, so the two can't run at once.
-          crons: [
-            { path: "/api/cron/refresh", schedule: "*/2 * 1 * *" },
-            { path: "/api/cron/refresh", schedule: "0-20/2 3 2-31 * *" }
-          ]
+          crons: Object.values(CRON_SCHEDULES).map((schedule) => ({
+            path: "/api/cron/refresh",
+            schedule
+          }))
         }
       }
     }),
