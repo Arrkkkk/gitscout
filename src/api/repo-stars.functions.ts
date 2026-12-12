@@ -3,8 +3,8 @@ import { z } from "zod"
 
 import { siteConfig } from "@/config/site.config"
 
-import { cacheServerFnAnswer } from "@/lib/cdn-cache"
-import { githubApi } from "@/lib/github"
+import { cacheServerFnAnswer } from "@/server/cdn-cache.server"
+import { githubApi } from "@/server/github.server"
 
 /** The star count changes slowly; the server instance caches it for this long to avoid calling GitHub on every visit. */
 const STARS_CACHE_MS = 10 * 60_000

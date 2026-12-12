@@ -14,7 +14,6 @@ import {
   socialLinksSchema
 } from "@/schemas/player.schema"
 
-import { getDb } from "@/lib/db"
 import { specialDayFlags } from "@/helpers/card/special-days"
 import type { DayInputs } from "@/helpers/card/special-days"
 import { isGithubStar } from "@/helpers/github-star"
@@ -24,6 +23,7 @@ import type { RepoCheckInput } from "@/helpers/repo-checks"
 import { sampleListPlayers, sampleProfile } from "@/helpers/sample-data"
 
 import { usesSampleData } from "@/env.server"
+import { getDb } from "@/server/db.server"
 import {
   accountColumnsSchema,
   keyOf,

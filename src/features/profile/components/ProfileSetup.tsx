@@ -18,7 +18,6 @@ import type { ProfileField } from "@/schemas/analytics.schema"
 import { profileFormSchema } from "@/schemas/profile.schema"
 
 import { trackEvent } from "@/lib/analytics"
-import type { PublicViewer } from "@/lib/auth.functions"
 import { reportError } from "@/lib/report-error"
 import { getLangParam } from "@/helpers/localized-url"
 import { playerCountry } from "@/helpers/player-country"
@@ -52,6 +51,7 @@ import { Label } from "@/components/ui/label"
 import { PROFILE_SETUP_STEPS } from "@/features/profile/constants/profile-setup.constants"
 import type { ProfileSetupStep } from "@/features/profile/constants/profile-setup.constants"
 import { TURKEY_CITIES } from "@/features/profile/constants/turkey-cities.constants"
+import type { PublicViewer } from "@/api/auth.functions"
 import * as m from "@/paraglide/messages.js"
 
 /** Radio value for "rather not say". */

@@ -5,8 +5,8 @@ import { cn } from "cn"
 import { siteConfig } from "@/config/site.config"
 
 import { trackEvent } from "@/lib/analytics"
-import { repoStarsQueryOptions } from "@/lib/repo-stars.queries"
 
+import { repoStarsQueryOptions } from "@/api/repo-stars.queries"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 

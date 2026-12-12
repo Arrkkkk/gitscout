@@ -5,11 +5,11 @@ import { z } from "zod"
 import { analyticsEventSchema, pagePathSchema } from "@/schemas/analytics.schema"
 import type { SignInOutcomeEvent } from "@/schemas/analytics.schema"
 
-import { getDb } from "@/lib/db"
 import { ipBucket } from "@/helpers/ip-bucket"
 import { isBot } from "@/helpers/is-bot"
 
 import { usesSampleData } from "@/env.server"
+import { getDb } from "@/server/db.server"
 
 /**
  * Local development is connected to the live database and rows cannot be deleted, so local browsing is not written to the counters.

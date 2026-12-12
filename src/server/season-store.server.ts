@@ -5,12 +5,12 @@ import type { FrozenSeason, RepoCommitCount } from "@/types/season.types"
 import { COUNTRIES } from "@/constants/player-country.constants"
 import { listPlayerSchema, scoredPlayerSchema } from "@/schemas/player.schema"
 
-import { getDb, getRefreshDb } from "@/lib/db"
 import { sampleSeasonFacts } from "@/helpers/sample-data"
 import { seasonLanguages } from "@/helpers/season/season-languages"
 import type { LanguageShare } from "@/helpers/season/season-languages"
 
 import { usesSampleData } from "@/env.server"
+import { getDb, getRefreshDb } from "@/server/db.server"
 import { keyOf } from "@/server/player-store-shared.server"
 
 const seasonReposSchema = z

@@ -3,7 +3,6 @@ import { BADGE_CARD_SIZES, BADGE_SIGNATURE } from "@/constants/badge.constants"
 import type { BadgeCardSize, BadgeLocale } from "@/schemas/badge.schema"
 import { usernameSchema } from "@/schemas/player.schema"
 
-import { runWithLocale } from "@/lib/locale-scope"
 import { OG_FONT_FAMILY, renderOgPng } from "@/lib/og-image"
 import { playerCountry } from "@/helpers/player-country"
 
@@ -21,6 +20,7 @@ import {
 } from "@/features/og/server/image-cache.server"
 import { loadAvatar, redirectTo } from "@/features/og/server/og-image.server"
 import { getBadgePlayer } from "@/api/players.functions"
+import { runWithLocale } from "@/server/locale-scope.server"
 
 /** Drawn at 2x so it stays sharp on retina screens in a README; Markdown `width` scales it down. */
 const SCALE = 2

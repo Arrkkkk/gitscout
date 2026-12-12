@@ -1,7 +1,7 @@
 import type { UserIdentity } from "@supabase/supabase-js"
 import { describe, expect, it } from "vitest"
 
-import { githubIdFromIdentity } from "@/lib/supabase-auth"
+import { githubIdFromIdentity } from "@/server/supabase-auth.server"
 
 function identity(id: string, data: Record<string, unknown>): UserIdentity {
   return {

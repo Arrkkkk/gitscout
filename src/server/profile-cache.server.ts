@@ -4,13 +4,13 @@ import type { ListPlayer } from "@/types/player.types"
 import { SCORE_VERSION } from "@/constants/scoring.constants"
 import { scoredPlayerSchema } from "@/schemas/player.schema"
 
-import { readShared, writeShared } from "@/lib/shared-cache"
 import { specialDayFlags } from "@/helpers/card/special-days"
 import { createKeyedCache } from "@/helpers/keyed-cache"
 
 import { usesSampleData } from "@/env.server"
 import { getCacheableProfiles, getChangedAt, getProfile } from "@/server/player-store.server"
 import type { Profile } from "@/server/player-store.server"
+import { readShared, writeShared } from "@/server/shared-cache.server"
 
 /**
  * Profiles are kept in groups rather than one by one: the shared cache is metered per read, and a crawler

@@ -7,7 +7,6 @@ import type { League, MyLeague } from "@/types/league.types"
 import { LEAGUE_LIMITS } from "@/constants/league.constants"
 import { createLeagueSchema, leagueCodeSchema } from "@/schemas/league.schema"
 
-import { getCurrentViewer } from "@/lib/auth.functions"
 import { createKeyedCache } from "@/helpers/keyed-cache"
 import {
   champions,
@@ -19,6 +18,7 @@ import {
   rankMembers
 } from "@/helpers/league-month"
 
+import { getCurrentViewer } from "@/api/auth.functions"
 import { findListPlayers } from "@/api/player-list.functions"
 import { fetchCalendars } from "@/server/get-github-data.server"
 import {

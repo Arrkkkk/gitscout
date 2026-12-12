@@ -7,9 +7,10 @@ import { SCORE_VERSION } from "@/constants/scoring.constants"
 import { TEAMS } from "@/constants/team.constants"
 import { storedPlayerSchema } from "@/schemas/player.schema"
 
-import { getDb } from "@/lib/db"
 import { gitscoutBadges } from "@/helpers/card/gitscout-badges"
 import { scorePlayer } from "@/helpers/scoring/score-player"
+
+import { getDb } from "@/server/db.server"
 
 /** Pieces every player store file shares: row keys, rescoring and the account columns added to each read. */
 

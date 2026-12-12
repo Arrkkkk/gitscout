@@ -10,11 +10,11 @@ import {
 } from "@/constants/scoring.constants"
 import { addPlayerSchema } from "@/schemas/player.schema"
 
-import { requestIsBot } from "@/lib/bot-id"
-import { purgePlayerPages } from "@/lib/cdn-cache"
 import { ipBucket, UNKNOWN_IP_BUCKET } from "@/helpers/ip-bucket"
 
 import { usesSampleData } from "@/env.server"
+import { requestIsBot } from "@/server/bot-id.server"
+import { purgePlayerPages } from "@/server/cdn-cache.server"
 import { fetchPlayerFacts } from "@/server/fetch-player-facts.server"
 import { GithubError } from "@/server/get-github-data.server"
 import { cachedList, markListStale } from "@/server/list-cache.server"

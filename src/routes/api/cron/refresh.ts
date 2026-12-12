@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { REFRESH, SNAPSHOT_CATCH_UP, SNAPSHOT_SCHEDULE } from "@/constants/scoring.constants"
 
-import { purgePlayerPages } from "@/lib/cdn-cache"
 import { SEASON_YEAR } from "@/helpers/season/season"
 import { catchUpStart } from "@/helpers/season/snapshot-decision"
 
@@ -13,6 +12,7 @@ import {
 import { rescoreOutdatedPlayers } from "@/features/jobs/server/rescore-players.server"
 import { snapshotPlayers } from "@/features/jobs/server/snapshot-players.server"
 import { captureYearEndCards } from "@/features/jobs/server/year-end-cards.server"
+import { purgePlayerPages } from "@/server/cdn-cache.server"
 import { getLatestSnapshot } from "@/server/player-write-store.server"
 import { freezeClosedSeasons } from "@/server/season-freeze.server"
 

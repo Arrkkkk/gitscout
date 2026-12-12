@@ -2,7 +2,7 @@ import { getRequest, setResponseHeader } from "@tanstack/react-start/server"
 import { dangerouslyDeleteByTag, invalidateByTag } from "@vercel/functions"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { cacheServerFnAnswer, playerCacheTag, purgePlayerPages } from "@/lib/cdn-cache"
+import { cacheServerFnAnswer, playerCacheTag, purgePlayerPages } from "@/server/cdn-cache.server"
 
 vi.mock("@tanstack/react-start/server", () => ({
   getRequest: vi.fn(),

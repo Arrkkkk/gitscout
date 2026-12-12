@@ -4,11 +4,11 @@ import { z } from "zod"
 
 import { usernameSchema } from "@/schemas/player.schema"
 
-import { getCurrentViewer } from "@/lib/auth.functions"
-import { getDb } from "@/lib/db"
 import { isBot } from "@/helpers/is-bot"
 
+import { getCurrentViewer } from "@/api/auth.functions"
 import { usesSampleData } from "@/env.server"
+import { getDb } from "@/server/db.server"
 
 /**
  * Counts one worked-out rating on the rating page: which player was looked at and, when someone is signed in,

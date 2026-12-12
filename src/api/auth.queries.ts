@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { getViewer } from "@/lib/auth.functions"
+import { getViewer } from "@/api/auth.functions"
 
 export const viewerKeys = {
   all: ["viewer"] as const

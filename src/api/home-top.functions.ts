@@ -23,7 +23,6 @@ import { EXAMPLE_LOGINS, TR_DUEL_SAMPLE_LOGINS } from "@/constants/example-playe
 import { LANGUAGE_PAGE_MIN, LANGUAGE_SLUGS } from "@/constants/language.constants"
 import { risersSearchSchema } from "@/schemas/risers-search.schema"
 
-import { cacheServerFnAnswer, LIST_ANSWER_SECONDS } from "@/lib/cdn-cache"
 import { specialSample } from "@/helpers/card/special-sample"
 import { featuredOrder } from "@/helpers/featured-players"
 import { countryFromSlug, countrySlug, playersByCountry } from "@/helpers/leaderboard/country-pages"
@@ -34,6 +33,7 @@ import { weeklyRisers } from "@/helpers/leaderboard/weekly-risers"
 import { countPlayerCountries, playerCountry } from "@/helpers/player-country"
 import { languageFromSlug, playersByLanguage } from "@/helpers/player-language"
 
+import { cacheServerFnAnswer, LIST_ANSWER_SECONDS } from "@/server/cdn-cache.server"
 import {
   cachedList,
   cachedPlayers,

@@ -1,7 +1,7 @@
 import { createServerOnlyFn } from "@tanstack/react-start"
 
-import { getCurrentViewer } from "@/lib/auth.functions"
-import type { Viewer } from "@/lib/session"
+import { getCurrentViewer } from "@/api/auth.functions"
+import type { Viewer } from "@/server/session.server"
 
 /** Who is asking, read only from the session cookie; throws `account:signed-out` without one. */
 export const requireViewer = createServerOnlyFn(async (): Promise<Viewer> => {

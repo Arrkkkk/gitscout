@@ -2,7 +2,6 @@ import { z } from "zod"
 
 import { RANK_CHANGE_MAX_DAYS, SCORE_VERSION } from "@/constants/scoring.constants"
 
-import { getDb } from "@/lib/db"
 import {
   sampleAdditions,
   sampleListPlayers,
@@ -12,6 +11,7 @@ import {
 } from "@/helpers/sample-data"
 
 import { usesSampleData } from "@/env.server"
+import { getDb } from "@/server/db.server"
 import { keyOf } from "@/server/player-store-shared.server"
 
 /** Usernames of players added in the last 24 hours; they're highlighted on the home page showcase. */

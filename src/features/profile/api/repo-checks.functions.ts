@@ -2,11 +2,11 @@ import { createServerFn } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
 
-import { getCurrentViewer } from "@/lib/auth.functions"
 import { documenterNeed, repoChecks } from "@/helpers/repo-checks"
 import type { RepoReport } from "@/helpers/repo-checks"
 import { sameLogin } from "@/helpers/same-login"
 
+import { getCurrentViewer } from "@/api/auth.functions"
 import { getOwnedRepoFields } from "@/server/player-store.server"
 
 /** The repo checklist, only for the profile's signed-in owner; anyone else gets an empty report. */

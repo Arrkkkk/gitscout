@@ -4,8 +4,7 @@ import { setResponseHeader } from "@tanstack/react-start/server"
 import { emailPrefsInputSchema } from "@/schemas/email-prefs.schema"
 import type { EmailPrefs } from "@/schemas/email-prefs.schema"
 
-import { getCurrentViewer } from "@/lib/auth.functions"
-
+import { getCurrentViewer } from "@/api/auth.functions"
 import { getAccountEmailPrefs, setAccountEmailPrefs } from "@/server/account-store.server"
 import { requireViewer } from "@/server/viewer-guard.server"
 

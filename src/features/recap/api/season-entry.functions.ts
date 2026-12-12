@@ -3,9 +3,9 @@ import { setResponseHeader } from "@tanstack/react-start/server"
 
 import type { ListPlayer } from "@/types/player.types"
 
-import { getCurrentViewer } from "@/lib/auth.functions"
 import { toListPlayer } from "@/helpers/list-player"
 
+import { getCurrentViewer } from "@/api/auth.functions"
 import { cachedPlayers } from "@/server/list-cache.server"
 import { getScoredPlayer } from "@/server/player-store.server"
 

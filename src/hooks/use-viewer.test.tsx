@@ -13,7 +13,7 @@ const { startGithubLogin, trackEvent } = vi.hoisted(() => ({
 
 vi.mock("@/lib/analytics", () => ({ trackEvent }))
 
-vi.mock("@/lib/auth.functions", () => ({
+vi.mock("@/api/auth.functions", () => ({
   getViewer: vi.fn(),
   logout: vi.fn(),
   startGithubLogin

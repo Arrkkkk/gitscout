@@ -6,7 +6,6 @@ import type { SeasonReport } from "@/types/season.types"
 import { siteConfig } from "@/config/site.config"
 
 import { trackEvent } from "@/lib/analytics"
-import { repoStarsQueryOptions } from "@/lib/repo-stars.queries"
 import { avatarSrc } from "@/helpers/avatar-src"
 
 import { Bmc } from "@/components/ui/svgs/bmc"
@@ -16,6 +15,7 @@ import { SeasonStoryPart as Part } from "@/features/recap/components/SeasonStory
 import { SeasonStoryScreen as Screen } from "@/features/recap/components/SeasonStoryScreen"
 import { SeasonStoryTiltCard as TiltCard } from "@/features/recap/components/SeasonStoryTiltCard"
 import { step } from "@/features/recap/helpers/season-story-step"
+import { repoStarsQueryOptions } from "@/api/repo-stars.queries"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 

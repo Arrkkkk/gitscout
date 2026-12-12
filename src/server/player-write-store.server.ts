@@ -4,8 +4,7 @@ import type { ScoredPlayer, StoredPlayer } from "@/types/player.types"
 import { SCORE_VERSION } from "@/constants/scoring.constants"
 import { storedPlayerSchema } from "@/schemas/player.schema"
 
-import { getDb, getRefreshDb } from "@/lib/db"
-
+import { getDb, getRefreshDb } from "@/server/db.server"
 import { keyOf, rescore, scoreStored } from "@/server/player-store-shared.server"
 import { getScoredPlayer } from "@/server/player-store.server"
 

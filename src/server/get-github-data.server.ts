@@ -17,7 +17,8 @@ import {
 import type { ProfileResponse } from "@/schemas/github.schema"
 
 import { ApiError } from "@/lib/api"
-import { githubApi, hasGithubToken } from "@/lib/github"
+
+import { githubApi, hasGithubToken } from "@/server/github.server"
 
 /** A GraphQL response can take a few seconds on large profiles. */
 const GRAPHQL_TIMEOUT_MS = 45_000

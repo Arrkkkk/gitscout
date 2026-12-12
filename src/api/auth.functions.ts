@@ -16,13 +16,13 @@ import {
 import { SIGN_IN_PLACEMENTS } from "@/schemas/analytics.schema"
 import { siteConfig } from "@/config/site.config"
 
-import { deleteSession, findViewer, recordActiveDay, sessionCookie } from "@/lib/session"
-import type { Viewer } from "@/lib/session"
-import { createGithubAuthorizeUrl, isGithubLoginConfigured } from "@/lib/supabase-auth"
 import { isLoginReturn } from "@/helpers/login-return"
 
 import { usesSampleData } from "@/env.server"
 import { locales } from "@/paraglide/runtime.js"
+import { deleteSession, findViewer, recordActiveDay, sessionCookie } from "@/server/session.server"
+import type { Viewer } from "@/server/session.server"
+import { createGithubAuthorizeUrl, isGithubLoginConfigured } from "@/server/supabase-auth.server"
 
 /** The only info sent to the browser: just what the header and profile show. No id number or key goes out. */
 export type PublicViewer = Omit<Viewer, "githubId">

@@ -6,7 +6,6 @@ import type { ListPlayer, PlayerDetail, ScoredPlayer } from "@/types/player.type
 import type { SeasonReport } from "@/types/season.types"
 import { usernameSchema } from "@/schemas/player.schema"
 
-import { cacheServerFnAnswer } from "@/lib/cdn-cache"
 import { pageCachePolicy } from "@/helpers/cacheable-page"
 import { toListPlayer, withLiveEntry } from "@/helpers/list-player"
 import { profileRise } from "@/helpers/profile-rise"
@@ -24,6 +23,7 @@ import { seasonRepos } from "@/helpers/season/season-story"
 import { similarMatches, similarMatchesFrom } from "@/helpers/similar-matches"
 import { similarCreators } from "@/helpers/similar-players"
 
+import { cacheServerFnAnswer } from "@/server/cdn-cache.server"
 import {
   cachedLanguageMixes,
   cachedList,

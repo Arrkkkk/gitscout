@@ -5,9 +5,8 @@ import type { Team } from "@/constants/team.constants"
 import { emailPrefsSchema } from "@/schemas/email-prefs.schema"
 import type { EmailPrefs } from "@/schemas/email-prefs.schema"
 
-import { getDb } from "@/lib/db"
-
 import { usesSampleData } from "@/env.server"
+import { getDb } from "@/server/db.server"
 
 /**
  * Writes the verified account's birth date; it can be changed any number of times. `birth_date_changes` only

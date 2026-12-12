@@ -1,11 +1,11 @@
 import { z } from "zod"
 
 import { createApi } from "@/lib/api"
-import { getDb } from "@/lib/db"
-import { githubApi } from "@/lib/github"
-import type { GithubIdentity } from "@/lib/supabase-auth"
 
 import { addPlayer } from "@/api/add-player.functions"
+import { getDb } from "@/server/db.server"
+import { githubApi } from "@/server/github.server"
+import type { GithubIdentity } from "@/server/supabase-auth.server"
 
 const githubUserSchema = z.object({
   id: z.number().int().positive(),

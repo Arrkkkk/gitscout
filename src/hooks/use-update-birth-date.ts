@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-import { viewerKeys } from "@/lib/auth.queries"
-
 import { updateBirthDate } from "@/api/account.functions"
+import { viewerKeys } from "@/api/auth.queries"
 import { playerKeys } from "@/api/query-keys"
 
 /** Saves the birth date; settings and the profile card are reloaded. */

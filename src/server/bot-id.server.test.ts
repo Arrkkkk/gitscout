@@ -1,7 +1,7 @@
 import { checkBotId } from "botid/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { requestIsBot } from "@/lib/bot-id"
+import { requestIsBot } from "@/server/bot-id.server"
 
 vi.mock("@tanstack/react-start/server", () => ({
   getRequest: () =>

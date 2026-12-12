@@ -23,17 +23,17 @@ import {
 } from "@/constants/league.constants"
 import { companySlugSchema } from "@/schemas/league.schema"
 
-import { getCurrentViewer } from "@/lib/auth.functions"
-import { readShared, writeShared } from "@/lib/shared-cache"
 import { groupCompanies } from "@/helpers/company/company-groups"
 import { isListedCompany } from "@/helpers/company/company-listing"
 import { companyLogo, companyNames, pickCompanyLabel } from "@/helpers/company/company-name"
 import { canSeeCompanyRace } from "@/helpers/company/company-race"
 import { daysLeft, monthStart, rankMembers } from "@/helpers/league-month"
 
+import { getCurrentViewer } from "@/api/auth.functions"
 import { usesSampleData } from "@/env.server"
 import { getCompanyPlayerRows, getFriendLeagueRows } from "@/server/company-store.server"
 import { cachedPlayers } from "@/server/list-cache.server"
+import { readShared, writeShared } from "@/server/shared-cache.server"
 
 /**
  * Company points come from calendars that refresh daily at best, so the companies and friend leagues are read together

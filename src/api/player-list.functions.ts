@@ -5,7 +5,6 @@ import type { LeaderboardFacets, LeaderboardSlice, ListPlayer } from "@/types/pl
 import { SPECIAL_CARDS_SAMPLE_LOGIN } from "@/constants/profile.constants"
 import { leaderboardSearchSchema } from "@/schemas/leaderboard-search.schema"
 
-import { cacheServerFnAnswer, LIST_ANSWER_SECONDS } from "@/lib/cdn-cache"
 import { popularPresets } from "@/helpers/duel-presets"
 import type { DuelPreset } from "@/helpers/duel-presets"
 import { dailyBest } from "@/helpers/leaderboard/daily-best"
@@ -21,6 +20,7 @@ import { rankChanges } from "@/helpers/scoring/rank-change"
 import { matchesPlayer } from "@/helpers/search-text"
 
 import { locales } from "@/paraglide/runtime.js"
+import { cacheServerFnAnswer, LIST_ANSWER_SECONDS } from "@/server/cdn-cache.server"
 import {
   cachedList,
   cachedPlayers,

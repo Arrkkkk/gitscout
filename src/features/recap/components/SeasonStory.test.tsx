@@ -6,11 +6,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import type { ListPlayer } from "@/types/player.types"
 import type { SeasonReport } from "@/types/season.types"
 
-import { repoStarsQueryOptions } from "@/lib/repo-stars.queries"
-
 import { SeasonStory } from "@/features/recap/components/SeasonStory"
 import { SEASON_MUSIC_ENERGY } from "@/features/recap/constants/season-music.constants"
 import type { SeasonStoryScreenId } from "@/features/recap/constants/season-story.constants"
+import { repoStarsQueryOptions } from "@/api/repo-stars.queries"
 import en from "@/messages/en.json"
 import tr from "@/messages/tr.json"
 

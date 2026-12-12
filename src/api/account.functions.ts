@@ -4,7 +4,6 @@ import { z } from "zod"
 import { COUNTRIES } from "@/constants/player-country.constants"
 import { profileDetailsSchema } from "@/schemas/profile.schema"
 
-import { purgePlayerPages } from "@/lib/cdn-cache"
 import { ageOn } from "@/helpers/birthday"
 import { isGithubStar } from "@/helpers/github-star"
 
@@ -14,6 +13,7 @@ import {
   updateAccountCountry,
   updateAccountProfileDetails
 } from "@/server/account-store.server"
+import { purgePlayerPages } from "@/server/cdn-cache.server"
 import { markListStale } from "@/server/list-cache.server"
 import { requireEligibleViewer, requireViewer } from "@/server/viewer-guard.server"
 

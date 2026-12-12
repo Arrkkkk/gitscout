@@ -1,19 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import type { Viewer } from "@/lib/session"
-
 import {
   insertLeague,
   insertLeagueMember,
   removeLeague,
   removeLeagueMember
 } from "@/server/league-store.server"
+import type { Viewer } from "@/server/session.server"
 import { requireViewer } from "@/server/viewer-guard.server"
 import { startStub } from "@/test/server-fn"
 
 vi.mock("@tanstack/react-start", () => startStub)
 vi.mock("@tanstack/react-start/server", () => ({ setResponseHeader: vi.fn() }))
-vi.mock("@/lib/auth.functions", () => ({ getCurrentViewer: vi.fn() }))
+vi.mock("@/api/auth.functions", () => ({ getCurrentViewer: vi.fn() }))
 vi.mock("@/server/viewer-guard.server", () => ({ requireViewer: vi.fn() }))
 vi.mock("@/server/league-store.server", () => ({
   areMonthPointsFinal: vi.fn(),

@@ -1,8 +1,7 @@
 import { z } from "zod"
 
-import { getDb } from "@/lib/db"
-
 import { usesSampleData } from "@/env.server"
+import { getDb } from "@/server/db.server"
 
 /** A player who named an employer, with this month's points worked out from their stored calendar. */
 export type CompanyPlayerRow = {

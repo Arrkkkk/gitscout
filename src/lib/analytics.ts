@@ -4,7 +4,7 @@ import { z } from "zod"
 import { RECAP_YEAR } from "@/constants/recap.constants"
 import type { AnalyticsEvent, Feature } from "@/schemas/analytics.schema"
 
-import { recordEvent } from "@/lib/site-analytics.functions"
+import { recordEvent } from "@/api/site-analytics.functions"
 
 /**
  * Sends a custom event to both Vercel Web Analytics and Supabase. No cookies are used and no personal data

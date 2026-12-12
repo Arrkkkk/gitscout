@@ -1,8 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { viewerKeys } from "@/lib/auth.queries"
-
 import { getRepoChecks } from "@/features/profile/api/repo-checks.functions"
+import { viewerKeys } from "@/api/auth.queries"
 
 /** Under the viewer's key: the list is personal, so signing in or out drops it. */
 export const repoChecksQueryOptions = (login: string) =>

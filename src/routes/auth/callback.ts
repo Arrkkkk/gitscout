@@ -10,9 +10,6 @@ import {
 import { SIGN_IN_PLACEMENTS } from "@/schemas/analytics.schema"
 import type { SignInFailureReason, SignInOutcomeEvent } from "@/schemas/analytics.schema"
 
-import { createSession, sessionCookie } from "@/lib/session"
-import { recordServerEvent } from "@/lib/site-analytics.functions"
-import { exchangeGithubCode, supabaseCookieNames } from "@/lib/supabase-auth"
 import { localizedUrl } from "@/helpers/localized-url"
 import { loginReturnPath } from "@/helpers/login-return"
 import { loginErrorFor, readCallback } from "@/helpers/sign-in-outcome"
@@ -21,7 +18,10 @@ import {
   NotPersonalAccountError,
   syncGithubAccount
 } from "@/features/account/server/sync-account.server"
+import { recordServerEvent } from "@/api/site-analytics.functions"
 import { baseLocale, locales } from "@/paraglide/runtime.js"
+import { createSession, sessionCookie } from "@/server/session.server"
+import { exchangeGithubCode, supabaseCookieNames } from "@/server/supabase-auth.server"
 
 const placementSchema = z.enum(SIGN_IN_PLACEMENTS).optional().catch(undefined)
 

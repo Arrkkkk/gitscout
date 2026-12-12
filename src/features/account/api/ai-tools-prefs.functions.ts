@@ -2,10 +2,9 @@ import { createServerFn } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
 
-import { getCurrentViewer } from "@/lib/auth.functions"
-import { purgePlayerPages } from "@/lib/cdn-cache"
-
+import { getCurrentViewer } from "@/api/auth.functions"
 import { getAccountAiToolsHidden, setAccountAiToolsHidden } from "@/server/account-store.server"
+import { purgePlayerPages } from "@/server/cdn-cache.server"
 import { markListStale } from "@/server/list-cache.server"
 import { requireEligibleViewer } from "@/server/viewer-guard.server"
 

@@ -1,18 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import type { Viewer } from "@/lib/session"
-
 import {
   dismissAccountProfileSetup,
   updateAccountBirthDate,
   updateAccountCountry,
   updateAccountProfileDetails
 } from "@/server/account-store.server"
+import type { Viewer } from "@/server/session.server"
 import { requireEligibleViewer, requireViewer } from "@/server/viewer-guard.server"
 import { startStub } from "@/test/server-fn"
 
 vi.mock("@tanstack/react-start", () => startStub)
-vi.mock("@/lib/cdn-cache", () => ({ purgePlayerPages: vi.fn() }))
+vi.mock("@/server/cdn-cache.server", () => ({ purgePlayerPages: vi.fn() }))
 vi.mock("@/server/list-cache.server", () => ({ markListStale: vi.fn() }))
 vi.mock("@/server/viewer-guard.server", () => ({
   requireViewer: vi.fn(),

@@ -72,7 +72,7 @@ function canonicalLimit(raw: string): string | null {
   return String(Math.min(Math.ceil(value / LIMIT_STEP) * LIMIT_STEP, LIMIT_MAX))
 }
 
-/** Must match `playerCacheTag` in `@/lib/cdn-cache`: helpers don't import from `lib`. */
+/** Must match `playerCacheTag` in `@/server/cdn-cache.server`: helpers don't import from `lib`. */
 const playerTag = (login: string) => `player-${login.toLowerCase()}`
 
 /** The policy for `pathname`, or `null` for a page that is never kept. */

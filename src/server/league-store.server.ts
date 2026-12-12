@@ -11,10 +11,10 @@ import {
   LEAGUE_LIMITS
 } from "@/constants/league.constants"
 
-import { getDb } from "@/lib/db"
 import { sampleLeagueChampions, sampleLeagueRow, sampleMonthPoints } from "@/helpers/sample-data"
 
 import { usesSampleData } from "@/env.server"
+import { getDb } from "@/server/db.server"
 
 /** GitHub is asked about a member at most once per hour, or sooner while there is nothing to show. */
 const REFRESH_MINUTES = 60

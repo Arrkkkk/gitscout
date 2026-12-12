@@ -14,7 +14,7 @@ const { getViewer, startGithubLogin, trackEvent } = vi.hoisted(() => ({
 }))
 
 vi.mock("@/lib/analytics", () => ({ trackEvent }))
-vi.mock("@/lib/auth.functions", () => ({ getViewer, logout: vi.fn(), startGithubLogin }))
+vi.mock("@/api/auth.functions", () => ({ getViewer, logout: vi.fn(), startGithubLogin }))
 
 const player = { login: "octocat", rarity: "gold" } as unknown as ListPlayer
 

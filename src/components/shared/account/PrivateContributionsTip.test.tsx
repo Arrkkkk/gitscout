@@ -6,7 +6,7 @@ import { PrivateContributionsTip } from "@/components/shared/account/PrivateCont
 
 const { getViewer } = vi.hoisted(() => ({ getViewer: vi.fn() }))
 
-vi.mock("@/lib/auth.functions", () => ({
+vi.mock("@/api/auth.functions", () => ({
   getViewer,
   logout: vi.fn(),
   startGithubLogin: vi.fn()

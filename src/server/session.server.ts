@@ -8,9 +8,8 @@ import type { CardFace, Gender } from "@/constants/account.constants"
 import { TEAMS } from "@/constants/team.constants"
 import type { Team } from "@/constants/team.constants"
 
-import { getDb } from "@/lib/db"
-
 import { usesSampleData } from "@/env.server"
+import { getDb } from "@/server/db.server"
 
 /**
  * The app's own session. The browser holds only a random 32-byte key, in an httpOnly cookie;

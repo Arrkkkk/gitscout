@@ -2,9 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import type { ProfileDetailsInput } from "@/schemas/profile.schema"
 
-import { viewerKeys } from "@/lib/auth.queries"
-
 import { updateProfileDetails } from "@/api/account.functions"
+import { viewerKeys } from "@/api/auth.queries"
 import { playerKeys } from "@/api/query-keys"
 
 /**

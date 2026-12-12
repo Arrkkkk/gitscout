@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { getDb } from "@/lib/db"
-
+import { getDb } from "@/server/db.server"
 import { removeLeague, removeLeagueMember } from "@/server/league-store.server"
 
-vi.mock("@/lib/db", () => ({ getDb: vi.fn() }))
+vi.mock("@/server/db.server", () => ({ getDb: vi.fn() }))
 
 type Query = { text: string; values: unknown[] }
 

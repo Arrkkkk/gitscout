@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { getRepoStars } from "@/lib/repo-stars.functions"
+import { getRepoStars } from "@/api/repo-stars.functions"
 
 export const repoStarsQueryOptions = () =>
   queryOptions({

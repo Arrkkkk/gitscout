@@ -2,10 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ListPlayer, ScoredPlayer } from "@/types/player.types"
 
-import { readShared, writeShared } from "@/lib/shared-cache"
-
 import { getCacheableProfiles, getChangedAt, getProfile } from "@/server/player-store.server"
 import type { CacheableProfile, Profile } from "@/server/player-store.server"
+import { readShared, writeShared } from "@/server/shared-cache.server"
 
 vi.mock("@/server/player-store.server", () => ({
   getCacheableProfiles: vi.fn(),
@@ -13,7 +12,7 @@ vi.mock("@/server/player-store.server", () => ({
   getProfile: vi.fn()
 }))
 vi.mock("@/env.server", () => ({ serverEnv: {}, usesSampleData: false }))
-vi.mock("@/lib/shared-cache", () => ({
+vi.mock("@/server/shared-cache.server", () => ({
   readShared: vi.fn(async () => null),
   writeShared: vi.fn(async () => {})
 }))

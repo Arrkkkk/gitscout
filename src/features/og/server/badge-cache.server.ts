@@ -1,6 +1,6 @@
 import type { ListPlayer } from "@/types/player.types"
 
-import { playerCacheTag } from "@/lib/cdn-cache"
+import { playerCacheTag } from "@/server/cdn-cache.server"
 
 const HOUR_SECONDS = 60 * 60
 const DAY_SECONDS = 24 * HOUR_SECONDS

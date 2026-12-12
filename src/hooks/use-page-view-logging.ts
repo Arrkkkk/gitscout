@@ -4,8 +4,9 @@ import { useLocation } from "@tanstack/react-router"
 
 import { pagePathSchema } from "@/schemas/analytics.schema"
 
-import { recordPageView } from "@/lib/site-analytics.functions"
 import { analyticsPath } from "@/helpers/analytics-path"
+
+import { recordPageView } from "@/api/site-analytics.functions"
 
 /**
  * Writes the path to Supabase on every page load and client-side navigation. Only the path is sent,

@@ -4,11 +4,11 @@ import type { YearCard } from "@/types/year-card.types"
 import { SCORE_VERSION } from "@/constants/scoring.constants"
 import { scoredPlayerSchema } from "@/schemas/player.schema"
 
-import { getDb, getRefreshDb } from "@/lib/db"
 import { toListPlayer } from "@/helpers/list-player"
 import { listLanguages } from "@/helpers/player-language"
 
 import { usesSampleData } from "@/env.server"
+import { getDb, getRefreshDb } from "@/server/db.server"
 import { accountColumnsSchema, keyOf, withAccount } from "@/server/player-store-shared.server"
 
 /* ---------- Year-end cards ---------- */

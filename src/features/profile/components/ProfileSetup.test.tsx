@@ -5,9 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import type { ListPlayer } from "@/types/player.types"
 
-import type { PublicViewer } from "@/lib/auth.functions"
-
 import { ProfileSetup } from "@/features/profile/components/ProfileSetup"
+import type { PublicViewer } from "@/api/auth.functions"
 
 const { updateDetails, updateCountry, updateBirthDate, updateEmail } = vi.hoisted(() => ({
   updateDetails: vi.fn(),

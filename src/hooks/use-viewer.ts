@@ -5,10 +5,10 @@ import type { LoginReturn } from "@/constants/account.constants"
 import type { SignInPlacement } from "@/schemas/analytics.schema"
 
 import { trackEvent } from "@/lib/analytics"
-import { logout, startGithubLogin } from "@/lib/auth.functions"
-import { viewerQueryOptions } from "@/lib/auth.queries"
 import { rememberSignedIn } from "@/helpers/signed-in-hint"
 
+import { logout, startGithubLogin } from "@/api/auth.functions"
+import { viewerQueryOptions } from "@/api/auth.queries"
 import { getLocale } from "@/paraglide/runtime.js"
 
 /** The signed-in person; for the UI only. Every permission check is redone on the server. */
