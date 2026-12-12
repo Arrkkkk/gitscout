@@ -2,15 +2,15 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { siteConfig } from "@/config/site.config"
 
+import { recapOgPath, recapOgVersion } from "@/helpers/card/og-version"
 import { hreflangLinks } from "@/helpers/localized-url"
+import { SEASON_YEAR } from "@/helpers/season/season"
 
-import { seasonQueryOptions } from "@/features/scout/api/players.queries"
-import { RecapNotFound } from "@/features/scout/components/RecapNotFound"
-import { SeasonPage } from "@/features/scout/components/SeasonPage"
-import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkeleton"
-import { recapOgPath, recapOgVersion } from "@/features/scout/helpers/og-version"
-import { SEASON_YEAR } from "@/features/scout/helpers/season"
-import { seasonSearchSchema } from "@/features/scout/schemas/season-search.schema"
+import { RecapNotFound } from "@/features/recaps/components/RecapNotFound"
+import { SeasonPage } from "@/features/recaps/components/SeasonPage"
+import { SeasonPageSkeleton } from "@/features/recaps/components/SeasonPageSkeleton"
+import { seasonSearchSchema } from "@/features/recaps/schemas/season-search.schema"
+import { seasonQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 

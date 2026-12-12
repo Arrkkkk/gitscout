@@ -3,13 +3,13 @@ import { createFileRoute } from "@tanstack/react-router"
 import { pageMeta } from "@/config/seo.config"
 import { siteConfig } from "@/config/site.config"
 
+import { ogVersion } from "@/helpers/card/og-version"
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { playerQueryOptions } from "@/features/scout/api/players.queries"
-import { DuelNotFound } from "@/features/scout/components/DuelNotFound"
-import { DuelSkeleton } from "@/features/scout/components/DuelSkeleton"
-import { DuelView } from "@/features/scout/components/DuelView"
-import { ogVersion } from "@/features/scout/helpers/og-version"
+import { DuelNotFound } from "@/features/duels/components/DuelNotFound"
+import { DuelSkeleton } from "@/features/duels/components/DuelSkeleton"
+import { DuelView } from "@/features/duels/components/DuelView"
+import { playerQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/vs/$left/$right")({

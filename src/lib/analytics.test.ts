@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import { firstTimeThisSession } from "@/lib/analytics"
 
 vi.mock("@vercel/analytics", () => ({ track: vi.fn() }))
-vi.mock("@/lib/site-analytics.functions", () => ({
+vi.mock("@/api/site-analytics.functions", () => ({
   recordEvent: vi.fn(() => Promise.resolve())
 }))
 

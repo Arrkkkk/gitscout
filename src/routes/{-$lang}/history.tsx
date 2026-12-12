@@ -4,11 +4,9 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import {
-  specialCardsSampleQueryOptions,
-  verifiedProofQueryOptions
-} from "@/features/scout/api/players.queries"
-import { CardHistoryPage } from "@/features/scout/components/CardHistoryPage"
+import { SignInPanel } from "@/features/accounts/components/SignInPanel"
+import { CardHistoryPage } from "@/features/players/components/CardHistoryPage"
+import { specialCardsSampleQueryOptions, verifiedProofQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/history")({
@@ -25,5 +23,22 @@ export const Route = createFileRoute("/{-$lang}/history")({
     ],
     links: hreflangLinks("/history")
   }),
-  component: CardHistoryPage
+  component: HistoryPage
 })
+
+function HistoryPage() {
+  return (
+    <CardHistoryPage
+      signIn={
+        // The sign-in page's panel, coming back here after GitHub rather than to the profile.
+        <SignInPanel
+          placement="history"
+          returnTo="history"
+          headingLevel="h1"
+          title={m.history_signed_out_title()}
+          lead={m.history_signed_out_lead()}
+        />
+      }
+    />
+  )
+}

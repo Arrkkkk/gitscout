@@ -1,18 +1,32 @@
+import { lazy } from "react"
+
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
+import { ogVersion } from "@/helpers/card/og-version"
 import { getLangParam, hreflangLinks } from "@/helpers/localized-url"
+import { profileJsonLd } from "@/helpers/seo-json-ld"
 
+import { AddPlayerForm } from "@/components/shared/AddPlayerForm"
 import { LostCard } from "@/components/shared/LostCard"
-import { playerQueryOptions } from "@/features/scout/api/players.queries"
-import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
-import { PlayerDetail } from "@/features/scout/components/PlayerDetail"
-import { PlayerDetailSkeleton } from "@/features/scout/components/PlayerDetailSkeleton"
-import { ogVersion } from "@/features/scout/helpers/og-version"
-import { profileJsonLd } from "@/features/scout/helpers/seo-json-ld"
+import { PrivateContributionsTip } from "@/features/accounts/components/PrivateContributionsTip"
+import { PlayerDetail } from "@/features/players/components/PlayerDetail"
+import { PlayerDetailSkeleton } from "@/features/players/components/PlayerDetailSkeleton"
+import { playerQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
+
+// Only a card's owner ever sees the setup, and it pulls the date picker and form code: visitors skip it.
+const ProfileSetup = lazy(() =>
+  import("@/features/accounts/components/ProfileSetup").then((module) => ({
+    default: module.ProfileSetup
+  }))
+)
+
+const renderPrivateTip = (login: string) => (
+  <PrivateContributionsTip login={login} placement="profile" />
+)
 
 export const Route = createFileRoute("/{-$lang}/u/$username")({
   loader: ({ context, params }) =>
@@ -57,7 +71,14 @@ function PlayerPage() {
   const { username } = Route.useParams()
   // The local replay button sets a new value, which remounts the profile so its reveal plays again.
   const replay = useLocation({ select: (location) => location.state.revealReplay })
-  return <PlayerDetail key={replay} username={username} />
+  return (
+    <PlayerDetail
+      key={replay}
+      username={username}
+      ProfileSetup={ProfileSetup}
+      renderPrivateTip={renderPrivateTip}
+    />
+  )
 }
 
 function PlayerNotFound() {

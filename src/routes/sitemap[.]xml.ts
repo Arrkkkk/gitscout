@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { sitemapResponse } from "@/features/scout/api/sitemap.api"
+import { sitemapResponse } from "@/server/sitemap.server"
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

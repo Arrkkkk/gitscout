@@ -4,9 +4,9 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { topHubQueryOptions } from "@/features/scout/api/players.queries"
-import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
-import { TopHubPage } from "@/features/scout/components/TopHubPage"
+import { LeaderboardSkeleton } from "@/features/leaderboard/components/LeaderboardSkeleton"
+import { TopHubPage } from "@/features/leaderboard/components/TopHubPage"
+import { topHubQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/top/")({

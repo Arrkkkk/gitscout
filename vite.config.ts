@@ -6,7 +6,7 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { nitro } from "nitro/vite"
 import { defineConfig } from "vite"
 
-import { CRON_SCHEDULES } from "./src/features/scout/constants/cron.constants"
+import { CRON_SCHEDULES } from "./src/features/jobs/constants/cron.constants"
 
 // Files in public/ keep their names across deployments, so they are never immutable: a day in the browser, then a
 // background refresh. Vercel's CDN already keeps them per deployment.

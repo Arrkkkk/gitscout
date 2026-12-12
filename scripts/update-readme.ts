@@ -4,7 +4,7 @@
 
 import { readFile, writeFile } from "node:fs/promises"
 
-import type { TopPlayer } from "@/features/scout/helpers/top-player"
+import type { TopPlayer } from "@/features/leaderboard/helpers/top-player"
 
 const SITE_URL = (process.env.SITE_URL ?? "https://gitscout.io").replace(/\/$/, "")
 const README = process.env.README_PATH ?? "README.md"

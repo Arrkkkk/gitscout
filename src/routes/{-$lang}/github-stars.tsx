@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { GITHUB_STAR_LOGIN_BATCHES } from "@/constants/github-star.constants"
 import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { playersByLoginQueryOptions } from "@/features/scout/api/players.queries"
-import { GithubStarsPage } from "@/features/scout/components/GithubStarsPage"
-import { SpecialCardsSkeleton } from "@/features/scout/components/SpecialCardsSkeleton"
-import { GITHUB_STAR_LOGIN_BATCHES } from "@/features/scout/constants/github-star.constants"
+import { SpecialCardsSkeleton } from "@/components/shared/SpecialCardsSkeleton"
+import { GithubStarsPage } from "@/features/players/components/GithubStarsPage"
+import { playersByLoginQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/github-stars")({

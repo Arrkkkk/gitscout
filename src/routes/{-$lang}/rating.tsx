@@ -4,9 +4,9 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { playerQueryOptions } from "@/features/scout/api/players.queries"
-import { RatingPage } from "@/features/scout/components/RatingPage"
-import { DEFAULT_EXAMPLE_LOGIN } from "@/features/scout/helpers/worked-example"
+import { RatingPage } from "@/features/players/components/RatingPage"
+import { DEFAULT_EXAMPLE_LOGIN } from "@/features/players/helpers/worked-example"
+import { playerQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/rating")({

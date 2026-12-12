@@ -1,0 +1,201 @@
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import type { ScoredPlayer } from "@/types/player.types"
+
+import { pendingCatchUp } from "@/server/catch-up.server"
+import {
+  fetchSeasonCalendar,
+  fetchSeasonCalendars,
+  GithubError
+} from "@/server/get-github-data.server"
+import { freezeClosedSeasons, freezeSeason } from "@/server/season-freeze.server"
+import {
+  getFreezeInputs,
+  getUnfrozenLogins,
+  insertFrozenSeason
+} from "@/server/season-store.server"
+
+vi.mock("@/server/get-github-data.server", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchSeasonCalendar: vi.fn(),
+  fetchSeasonCalendars: vi.fn()
+}))
+vi.mock("@/server/catch-up.server", () => ({ pendingCatchUp: vi.fn(async () => 0) }))
+vi.mock("@/server/season-store.server", () => ({
+  getFreezeInputs: vi.fn(),
+  getUnfrozenLogins: vi.fn(),
+  insertFrozenSeason: vi.fn()
+}))
+
+const CLOSED = new Date("2027-01-05T00:00:00Z")
+
+function fullYear(year: number) {
+  const start = Date.UTC(year, 0, 1)
+  const length = (Date.UTC(year + 1, 0, 1) - start) / 86_400_000
+  return Array.from({ length }, (_, index) => ({
+    date: new Date(start + index * 86_400_000).toISOString().slice(0, 10),
+    count: 1
+  }))
+}
+
+const scored = {
+  login: "me",
+  ovr: 78,
+  rarity: "gold",
+  position: "Frontend",
+  title: { stat: "act", rarity: "gold", variant: 0 },
+  claimedCountry: "TR",
+  verified: true,
+  stats: { act: { key: "act", value: 87, raw: 87, summary: {}, parts: [] } },
+  positionBreakdown: {},
+  topRepos: [],
+  archetype: {}
+} as unknown as ScoredPlayer
+
+describe("freezeSeason", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getFreezeInputs).mockResolvedValue([
+      {
+        login: "me",
+        yearly: [{ year: 2025, total: 851 }],
+        repoCommits: [{ repo: "virastack/start", commits: 40 }],
+        languages: [{ name: "Crystal", share: 1 }],
+        scored
+      }
+    ])
+  })
+
+  it("does nothing while the season is open", async () => {
+    const row = await freezeSeason("me", 2026, { now: new Date("2026-12-31T23:59:00Z"), db: "app" })
+    expect(row).toBeNull()
+    expect(fetchSeasonCalendar).not.toHaveBeenCalled()
+  })
+
+  it("builds the row from GitHub's calendar for the year", async () => {
+    vi.mocked(fetchSeasonCalendar).mockResolvedValue({
+      githubId: 42,
+      days: fullYear(2026),
+      total: 365,
+      reviews: 2
+    })
+    const row = await freezeSeason("me", 2026, { now: CLOSED, db: "app" })
+    expect(row).toMatchObject({
+      format: 1,
+      githubId: 42,
+      year: 2026,
+      total: 365,
+      reviews: 2,
+      // Kept raw, so the summary picks the repos again on read.
+      repoCommits: [{ repo: "virastack/start", commits: 40 }],
+      // The year's languages are kept too: read later, the live repos would describe the next year.
+      languages: [{ name: "Crystal", share: 1 }],
+      card: {
+        ovr: 78,
+        rarity: "gold",
+        position: "Frontend",
+        claimedCountry: "TR",
+        stats: { act: { key: "act", value: 87 } }
+      }
+    })
+    // Read-time extras and the detail-only fields stay out of the frozen card.
+    expect(row?.card).not.toHaveProperty("verified")
+    expect(row?.card).not.toHaveProperty("topRepos")
+    expect(row?.counts).toHaveLength(365)
+  })
+
+  it("never writes from a dev server", async () => {
+    vi.mocked(fetchSeasonCalendar).mockResolvedValue({
+      githubId: 42,
+      days: fullYear(2026),
+      total: 365,
+      reviews: 0
+    })
+    await freezeSeason("me", 2026, { now: CLOSED, db: "app" })
+    // Vitest runs with DEV set, the same as `pnpm dev`.
+    expect(insertFrozenSeason).not.toHaveBeenCalled()
+  })
+
+  it("refuses a calendar with missing days", async () => {
+    vi.mocked(fetchSeasonCalendar).mockResolvedValue({
+      githubId: 42,
+      days: fullYear(2026).slice(1),
+      total: 364,
+      reviews: 0
+    })
+    expect(await freezeSeason("me", 2026, { now: CLOSED, db: "app" })).toBeNull()
+  })
+})
+
+describe("freezeClosedSeasons", () => {
+  const calendar = (githubId: number) => ({
+    githubId,
+    days: fullYear(2026),
+    total: 365,
+    reviews: 0
+  })
+  const RUSH = Date.parse("2027-01-01T00:10:00Z")
+  const LATER = Date.parse("2027-01-05T10:10:00Z")
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.mocked(getFreezeInputs).mockImplementation(async (logins) =>
+      logins.map((login) => ({ login, yearly: [], repoCommits: [], languages: [], scored }))
+    )
+  })
+
+  it("waits for the year's last refresh before freezing anything", async () => {
+    vi.mocked(pendingCatchUp).mockResolvedValueOnce(30)
+    const result = await freezeClosedSeasons(2026, { clock: () => RUSH })
+    expect(result.waiting).toBe(30)
+    expect(getUnfrozenLogins).not.toHaveBeenCalled()
+  })
+
+  it("skips the database entirely while the season is open", async () => {
+    const result = await freezeClosedSeasons(2026, {
+      clock: () => Date.parse("2026-12-31T23:59:00Z")
+    })
+    expect(result.frozen).toEqual([])
+    expect(getUnfrozenLogins).not.toHaveBeenCalled()
+  })
+
+  it("freezes more players a run on the first day than later in January", async () => {
+    vi.mocked(getUnfrozenLogins).mockResolvedValue([])
+    await freezeClosedSeasons(2026, { clock: () => RUSH })
+    expect(getUnfrozenLogins).toHaveBeenCalledWith(2026, 120)
+
+    vi.mocked(getUnfrozenLogins).mockClear()
+    await freezeClosedSeasons(2026, { clock: () => LATER })
+    expect(getUnfrozenLogins).toHaveBeenCalledWith(2026, 40)
+  })
+
+  it("asks GitHub for ten players at a time and freezes each one it got back", async () => {
+    const logins = Array.from({ length: 12 }, (_, index) => `p${index}`)
+    vi.mocked(getUnfrozenLogins).mockResolvedValue(logins)
+    vi.mocked(fetchSeasonCalendars).mockImplementation(
+      async (batch) =>
+        // GitHub no longer knows p3.
+        new Map(
+          batch.filter((login) => login !== "p3").map((login, index) => [login, calendar(index)])
+        )
+    )
+    const result = await freezeClosedSeasons(2026, { clock: () => RUSH })
+    expect(fetchSeasonCalendars).toHaveBeenCalledTimes(2)
+    expect(vi.mocked(fetchSeasonCalendars).mock.calls[0]?.[0]).toHaveLength(10)
+    expect(result.failed).toEqual(["p3"])
+    expect(result.frozen).toHaveLength(11)
+  })
+
+  it("stops at a rate limit and leaves the rest for the next run", async () => {
+    const logins = Array.from({ length: 25 }, (_, index) => `p${index}`)
+    vi.mocked(getUnfrozenLogins).mockResolvedValue(logins)
+    vi.mocked(fetchSeasonCalendars)
+      .mockImplementationOnce(async (batch) => new Map(batch.map((login) => [login, calendar(1)])))
+      .mockRejectedValueOnce(new GithubError("limit", "rate-limit"))
+    const result = await freezeClosedSeasons(2026, { clock: () => RUSH })
+    expect(result.frozen).toHaveLength(10)
+    expect(result.failed).toHaveLength(10)
+    expect(result.skipped).toBe(5)
+  })
+})

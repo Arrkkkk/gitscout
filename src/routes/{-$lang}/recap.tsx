@@ -3,11 +3,11 @@ import { createFileRoute } from "@tanstack/react-router"
 import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
+import { SEASON_YEAR } from "@/helpers/season/season"
 
-import { recapLandingQueryOptions } from "@/features/scout/api/players.queries"
-import { getSeasonEntry } from "@/features/scout/api/season-entry.functions"
-import { RecapLanding } from "@/features/scout/components/RecapLanding"
-import { SEASON_YEAR } from "@/features/scout/helpers/season"
+import { getSeasonEntry } from "@/features/recaps/api/season-entry.functions"
+import { RecapLanding } from "@/features/recaps/components/RecapLanding"
+import { recapLandingQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 /**

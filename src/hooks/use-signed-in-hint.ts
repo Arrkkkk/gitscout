@@ -1,7 +1,8 @@
 import { useEffect, useSyncExternalStore } from "react"
 
-import type { PublicViewer } from "@/lib/auth.functions"
 import { readSignedInHint, rememberSignedIn } from "@/helpers/signed-in-hint"
+
+import type { PublicViewer } from "@/api/auth.functions"
 
 /** `undefined` means there is no answer yet or the request failed; the last known answer is kept then. */
 export function useSignedInHint(viewer: PublicViewer | null | undefined): void {

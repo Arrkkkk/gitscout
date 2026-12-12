@@ -10,22 +10,25 @@ import {
 import { SIGN_IN_PLACEMENTS } from "@/schemas/analytics.schema"
 import type { SignInFailureReason, SignInOutcomeEvent } from "@/schemas/analytics.schema"
 
-import { createSession, sessionCookie } from "@/lib/session"
-import { recordServerEvent } from "@/lib/site-analytics.functions"
-import { exchangeGithubCode, supabaseCookieNames } from "@/lib/supabase-auth"
 import { localizedUrl } from "@/helpers/localized-url"
 import { loginReturnPath } from "@/helpers/login-return"
 import { loginErrorFor, readCallback } from "@/helpers/sign-in-outcome"
 
-import { NotPersonalAccountError, syncGithubAccount } from "@/features/scout/api/sync-account.api"
+import {
+  NotPersonalAccountError,
+  syncGithubAccount
+} from "@/features/accounts/server/sync-account.server"
 import { baseLocale, locales } from "@/paraglide/runtime.js"
+import { createSession, sessionCookie } from "@/server/session.server"
+import { saveEvent } from "@/server/site-analytics.server"
+import { exchangeGithubCode, supabaseCookieNames } from "@/server/supabase-auth.server"
 
 const placementSchema = z.enum(SIGN_IN_PLACEMENTS).optional().catch(undefined)
 
 /** Counting must never cost the person their sign-in: a failed write is logged and the redirect goes on. */
 async function recordOutcome(event: SignInOutcomeEvent) {
   try {
-    await recordServerEvent(event)
+    await saveEvent(event)
   } catch (error) {
     console.error("[auth] giriş sonucu kaydedilemedi", error)
   }

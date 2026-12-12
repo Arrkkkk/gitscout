@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { risersSearchSchema } from "@/schemas/risers-search.schema"
 import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { risersQueryOptions } from "@/features/scout/api/players.queries"
-import { RisersPage } from "@/features/scout/components/RisersPage"
-import { risersSearchSchema } from "@/features/scout/schemas/risers-search.schema"
+import { RisersPage } from "@/features/leaderboard/components/RisersPage"
+import { risersQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/risers")({

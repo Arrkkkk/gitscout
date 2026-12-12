@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { CREATOR_LOGIN_BATCHES } from "@/constants/creator-cards.constants"
 import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { playersByLoginQueryOptions } from "@/features/scout/api/players.queries"
-import { HallOfFamePage } from "@/features/scout/components/HallOfFamePage"
-import { SpecialCardsSkeleton } from "@/features/scout/components/SpecialCardsSkeleton"
-import { CREATOR_LOGIN_BATCHES } from "@/features/scout/constants/creator-cards.constants"
+import { SpecialCardsSkeleton } from "@/components/shared/SpecialCardsSkeleton"
+import { HallOfFamePage } from "@/features/leaderboard/components/HallOfFamePage"
+import { playersByLoginQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/hall-of-fame")({

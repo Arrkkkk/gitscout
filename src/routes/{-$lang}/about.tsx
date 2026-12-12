@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { EXAMPLE_LOGINS } from "@/constants/example-players.constants"
 import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { playersByLoginQueryOptions } from "@/features/scout/api/players.queries"
-import { AboutPage } from "@/features/scout/components/AboutPage"
-import { EXAMPLE_LOGINS } from "@/features/scout/constants/example-players.constants"
-import { aboutFaqJsonLd } from "@/features/scout/helpers/about-faq"
+import { VerifiedBenefitList } from "@/features/accounts/components/VerifiedBenefitList"
+import { AboutPage } from "@/features/content/components/AboutPage"
+import { aboutFaqJsonLd } from "@/features/content/helpers/about-faq"
+import { playersByLoginQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/about")({
@@ -20,5 +21,9 @@ export const Route = createFileRoute("/{-$lang}/about")({
     links: hreflangLinks("/about"),
     scripts: [{ type: "application/ld+json", children: aboutFaqJsonLd() }]
   }),
-  component: AboutPage
+  component: AboutRoute
 })
+
+function AboutRoute() {
+  return <AboutPage verifiedBenefits={<VerifiedBenefitList layout="stacked" className="mt-3" />} />
+}

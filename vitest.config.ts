@@ -1,7 +1,11 @@
 import viteReact from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 
-const SERVER_TESTS = "src/features/*/api/**/*.test.{ts,tsx}"
+const SERVER_TESTS = [
+  "src/api/**/*.test.{ts,tsx}",
+  "src/server/**/*.test.{ts,tsx}",
+  "src/features/*/{api,server}/**/*.test.{ts,tsx}"
+]
 
 export default defineConfig({
   plugins: [viteReact()],
@@ -16,7 +20,7 @@ export default defineConfig({
         test: {
           name: "server",
           environment: "node",
-          include: [SERVER_TESTS],
+          include: SERVER_TESTS,
           setupFiles: ["./src/test/setup-server.ts"]
         }
       },
@@ -26,7 +30,7 @@ export default defineConfig({
           name: "dom",
           environment: "jsdom",
           include: ["src/**/*.test.{ts,tsx}"],
-          exclude: [SERVER_TESTS],
+          exclude: SERVER_TESTS,
           setupFiles: ["./src/test/setup.ts"]
         }
       }

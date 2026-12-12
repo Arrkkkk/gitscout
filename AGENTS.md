@@ -10,10 +10,6 @@
 - **Test one file:** `pnpm vitest run <path>`
 - **Build:** `pnpm build`
 
-## Sessions
-
-- When the work is done and its PR is merged, stop the dev server (localhost) this session started. Don't leave finished servers running.
-
 ## Precedence
 
 - Your project's own instructions override ViraStack rules; mention any conflict.

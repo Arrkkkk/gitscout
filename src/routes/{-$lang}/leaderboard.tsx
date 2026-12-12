@@ -1,19 +1,19 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 
-import { pageMeta } from "@/config/seo.config"
-
-import { hreflangLinks } from "@/helpers/localized-url"
-
-import { leaderboardSliceQueryOptions } from "@/features/scout/api/players.queries"
-import { LeaderboardPage } from "@/features/scout/components/LeaderboardPage"
-import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
-import { showsTrend } from "@/features/scout/helpers/extra-columns"
-import { showsChange } from "@/features/scout/helpers/hidden-columns"
 import {
   leaderboardPageSearchSchema,
   leaderboardSearchDefaults,
   leaderboardSearchSchema
-} from "@/features/scout/schemas/leaderboard-search.schema"
+} from "@/schemas/leaderboard-search.schema"
+import { pageMeta } from "@/config/seo.config"
+
+import { showsTrend } from "@/helpers/leaderboard/extra-columns"
+import { showsChange } from "@/helpers/leaderboard/hidden-columns"
+import { hreflangLinks } from "@/helpers/localized-url"
+
+import { LeaderboardPage } from "@/features/leaderboard/components/LeaderboardPage"
+import { LeaderboardSkeleton } from "@/features/leaderboard/components/LeaderboardSkeleton"
+import { leaderboardSliceQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 

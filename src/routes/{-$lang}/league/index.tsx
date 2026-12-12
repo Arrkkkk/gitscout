@@ -5,9 +5,9 @@ import { pageMeta } from "@/config/seo.config"
 import { hreflangLinks } from "@/helpers/localized-url"
 import { readSignedInHint } from "@/helpers/signed-in-hint"
 
-import { leagueBoardQueryOptions, myLeaguesQueryOptions } from "@/features/scout/api/league.queries"
-import { LeagueBoardSkeleton } from "@/features/scout/components/LeagueBoardSkeleton"
-import { LeaguesPage } from "@/features/scout/components/LeaguesPage"
+import { LeagueBoardSkeleton } from "@/features/leagues/components/LeagueBoardSkeleton"
+import { LeaguesPage } from "@/features/leagues/components/LeaguesPage"
+import { leagueBoardQueryOptions, myLeaguesQueryOptions } from "@/api/league.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/league/")({
