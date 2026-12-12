@@ -10,8 +10,8 @@ import type { TopEntry } from "@/types/player.types"
 import { trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
-import { TopEntryCard } from "@/components/shared/leaderboard/TopEntryCard"
 import { buttonVariants } from "@/components/ui/button"
+import { TopEntryCard } from "@/features/leaderboard/components/TopEntryCard"
 import * as m from "@/paraglide/messages.js"
 
 type TopKind = "countries" | "languages"

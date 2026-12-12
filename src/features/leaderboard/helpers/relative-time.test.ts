@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatRelative } from "@/features/home/helpers/relative-time"
+import { formatRelative } from "@/features/leaderboard/helpers/relative-time"
 
 const NOW = "2026-11-25T12:00:00.000Z"
 const ago = (ms: number) => new Date(new Date(NOW).getTime() - ms).toISOString()

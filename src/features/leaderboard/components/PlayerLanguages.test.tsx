@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest"
 
 import { LANGUAGE_ICONS } from "@/constants/language-icons.constants"
 
-import { PlayerLanguages } from "@/components/shared/leaderboard/PlayerLanguages"
+import { PlayerLanguages } from "@/features/leaderboard/components/PlayerLanguages"
 
 const player = { languages: ["Elixir", "Ruby"] }
 const iconSrc = () => screen.getByRole("img").querySelector("img")?.getAttribute("src")

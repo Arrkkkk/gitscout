@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { RECAP_YEAR } from "@/constants/recap.constants"
 
-import { HeroRecapPill } from "@/features/home/components/HeroRecapPill"
+import { HeroRecapPill } from "@/features/recap/components/HeroRecapPill"
 import { renderWithProviders } from "@/test/render"
 
 describe("HeroRecapPill", () => {

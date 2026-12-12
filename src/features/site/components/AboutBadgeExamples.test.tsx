@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { AboutBadgeExamples } from "@/features/about/components/AboutBadgeExamples"
+import { AboutBadgeExamples } from "@/features/site/components/AboutBadgeExamples"
 import { renderWithProviders } from "@/test/render"
 
 describe("AboutBadgeExamples", () => {

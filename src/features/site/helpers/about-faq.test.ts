@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { aboutFaqItems, aboutFaqJsonLd, plainFaqText } from "@/features/about/helpers/about-faq"
+import { aboutFaqItems, aboutFaqJsonLd, plainFaqText } from "@/features/site/helpers/about-faq"
 
 describe("plainFaqText", () => {
   it("drops marks, list dashes and link targets", () => {

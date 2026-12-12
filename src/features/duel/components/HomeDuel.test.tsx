@@ -12,7 +12,7 @@ import type { ListPlayer, ScoredPlayer, StatKey } from "@/types/player.types"
 
 import { toListPlayer } from "@/helpers/list-player"
 
-import { HomeDuel } from "@/features/home/components/HomeDuel"
+import { HomeDuel } from "@/features/duel/components/HomeDuel"
 
 const stat = (key: StatKey, value: number) => ({
   key,

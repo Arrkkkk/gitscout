@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { ListPlayer } from "@/types/player.types"
 
-import { listCardFace } from "@/features/home/helpers/list-card-face"
+import { listCardFace } from "@/features/profile/helpers/list-card-face"
 
 const player = (extra: Partial<ListPlayer>) =>
   ({ login: "someone-unknown", ...extra }) as ListPlayer

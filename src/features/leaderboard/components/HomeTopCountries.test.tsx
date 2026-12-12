@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 
 import type { ListPlayer, TopEntry } from "@/types/player.types"
 
-import { HomeTopCountries } from "@/features/home/components/HomeTopCountries"
+import { HomeTopCountries } from "@/features/leaderboard/components/HomeTopCountries"
 import { renderWithProviders } from "@/test/render"
 
 const makeLeader = (login: string, name: string, ovr: number): ListPlayer =>

@@ -3,7 +3,7 @@ import type { RecentEntry } from "@/types/player.types"
 import { number } from "@/helpers/player-text"
 
 import { MiniPlayerCard } from "@/components/shared/player/MiniPlayerCard"
-import { formatRelative } from "@/features/home/helpers/relative-time"
+import { formatRelative } from "@/features/leaderboard/helpers/relative-time"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 

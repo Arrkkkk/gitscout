@@ -8,7 +8,6 @@ import type { RiserWeekOption } from "@/types/player.types"
 import { getLangParam } from "@/helpers/localized-url"
 import { number } from "@/helpers/player-text"
 
-import { RiserItem } from "@/components/shared/leaderboard/RiserItem"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { buttonVariants } from "@/components/ui/button"
 import {
@@ -18,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select"
+import { RiserItem } from "@/features/leaderboard/components/RiserItem"
 import { groupRisers } from "@/features/leaderboard/helpers/riser-groups"
 import type { RiserGroup } from "@/features/leaderboard/helpers/riser-groups"
 import { periodEndDate, snapshotDate } from "@/features/leaderboard/helpers/snapshot-date"

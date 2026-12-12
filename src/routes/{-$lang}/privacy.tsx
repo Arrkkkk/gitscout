@@ -4,7 +4,7 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { PrivacyPage } from "@/features/about/components/PrivacyPage"
+import { PrivacyPage } from "@/features/site/components/PrivacyPage"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/privacy")({

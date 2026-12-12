@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import { leaderboardSearchSchema } from "@/schemas/leaderboard-search.schema"
 
-import { LeaderboardTable } from "@/components/shared/leaderboard/LeaderboardTable"
+import { LeaderboardTable } from "@/features/leaderboard/components/LeaderboardTable"
 
 vi.mock("@/hooks/use-leaderboard-search", () => ({
   useLeaderboardSearch: () => ({ search: leaderboardSearchSchema.parse({}), update: vi.fn() })

@@ -13,7 +13,7 @@ import { statLabel, statShort } from "@/helpers/player-text"
 import { CardTilt } from "@/components/shared/player/CardTilt"
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
 import { Button } from "@/components/ui/button"
-import { listCardFace } from "@/features/home/helpers/list-card-face"
+import { listCardFace } from "@/features/profile/helpers/list-card-face"
 import * as m from "@/paraglide/messages.js"
 
 type FeaturedCardProps = {

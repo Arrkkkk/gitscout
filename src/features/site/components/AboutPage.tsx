@@ -17,11 +17,11 @@ import {
   AccordionItem,
   AccordionTrigger
 } from "@/components/ui/accordion"
-import { AboutBadgeExamples } from "@/features/about/components/AboutBadgeExamples"
-import { AboutCardStrip } from "@/features/about/components/AboutCardStrip"
-import { AboutDuelStrip } from "@/features/about/components/AboutDuelStrip"
-import { AboutRoleBadges } from "@/features/about/components/AboutRoleBadges"
-import { aboutFaqItems } from "@/features/about/helpers/about-faq"
+import { AboutBadgeExamples } from "@/features/site/components/AboutBadgeExamples"
+import { AboutCardStrip } from "@/features/site/components/AboutCardStrip"
+import { AboutDuelStrip } from "@/features/site/components/AboutDuelStrip"
+import { AboutRoleBadges } from "@/features/site/components/AboutRoleBadges"
+import { aboutFaqItems } from "@/features/site/helpers/about-faq"
 import * as m from "@/paraglide/messages.js"
 
 type SectionProps = {

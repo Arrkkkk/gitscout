@@ -4,9 +4,9 @@ import { Plus } from "lucide-react"
 import type { DailyBestSlot } from "@/helpers/leaderboard/daily-best"
 import { getLangParam } from "@/helpers/localized-url"
 
-import { TopViewSwitch } from "@/components/shared/leaderboard/TopViewSwitch"
-import type { TopView } from "@/components/shared/leaderboard/TopViewSwitch"
 import { MiniPlayerCard } from "@/components/shared/player/MiniPlayerCard"
+import { TopViewSwitch } from "@/features/leaderboard/components/TopViewSwitch"
+import type { TopView } from "@/features/leaderboard/components/TopViewSwitch"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 

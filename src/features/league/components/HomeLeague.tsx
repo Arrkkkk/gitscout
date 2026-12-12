@@ -5,7 +5,7 @@ import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
-import { LeagueStory } from "@/features/home/components/LeagueStory"
+import { LeagueStory } from "@/features/league/components/LeagueStory"
 import * as m from "@/paraglide/messages.js"
 
 /**

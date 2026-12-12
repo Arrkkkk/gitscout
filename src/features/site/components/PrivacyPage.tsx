@@ -14,8 +14,8 @@ import { AiToolIcon } from "@/components/shared/icons/AiToolIcon"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { RichInlineText } from "@/components/shared/RichText"
 import { Button } from "@/components/ui/button"
-import { PrivacyGroups } from "@/features/about/components/PrivacyGroups"
-import { RemovedCard } from "@/features/about/components/RemovedCard"
+import { PrivacyGroups } from "@/features/site/components/PrivacyGroups"
+import { RemovedCard } from "@/features/site/components/RemovedCard"
 import * as m from "@/paraglide/messages.js"
 
 /** The tools the AI assist card recognizes, shown as chips; Aider has no icon, so it's left out here. */

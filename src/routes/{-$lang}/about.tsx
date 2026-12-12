@@ -5,8 +5,8 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { AboutPage } from "@/features/about/components/AboutPage"
-import { aboutFaqJsonLd } from "@/features/about/helpers/about-faq"
+import { AboutPage } from "@/features/site/components/AboutPage"
+import { aboutFaqJsonLd } from "@/features/site/helpers/about-faq"
 import { playersByLoginQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { RankChangeBadge } from "@/components/shared/leaderboard/RankChangeBadge"
+import { RankChangeBadge } from "@/features/leaderboard/components/RankChangeBadge"
 
 describe("RankChangeBadge", () => {
   it("speaks the direction, not just the color", () => {

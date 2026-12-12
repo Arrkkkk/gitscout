@@ -7,8 +7,8 @@ import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 import { number } from "@/helpers/player-text"
 
-import { RiserItem } from "@/components/shared/leaderboard/RiserItem"
 import { buttonVariants } from "@/components/ui/button"
+import { RiserItem } from "@/features/leaderboard/components/RiserItem"
 import * as m from "@/paraglide/messages.js"
 
 /** The week's biggest risers on the home page, linking to the full list; hidden in a week with none. */

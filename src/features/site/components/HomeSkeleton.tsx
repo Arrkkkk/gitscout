@@ -1,4 +1,4 @@
-import { LeaderboardTableSkeleton } from "@/components/shared/leaderboard/LeaderboardTableSkeleton"
+import { LeaderboardTableSkeleton } from "@/components/shared/LeaderboardTableSkeleton"
 import { PageSkeleton } from "@/components/shared/PageSkeleton"
 import { Skeleton } from "@/components/ui/skeleton"
 
