@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router"
+import { ArrowRight } from "lucide-react"
 import { cn } from "cn"
 
 import type { ListPlayer } from "@/types/player.types"
 
 import { getLangParam } from "@/helpers/localized-url"
 
-import { buttonVariants } from "@/components/ui/button"
 import { ReadmeBadgeContent } from "@/features/players/components/ReadmeBadgeContent"
 import * as m from "@/paraglide/messages.js"
 
@@ -15,7 +15,7 @@ type ReadmeBadgeSectionProps = {
   id?: string
   /**
    * Who is looking: the signed-in owner, someone signed in as another person (their own login), or anyone
-   * else. Most owners aren't signed in, so only a known other person loses the badge tools.
+   * else. Everyone sees the badge; a known other person also gets a link to their own.
    */
   viewer: { kind: "owner" } | { kind: "other"; login: string } | { kind: "unknown" }
   className?: string
@@ -26,33 +26,6 @@ type ReadmeBadgeSectionProps = {
  * sizes (mini strip, medium and full card), each previewed on the spot without waiting for the server.
  */
 export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadgeSectionProps) {
-  if (viewer.kind === "other") {
-    return (
-      <section
-        id={id}
-        aria-labelledby="readme-heading"
-        className={cn("surface flex flex-col items-start gap-3 p-4", className)}
-      >
-        <div className="flex flex-col gap-1">
-          <h2 id="readme-heading" className="text-lg font-semibold text-balance">
-            {m.readme_badge()}
-          </h2>
-          <p className="text-sm text-balance text-muted-foreground">
-            {m.readme_badge_hint_other()}
-          </p>
-        </div>
-        <Link
-          to="/{-$lang}/u/$username"
-          params={{ lang: getLangParam(), username: viewer.login }}
-          hash={id}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          {m.readme_badge_own_link()}
-        </Link>
-      </section>
-    )
-  }
-
   return (
     <section
       id={id}
@@ -66,6 +39,18 @@ export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadg
         <p className="text-sm text-balance text-muted-foreground">
           {viewer.kind === "owner" ? m.readme_badge_hint() : m.readme_badge_hint_neutral()}
         </p>
+        {/* Anyone can look at the badge; a signed-in visitor also gets a way to their own. */}
+        {viewer.kind === "other" ? (
+          <Link
+            to="/{-$lang}/u/$username"
+            params={{ lang: getLangParam(), username: viewer.login }}
+            hash={id}
+            className="inline-flex items-center gap-1 self-start rounded-sm text-sm font-medium underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring"
+          >
+            {m.readme_badge_own_link()}
+            <ArrowRight aria-hidden className="size-3.5" />
+          </Link>
+        ) : null}
       </div>
       <ReadmeBadgeContent player={player} />
     </section>

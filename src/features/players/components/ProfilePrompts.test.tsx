@@ -71,9 +71,12 @@ describe("ProfilePrompts", () => {
     expect(screen.queryByText(m.league_title())).toBeNull()
   })
 
-  it("shows a signed-in visitor their own league instead of the get-your-card box", () => {
+  it("shows a signed-in visitor the leagues card, never their own league, instead of the get-your-card box", () => {
     state.viewer = { login: "someone", birthDate: null }
+    // The viewer's own company league belongs on their own profile, not on someone else's.
+    state.company = { slug: "virastack", name: "Virastack", rank: 1, members: 3 }
     render(<ProfilePrompts player={player} />)
+    expect(screen.queryByText(m.company_prompt_title({ name: "Virastack" }))).toBeNull()
     expect(screen.getByText(m.league_title())).toBeTruthy()
     expect(screen.getByText(m.risers_title())).toBeTruthy()
     expect(screen.getByText(m.prompt_support_title())).toBeTruthy()

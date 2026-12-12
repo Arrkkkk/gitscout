@@ -1,11 +1,18 @@
+import type { ReactNode } from "react"
+
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import type { ListPlayer } from "@/types/player.types"
 import { siteConfig } from "@/config/site.config"
 
 import { ReadmeBadgeSection } from "@/features/players/components/ReadmeBadgeSection"
+
+// Only the signed-in visitor's own-badge link uses the router; a plain anchor is enough here.
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>
+}))
 
 const stat = (key: string, value: number) => ({ key, value })
 
@@ -44,6 +51,13 @@ describe("ReadmeBadgeSection", () => {
     renderSection()
     expect(screen.getByText(/on its owner's profile readme/i)).toBeInTheDocument()
     expect(screen.queryByText(/shows your rating/i)).not.toBeInTheDocument()
+  })
+
+  it("shows another signed-in person the badge too, with a link to their own", () => {
+    render(<ReadmeBadgeSection player={player} viewer={{ kind: "other", login: "someone" }} />)
+    expect(screen.getByText(/on its owner's profile readme/i)).toBeInTheDocument()
+    expect(screen.getByRole("tab", { name: /medium/i })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /get your badge/i })).toBeInTheDocument()
   })
 
   it("varsayılan olarak orta boy kartı seçer", () => {

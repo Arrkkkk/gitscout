@@ -33,7 +33,7 @@ type ProfilePromptsProps = {
 
 /**
  * The side column at the foot of a profile. The owner gets small cards for what to do next with their
- * account; a visitor gets the box for their own card (their league, once signed in), a duel with this one, this
+ * account; a visitor gets the box for their own card (the leagues page, once signed in), a duel with this one, this
  * month's risers and a way to support the project.
  */
 export function ProfilePrompts({ player }: ProfilePromptsProps) {
@@ -93,9 +93,10 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
   return (
     // On wide screens the four cards share the badge's height equally, as on the owner's own profile.
     <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:gap-3 lg:*:flex-1">
-      {/* A signed-in visitor already knows the way to their own card; their league is the news for them. */}
+      {/* A signed-in visitor already knows the way to their own card; leagues are the news for them. Their own
+          league stays on their own profile: it has nothing to do with the card they're looking at. */}
       {viewer ? (
-        <LeagueCard login={viewer.login} />
+        <LeaguesCard />
       ) : (
         <div className="flex flex-col sm:max-lg:col-span-2">
           <ProfileCta player={player} />
@@ -161,7 +162,7 @@ function RisersCard() {
 }
 
 /**
- * The viewer's league card: their company's league when their GitHub profile names one, with their place in it,
+ * The owner's league card: their company's league when their GitHub profile names one, with their place in it,
  * otherwise the friend league. The company is looked up after the page, so the friend card shows meanwhile.
  */
 function LeagueCard({ login }: { login: string }) {
@@ -195,6 +196,12 @@ function LeagueCard({ login }: { login: string }) {
       </PromptCard>
     )
   }
+  return <LeaguesCard />
+}
+
+/** The way into leagues in general, for anyone without a company league of their own to show. */
+function LeaguesCard() {
+  const lang = getLangParam()
   return (
     <PromptCard tone="league" icon={Trophy} title={m.league_title()} text={m.prompt_league_lead()}>
       <Link

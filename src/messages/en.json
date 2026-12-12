@@ -718,7 +718,6 @@
   "badges_show_less": "Show less",
   "readme_badge_hint": "Shows your rating and card tier on your profile README, and updates on its own whenever your card refreshes.",
   "readme_badge_hint_neutral": "Shows the card's rating and tier on its owner's profile README, and updates on its own whenever the card refreshes.",
-  "readme_badge_hint_other": "This card's badge belongs on its owner's README. Yours is on your own profile.",
   "readme_badge_own_link": "Get your badge",
   "duel_presets_title": "Popular duels",
   "duel_presets_shuffle": "Shuffle",
