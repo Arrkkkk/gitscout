@@ -1,4 +1,4 @@
-[![Gitscout: a gold developer card counting up from 0 to 80 beside the radar chart, scouting report panels and the leaderboard with rank changes](.github/assets/gitscout-preview.webp)](https://gitscout.io)
+[![Gitscout: a gold developer card counting up from 0 to 80 beside the radar chart, scouting report panels and the leaderboard](.github/assets/gitscout-preview.webp)](https://gitscout.io)
 
 # Gitscout
 
@@ -21,19 +21,11 @@ Your card updates itself whenever your rating refreshes. Replace `USERNAME` with
 <a href="https://gitscout.io/u/USERNAME"><img src="https://gitscout.io/badge/USERNAME.png" alt="Gitscout card" width="220" /></a>
 ```
 
-[![A GitHub profile README where four Gitscout badges appear one by one: the card, the code badge, the pixel card and the LEGO card](.github/assets/gitscout-badges.webp)](https://gitscout.io/u/omergulcicek)
-
-The code, pixel and LEGO styles use the `.svg` address with a `type`:
-
-```md
-[![Gitscout](https://gitscout.io/badge/USERNAME.svg?type=code)](https://gitscout.io/u/USERNAME)
-```
-
-Replace `code` with `pixel` or `lego` for the other two. Add `size=full` to the card or the code badge for a larger one, or `lang=tr` for Turkish. Your profile page also has a ready-made prompt for coding agents.
-
-A live card, updated with every refresh:
+For example:
 
 <a href="https://gitscout.io/u/omergulcicek"><img src="https://gitscout.io/badge/omergulcicek.png" alt="Gitscout card of omergulcicek" width="220" /></a>
+
+Add `?size=full` for the full card or `?lang=tr` for Turkish. Your profile page also has a ready-made prompt for coding agents.
 
 ## What you get
 
