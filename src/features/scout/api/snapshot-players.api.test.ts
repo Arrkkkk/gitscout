@@ -52,7 +52,7 @@ describe("snapshotPlayers", () => {
   })
 
   it("aylık kayıt, önceden yenilenmesi gereken kartlar bitene kadar bekler", async () => {
-    // Previous snapshot 1 January; the next slot is 1 February 12:00 UTC.
+    // Previous snapshot 1 January; the next slot is 1 February 00:00 UTC.
     vi.mocked(getLatestSnapshot).mockResolvedValue({
       takenAt: new Date("2027-01-01T12:00:00Z"),
       scoreVersion: SCORE_VERSION
@@ -61,8 +61,8 @@ describe("snapshotPlayers", () => {
     const first = () => Date.parse("2027-02-01T13:00:00Z")
 
     expect(await snapshotPlayers(first)).toEqual({ status: "pending-refresh", cards: 12 })
-    // The refresh opened on the month's last day.
-    expect(countStaleBefore).toHaveBeenCalledWith(new Date("2027-01-31T00:00:00Z"))
+    // The refresh opened at the slot itself.
+    expect(countStaleBefore).toHaveBeenCalledWith(new Date("2027-02-01T00:00:00Z"))
     expect(insertSnapshot).not.toHaveBeenCalled()
   })
 

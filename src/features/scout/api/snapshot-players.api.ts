@@ -20,7 +20,7 @@ type SnapshotResult =
   | { status: "failed" }
 
 /**
- * When due, writes all players' scores and ranks to history. Called from the hourly refresh job;
+ * When due, writes all players' scores and ranks to history. Called from the refresh job;
  * no waiting when the table is empty (first deploy) and when the formula version changes. An error doesn't break the refresh: it's logged and
  * reported in the result, and retried on the next run.
  */
@@ -36,7 +36,7 @@ export async function snapshotPlayers(clock: () => number = Date.now): Promise<S
       schedule: SNAPSHOT_SCHEDULE
     })
     if (decision !== "due") return { status: decision }
-    // A formula change takes its snapshot at once; only the weekly one waits for this week's ratings.
+    // A formula change takes its snapshot at once; only the monthly one waits for the 1st's refresh.
     const start =
       last?.scoreVersion === SCORE_VERSION
         ? catchUpStart(now, last, SNAPSHOT_SCHEDULE, SNAPSHOT_CATCH_UP)

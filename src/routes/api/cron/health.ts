@@ -26,7 +26,8 @@ export const Route = createFileRoute("/api/cron/health")({
           lastRefreshAt,
           schedule: SNAPSHOT_SCHEDULE,
           snapshotGraceHours: SNAPSHOT_CATCH_UP.maxWaitHours + 6,
-          refreshMaxQuietHours: 6
+          // The job runs each morning, and verified owners' cards are due every day.
+          refreshMaxQuietHours: 26
         })
         return Response.json(
           { ok: problems.length === 0, problems, lastSnapshotAt: snapshot?.takenAt, lastRefreshAt },

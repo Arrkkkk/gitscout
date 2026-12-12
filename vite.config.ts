@@ -6,6 +6,8 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { nitro } from "nitro/vite"
 import { defineConfig } from "vite"
 
+import { CRON_SCHEDULES } from "./src/features/scout/constants/cron.constants"
+
 // Files in public/ keep their names across deployments, so they are never immutable: a day in the browser, then a
 // background refresh. Vercel's CDN already keeps them per deployment.
 const STATIC_CACHE = {
@@ -24,8 +26,8 @@ const config = defineConfig({
   plugins: [
     tailwindcss(),
     tanstackStart(),
-    // Produces the server output suited to the hosting environment (Vercel). The weekly refresh runs hourly;
-    // since the build produces Vercel's own output format, the cron definition is written to config.json from here.
+    // Produces the server output suited to the hosting environment (Vercel). Since the build produces Vercel's
+    // own output format, the cron definitions are written to config.json from here.
     nitro({
       routeRules: {
         "/crests/**": STATIC_CACHE,
@@ -42,7 +44,13 @@ const config = defineConfig({
         "/llms.txt": STATIC_CACHE
       },
       vercel: {
-        config: { version: 3, crons: [{ path: "/api/cron/refresh", schedule: "*/2 * * * *" }] }
+        config: {
+          version: 3,
+          crons: Object.values(CRON_SCHEDULES).map((schedule) => ({
+            path: "/api/cron/refresh",
+            schedule
+          }))
+        }
       }
     }),
     viteReact(),

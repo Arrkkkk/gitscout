@@ -4,14 +4,14 @@ import type { Position, Rarity, StatKey } from "@/features/scout/types/player.ty
 
 /**
  * Version of the score summaries in the database. Bump it when a formula or threshold in this file changes;
- * older summaries are rescored from raw data by the hourly job, and a profile's own when it is opened.
+ * older summaries are rescored from raw data by the refresh job, and a profile's own when it is opened.
  */
 export const SCORE_VERSION = 7
 
 /**
  * At most this many new players are added per hour: protects the GitHub token limit and the database.
  * About 9 GraphQL points per card; the hourly quota of 5000 points fits ~550 cards, the rest is headroom for
- * invalid searches, big profiles and the hourly refresh.
+ * invalid searches, big profiles and the refresh job.
  */
 export const NEW_PLAYERS_PER_HOUR = 300
 
@@ -31,9 +31,9 @@ export const NOT_FOUND_TTL_MS = 10 * 60_000
 /**
  * Automatic refresh: cards whose data is older than `maxAgeDays` days are refreshed oldest first. Each run
  * lasts until `timeBudgetMs` runs out or `maxPerRun` cards are reached; so the cards refreshed per run grow
- * with the card count, and no work is done when nothing is stale. With a fixed 3 cards the hourly run could
- * refresh at most ~500 cards a week; the rest silently stayed stale for weeks.
- * Quota: 30 cards × ~9 points ≈ 270 points/hour, which fits comfortably next to the new-card share (~2700).
+ * with the card count, and no work is done when nothing is stale. The job runs only in two windows
+ * (`CRON_SCHEDULES`): every two minutes on the 1st, when every card is refreshed, and a short window each
+ * morning for verified owners' cards and any card the 1st missed.
  * The time limit is checked before starting a new card; the last card may run slightly over it.
  */
 export const REFRESH = {
@@ -43,8 +43,8 @@ export const REFRESH = {
    */
   maxAgeDays: 32,
   /**
-   * Verified owners' cards refresh daily: a perk of verifying, and cheap at ~9 quota points a card, so even
-   * 1,000 verified accounts take ~9,000 of the day's ~84,000 refresh points.
+   * Verified owners' cards refresh daily: a perk of verifying, and cheap at ~9 quota points a card. Counted in
+   * UTC days, so a card fetched any time yesterday is due in this morning's window.
    */
   verifiedMaxAgeDays: 1,
   maxPerRun: 30,
@@ -59,16 +59,16 @@ export const REFRESH = {
 }
 
 /**
- * After a formula change the same hourly job rescores the older summaries, `batchSize` at a time so a batch
- * stays far from the role's statement timeout. About 1,300 cards settle within a few runs.
+ * After a formula change the same job rescores the older summaries, `batchSize` at a time so a batch
+ * stays far from the role's statement timeout. Every run checks; with nothing outdated it costs one read.
  */
 export const RESCORE = { batchSize: 25, timeBudgetMs: 20_000 }
 
 /**
  * Freezing closed seasons runs in the same job, before the refresh: one GitHub request (one quota point) per
- * `batchSize` players. On the first day after the season closes every two-minute run freezes (`rush`),
- * taking more of the run so ~2,000 players are frozen within about an hour; afterwards only the hourly run
- * does, capped so the refresh keeps most of it.
+ * `batchSize` players. On 1 January, once the refresh is done, every two-minute run freezes (`rush`),
+ * taking more of the run so ~4,000 players are frozen within about an hour; for the rest of January the
+ * morning runs pick up the stragglers, capped so the refresh keeps most of the run.
  */
 export const SEASON_FREEZE = {
   batchSize: 10,
@@ -78,21 +78,22 @@ export const SEASON_FREEZE = {
 }
 
 /**
- * Score and rank history: the hourly job records every player's score and rank once a month, on `dayOfMonth`
- * from `hourUtc` on (the 1st, 15:00 in Türkiye), so the risers and the cards change on a day people can
- * remember. A slot closer than `minGapDays` to the previous snapshot is skipped, so a snapshot taken off
- * schedule is not followed by a near-empty month. A `SCORE_VERSION` change still takes one at once.
+ * Score and rank history: the job records every player's score and rank once a month, on `dayOfMonth`
+ * from `hourUtc` on (the 1st, 00:00 UTC), as soon as that day's refresh is done, so the risers and the cards
+ * change on a day people can remember. A slot closer than `minGapDays` to the previous snapshot is skipped,
+ * so a snapshot taken off schedule is not followed by a near-empty month. A `SCORE_VERSION` change still takes one at once.
  */
-export const SNAPSHOT_SCHEDULE = { dayOfMonth: 1, hourUtc: 12, minGapDays: 3 }
+export const SNAPSHOT_SCHEDULE = { dayOfMonth: 1, hourUtc: 0, minGapDays: 3 }
 
 /**
  * Before each monthly snapshot every card is refreshed, so the snapshot holds this month's ratings rather than
- * ones up to `REFRESH.maxAgeDays` old. From `hoursBefore` the slot on (the month's last day, 00:00 UTC), cards
- * not refreshed since then are due; the snapshot, the year-end cards and the season freeze wait for them, at
- * most `maxWaitHours` past the slot, so a card that keeps failing can't hold them back. The refresh manages
- * ~350 cards an hour, so ~3,300 cards are done by the afternoon: well before the year ends at 21:00 UTC.
+ * ones up to `REFRESH.maxAgeDays` old. From the slot on (the 1st, 00:00 UTC), cards not refreshed since then
+ * are due; the snapshot, the year-end cards and the season freeze wait for them, at most `maxWaitHours` past
+ * the slot, so a card that keeps failing can't hold them back. 18 hours keeps the snapshot ahead of the
+ * monthly report reminder (the 1st, 19:00 UTC). The refresh manages ~350 cards an hour, so ~6,000 cards fit
+ * in the wait; cards past that are left stale in the snapshot and refresh in the following mornings.
  */
-export const SNAPSHOT_CATCH_UP = { hoursBefore: 36, maxWaitHours: 6 }
+export const SNAPSHOT_CATCH_UP = { hoursBefore: 0, maxWaitHours: 18 }
 
 /**
  * The leaderboard's change column compares with the snapshot before the newest: comparing with the newest one

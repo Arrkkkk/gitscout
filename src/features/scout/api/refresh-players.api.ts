@@ -37,12 +37,16 @@ async function hasRoomForRefresh(): Promise<boolean> {
 
 const DAY_MS = 24 * 60 * 60_000
 
+/** Midnight UTC `days` days before the day of `time`. */
+const utcDayStart = (time: number, days: number) =>
+  Math.floor(time / DAY_MS) * DAY_MS - days * DAY_MS
+
 /** A quota or token error repeats on the next card too; the run stops there. */
 const isFatal = (error: unknown) =>
   error instanceof GithubError && (error.kind === "rate-limit" || error.kind === "missing-token")
 
 /**
- * Stale cards (verified owners' after a day, the rest after a week), Türkiye first and then the oldest, fetched again from GitHub `concurrency` at a time; stops when
+ * Stale cards (verified owners' after `verifiedMaxAgeDays` UTC days, the rest after `maxAgeDays`), Türkiye first and then the oldest, fetched again from GitHub `concurrency` at a time; stops when
  * the time budget is spent. One card's error doesn't stop the others; a quota or token error, or reaching the
  * visitors' reserve, ends the run.
  */
@@ -61,9 +65,9 @@ export async function refreshStalePlayers(
     reserved: false
   }
   const startedAt = clock()
-  // Before the monthly snapshot `staleBefore` can be later than a day ago; verified cards follow it then too.
+  // On the 1st `staleBefore` is later than the verified cutoff; verified cards follow it then too.
   const verifiedBefore = new Date(
-    Math.max(staleBefore.getTime(), clock() - REFRESH.verifiedMaxAgeDays * DAY_MS)
+    Math.max(staleBefore.getTime(), utcDayStart(clock(), REFRESH.verifiedMaxAgeDays - 1))
   )
   const logins = await getStaleLogins(REFRESH.maxPerRun, staleBefore, verifiedBefore)
   let next = 0
