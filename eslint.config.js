@@ -13,7 +13,7 @@ const PARENT_IMPORT = {
 
 // One-way imports: shared folders, then features, then routes.
 const SHARED_FILES = [
-  "src/{components,config,constants,helpers,hooks,i18n,lib,providers,schemas,stores,styles,test,types}/**/*.{ts,tsx}",
+  "src/{api,components,config,constants,helpers,hooks,i18n,lib,providers,schemas,stores,styles,test,types}/**/*.{ts,tsx}",
   "src/env.ts"
 ]
 const SHARED_IMPORT = {
@@ -60,6 +60,11 @@ const boundaries = [
   {
     files: SHARED_FILES,
     rules: { "no-restricted-imports": ["error", { patterns: [PARENT_IMPORT, SHARED_IMPORT] }] }
+  },
+  // Suite-wide checks (every page's search keys, say) read several features, like a route does.
+  {
+    files: ["src/test/**/*.test.{ts,tsx}"],
+    rules: { "no-restricted-imports": ["error", { patterns: [PARENT_IMPORT, ROUTE_IMPORT] }] }
   }
 ]
 

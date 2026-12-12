@@ -4,11 +4,8 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import {
-  specialCardsSampleQueryOptions,
-  verifiedProofQueryOptions
-} from "@/features/scout/api/players.queries"
-import { SettingsPage } from "@/features/scout/components/SettingsPage"
+import { SettingsPage } from "@/features/account/components/SettingsPage"
+import { specialCardsSampleQueryOptions, verifiedProofQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/settings")({

@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { playerBadgeResponse } from "@/features/scout/api/badge.api"
-import {
-  badgeLocaleSchema,
-  badgeTypeSchema,
-  codeBadgeSizeSchema
-} from "@/features/scout/schemas/badge.schema"
+import { badgeLocaleSchema, badgeTypeSchema, codeBadgeSizeSchema } from "@/schemas/badge.schema"
+
+import { playerBadgeResponse } from "@/features/og/api/badge.api"
 
 /**
  * The badge added to profile READMEs; the address is permanent and does not depend on a language prefix. The language is chosen with `?lang=tr`;

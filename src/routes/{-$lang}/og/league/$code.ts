@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { leagueOgResponse } from "@/features/scout/api/og-image.api"
+import { leagueOgResponse } from "@/features/og/api/og-image.api"
 
 /** A friend league's link preview image (PNG). The language comes from the address prefix. */
 export const Route = createFileRoute("/{-$lang}/og/league/$code")({

@@ -4,10 +4,10 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { specialCardsSampleQueryOptions } from "@/features/scout/api/players.queries"
-import { SpecialCardsPage } from "@/features/scout/components/SpecialCardsPage"
-import { SpecialCardsSkeleton } from "@/features/scout/components/SpecialCardsSkeleton"
-import { specialCardsSearchSchema } from "@/features/scout/schemas/special-cards-search.schema"
+import { SpecialCardsSkeleton } from "@/components/shared/SpecialCardsSkeleton"
+import { SpecialCardsPage } from "@/features/profile/components/SpecialCardsPage"
+import { specialCardsSearchSchema } from "@/features/profile/schemas/special-cards-search.schema"
+import { specialCardsSampleQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/special-cards")({

@@ -3,15 +3,15 @@ import { ArrowRight } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
+import { ogVersion } from "@/helpers/card/og-version"
 import { getLangParam, hreflangLinks } from "@/helpers/localized-url"
+import { profileJsonLd } from "@/helpers/seo-json-ld"
 
+import { AddPlayerForm } from "@/components/shared/AddPlayerForm"
 import { LostCard } from "@/components/shared/LostCard"
-import { playerQueryOptions } from "@/features/scout/api/players.queries"
-import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
-import { PlayerDetail } from "@/features/scout/components/PlayerDetail"
-import { PlayerDetailSkeleton } from "@/features/scout/components/PlayerDetailSkeleton"
-import { ogVersion } from "@/features/scout/helpers/og-version"
-import { profileJsonLd } from "@/features/scout/helpers/seo-json-ld"
+import { PlayerDetail } from "@/features/profile/components/PlayerDetail"
+import { PlayerDetailSkeleton } from "@/features/profile/components/PlayerDetailSkeleton"
+import { playerQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/u/$username")({

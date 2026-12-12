@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { getTopPlayers } from "@/features/scout/api/players.functions"
-import { toTopPlayer } from "@/features/scout/helpers/top-player"
+import { toTopPlayer } from "@/features/leaderboard/helpers/top-player"
+import { getTopPlayers } from "@/api/players.functions"
 
 const TOP_LIMIT = 100
 

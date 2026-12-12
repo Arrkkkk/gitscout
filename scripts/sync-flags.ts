@@ -4,7 +4,7 @@
 
 import { copyFile, mkdir, readdir, unlink } from "node:fs/promises"
 
-import { COUNTRIES } from "../src/features/scout/constants/player-country.constants.ts"
+import { COUNTRIES } from "../src/constants/player-country.constants.ts"
 
 const SOURCE = "node_modules/country-flag-icons"
 const TARGET = "src/assets/flags"

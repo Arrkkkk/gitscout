@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { EXAMPLE_LOGINS } from "@/constants/example-players.constants"
 import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { playersByLoginQueryOptions } from "@/features/scout/api/players.queries"
-import { AboutPage } from "@/features/scout/components/AboutPage"
-import { EXAMPLE_LOGINS } from "@/features/scout/constants/example-players.constants"
-import { aboutFaqJsonLd } from "@/features/scout/helpers/about-faq"
+import { AboutPage } from "@/features/about/components/AboutPage"
+import { aboutFaqJsonLd } from "@/features/about/helpers/about-faq"
+import { playersByLoginQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/about")({

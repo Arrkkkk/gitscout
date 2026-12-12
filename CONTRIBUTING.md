@@ -25,7 +25,7 @@ Open <http://localhost:3000>. Without a `DATABASE_URL` the site shows five made-
 | Duel             | `/vs/sample-icon/sample-gold` |
 | Friend league    | `/league/testteam22`          |
 
-Sample data is read-only: adding cards, signing in, settings and creating leagues are off. Country and language pages stay locked because they need more players. To change the samples, edit `src/features/scout/constants/sample-players.constants.ts`.
+Sample data is read-only: adding cards, signing in, settings and creating leagues are off. Country and language pages stay locked because they need more players. To change the samples, edit `src/constants/sample-players.constants.ts`.
 
 ## Before you open a pull request
 

@@ -5,11 +5,8 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import {
-  specialCardsSampleQueryOptions,
-  verifiedProofQueryOptions
-} from "@/features/scout/api/players.queries"
-import { LoginPage } from "@/features/scout/components/LoginPage"
+import { LoginPage } from "@/features/account/components/LoginPage"
+import { specialCardsSampleQueryOptions, verifiedProofQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 const searchSchema = z.object({

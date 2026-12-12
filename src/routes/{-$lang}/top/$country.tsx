@@ -3,14 +3,14 @@ import { createFileRoute } from "@tanstack/react-router"
 import { ogImageMeta, pageMeta } from "@/config/seo.config"
 import { siteConfig } from "@/config/site.config"
 
+import { ogVersion, weekStamp } from "@/helpers/card/og-version"
+import { topMeta } from "@/helpers/leaderboard/top-text"
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { topQueryOptions } from "@/features/scout/api/players.queries"
-import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
-import { TopNotFound } from "@/features/scout/components/TopNotFound"
-import { TopPage } from "@/features/scout/components/TopPage"
-import { ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
-import { topMeta } from "@/features/scout/helpers/top-text"
+import { LeaderboardSkeleton } from "@/features/leaderboard/components/LeaderboardSkeleton"
+import { TopNotFound } from "@/features/leaderboard/components/TopNotFound"
+import { TopPage } from "@/features/leaderboard/components/TopPage"
+import { topQueryOptions } from "@/api/players.queries"
 
 /** One top page: the segment is a country (`/top/turkiye`) or a programming language (`/top/typescript`). */
 export const Route = createFileRoute("/{-$lang}/top/$country")({

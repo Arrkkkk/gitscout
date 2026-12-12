@@ -1,17 +1,14 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 
+import { homeSearchSchema, leaderboardSearchDefaults } from "@/schemas/leaderboard-search.schema"
 import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
+import { websiteJsonLd } from "@/helpers/seo-json-ld"
 
-import { homeQueryOptions } from "@/features/scout/api/players.queries"
-import { HomeSkeleton } from "@/features/scout/components/HomeSkeleton"
-import { ScoutHome } from "@/features/scout/components/ScoutHome"
-import { websiteJsonLd } from "@/features/scout/helpers/seo-json-ld"
-import {
-  homeSearchSchema,
-  leaderboardSearchDefaults
-} from "@/features/scout/schemas/leaderboard-search.schema"
+import { HomeSkeleton } from "@/features/home/components/HomeSkeleton"
+import { ScoutHome } from "@/features/home/components/ScoutHome"
+import { homeQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/")({

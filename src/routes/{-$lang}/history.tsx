@@ -4,11 +4,8 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import {
-  specialCardsSampleQueryOptions,
-  verifiedProofQueryOptions
-} from "@/features/scout/api/players.queries"
-import { CardHistoryPage } from "@/features/scout/components/CardHistoryPage"
+import { CardHistoryPage } from "@/features/profile/components/CardHistoryPage"
+import { specialCardsSampleQueryOptions, verifiedProofQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/history")({

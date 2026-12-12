@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { openDuelOgResponse } from "@/features/scout/api/og-image.api"
+import { openDuelOgResponse } from "@/features/og/api/og-image.api"
 
 /** Link preview (PNG) for a duel with only the left side picked. The language comes from the path prefix. */
 export const Route = createFileRoute("/{-$lang}/og/vs/$left")({

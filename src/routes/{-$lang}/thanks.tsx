@@ -4,7 +4,7 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { ThanksPage } from "@/features/scout/components/ThanksPage"
+import { ThanksPage } from "@/features/about/components/ThanksPage"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/thanks")({

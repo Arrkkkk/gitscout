@@ -48,3 +48,12 @@ Every merge to `master` triggers a paid Vercel production build, so merges are b
 - Finish work by pushing the branch and opening a PR. Never merge it on your own.
 - When the user asks to merge, even in passing ("merge it", "ship it"), ask for explicit confirmation first and merge only after a clear yes. Approval for one PR does not cover others.
 - Do nothing else that triggers a production deploy (pushing to `master`, redeploying, deploy hooks) without the same confirmation.
+
+## Features and shared code
+
+Project additions to the ViraStack `architecture` rule, until the rule itself covers them.
+
+- A feature is one page or one route group: `home`, `profile`, `account`, `leaderboard`, `league`, `duel`, `recap`, `about`, plus `og` (share and badge images) and `jobs` (cron). A new page opens a new feature; never grow one feature into the whole site.
+- Code used by two or more features moves to the shared `src/` folders, grouped in subfolders when a topic has several files (`src/components/shared/player/`, `src/helpers/scoring/`).
+- `src/api/`: server code shared by features (database stores, caches, server functions). The shared counterpart of a feature's `api/` folder; the only folder added to the ViraStack tree.
+- `eslint.config.js` enforces the boundaries: a feature never imports another feature, and the shared folders (`src/api` included) never import a feature. Suite-wide tests in `src/test` may read several features.
