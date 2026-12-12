@@ -4,9 +4,9 @@ const HOUR_MS = 3_600_000
 const FIRST_CARD_YEAR = 2026
 
 /**
- * The year ends at midnight in Istanbul (UTC+3, no daylight saving), 31 December 21:00 UTC. The hourly job
- * may miss a run, so the capture stays open for a day after the cutoff; after that the year is skipped
- * rather than kept with a card from another day.
+ * The year ends at midnight in Istanbul (UTC+3, no daylight saving), 31 December 21:00 UTC. The job next runs
+ * on 1 January and keeps the cards once that day's refresh is done, so the capture stays open for a day after
+ * the cutoff; after that the year is skipped rather than kept with a card from another day.
  */
 const CAPTURE_WINDOW_MS = 24 * HOUR_MS
 

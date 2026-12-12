@@ -61,7 +61,7 @@ describe("refreshStalePlayers", () => {
     expect(getStaleLogins).toHaveBeenCalledWith(
       REFRESH.maxPerRun,
       new Date(now - REFRESH.maxAgeDays * day),
-      new Date(now - REFRESH.verifiedMaxAgeDays * day)
+      new Date(now - REFRESH.verifiedMaxAgeHours * 60 * 60_000)
     )
   })
 

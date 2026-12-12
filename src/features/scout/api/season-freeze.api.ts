@@ -84,8 +84,6 @@ type FreezeRunResult = {
 }
 
 type FreezeRunOptions = {
-  /** The job's first run of the hour; outside the first day after the season closes only these freeze. */
-  hourly: boolean
   clock?: () => number
 }
 
@@ -94,20 +92,19 @@ const isFatal = (error: unknown) =>
 
 /**
  * The job's share of freezing closed seasons, several players to a GitHub request. On the first day after
- * the season closes every run freezes as many as its time allows, so the whole field is frozen within
- * about an hour of midnight UTC; for the rest of January only the hourly run picks up the stragglers.
+ * the season closes every run freezes as many as its time allows, so the whole field is frozen within about
+ * an hour of the year's refresh ending; for the rest of January smaller runs pick up the stragglers.
  * Costs a single date check for the rest of the year.
  */
 export async function freezeClosedSeasons(
   year: number,
-  { hourly, clock = Date.now }: FreezeRunOptions
+  { clock = Date.now }: FreezeRunOptions = {}
 ): Promise<FreezeRunResult> {
   const result: FreezeRunResult = { frozen: [], failed: [], skipped: 0 }
   const startedAt = clock()
   const now = new Date(startedAt)
   if (!isFreezeWindow(year, now)) return result
   const rush = isFreezeRush(year, now)
-  if (!rush && !hourly) return result
   // A season is frozen with the card, so it waits for the refresh on the year's last day.
   const waiting = await pendingCatchUp(now)
   if (waiting > 0) return { ...result, waiting }

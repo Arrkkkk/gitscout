@@ -1,7 +1,7 @@
 import type { FrozenSeason } from "@/features/scout/types/season.types"
 
 const DAY_MS = 86_400_000
-/** The first hours after a season closes, when every run of the job freezes rather than only hourly ones. */
+/** The first hours after a season closes, when each run freezes more players than later in January. */
 const FREEZE_RUSH_MS = DAY_MS
 
 /**

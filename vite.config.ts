@@ -24,8 +24,8 @@ const config = defineConfig({
   plugins: [
     tailwindcss(),
     tanstackStart(),
-    // Produces the server output suited to the hosting environment (Vercel). The weekly refresh runs hourly;
-    // since the build produces Vercel's own output format, the cron definition is written to config.json from here.
+    // Produces the server output suited to the hosting environment (Vercel). Since the build produces Vercel's
+    // own output format, the cron definitions are written to config.json from here.
     nitro({
       routeRules: {
         "/crests/**": STATIC_CACHE,
@@ -42,7 +42,16 @@ const config = defineConfig({
         "/llms.txt": STATIC_CACHE
       },
       vercel: {
-        config: { version: 3, crons: [{ path: "/api/cron/refresh", schedule: "*/2 * * * *" }] }
+        config: {
+          version: 3,
+          // UTC. Every two minutes on the 1st: the month's refresh, then the snapshot, the year-end cards and
+          // the season freeze. Eleven runs each morning from the 2nd: verified owners' cards and any card the
+          // 1st missed. Never both on the 1st, so the two can't run at once.
+          crons: [
+            { path: "/api/cron/refresh", schedule: "*/2 * 1 * *" },
+            { path: "/api/cron/refresh", schedule: "0-20/2 3 2-31 * *" }
+          ]
+        }
       }
     }),
     viteReact(),
