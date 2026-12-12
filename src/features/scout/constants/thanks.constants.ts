@@ -13,7 +13,8 @@ const PEOPLE = {
   ozankonuskan: { login: "OzanKonuskan", name: "Ozan Konuşkan", githubId: 9309882 },
   f: { login: "f", name: "Fatih Kadir Akın", githubId: 196477 },
   muhammetsk: { login: "muhammetsk", name: "Muhammet ŞIK", githubId: 22572902 },
-  volkandgn: { login: "volkandgn", name: "Volkan Doğan", githubId: 24652493 }
+  volkandgn: { login: "volkandgn", name: "Volkan Doğan", githubId: 24652493 },
+  arifsevban: { login: "arifsevban", name: "Arif Sevban KIRIT", githubId: 84306910 }
 } as const satisfies Record<string, ThanksPerson>
 
 export type ThanksMilestoneId = "pr" | "issue" | "coffee" | "verified"
@@ -32,7 +33,8 @@ export const THANKS_MILESTONES: { id: ThanksMilestoneId; person: ThanksPerson; d
 /** People with a merged pull request. Counts are not shown: the link opens their live list on GitHub. */
 export const THANKS_CONTRIBUTORS: { person: ThanksPerson }[] = [
   { person: PEOPLE.enderahmetyurt },
-  { person: PEOPLE.ohualtex }
+  { person: PEOPLE.ohualtex },
+  { person: PEOPLE.arifsevban }
 ]
 
 export type ThanksIdeaId = "readme-badge" | "og-images" | "github-login" | "player-form"
