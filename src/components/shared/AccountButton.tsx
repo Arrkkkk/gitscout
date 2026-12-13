@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { LogIn } from "lucide-react"
+import { CircleUserRound } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
@@ -37,7 +37,7 @@ export function AccountButton() {
           params={{ lang }}
           className={cn(linkClass, isPending && "in-data-signed-in:hidden")}
         >
-          <LogIn aria-hidden className="size-4" />
+          <CircleUserRound aria-hidden className="size-4" />
           <span className="max-md:sr-only">{m.account_login()}</span>
         </Link>
         {isPending ? (
