@@ -23,6 +23,7 @@ import { ExamplePlayers } from "@/components/shared/ExamplePlayers"
 import { FlagImage } from "@/components/shared/FlagImage"
 import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { HeroDotField } from "@/components/shared/HeroDotField"
+import { OwnCardBar } from "@/components/shared/OwnCardBar"
 import { Button, buttonVariants } from "@/components/ui/button"
 import type { SeasonEntry } from "@/features/recaps/api/season-entry.functions"
 import { RecapPeek } from "@/features/recaps/components/RecapPeek"
@@ -72,13 +73,7 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
             {m.recap_landing_lead()}
           </p>
 
-          <AddPlayerForm
-            source="recap"
-            variant="command"
-            destination="recap"
-            submitLabel={m.recap_landing_submit()}
-          />
-          {own ? <WatchOwnRecap login={own.login} /> : null}
+          <RecapCardEntry own={own} />
           <ExamplePlayers players={data.examples} destination="recap" />
           <Proof data={data} />
           <GithubStarLink placement="recap" className="self-start" />
@@ -87,6 +82,32 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
       </div>
       <RecapPeek />
     </main>
+  )
+}
+
+/**
+ * The username box, as on the home page: someone signed in with a card sees it in its place, with a button that
+ * plays their own recap and a magnifier that brings the box back to look up someone else's.
+ */
+function RecapCardEntry({ own }: { own: ListPlayer | null }) {
+  const [lookingUp, setLookingUp] = useState(false)
+  if (own && !lookingUp) {
+    return (
+      <OwnCardBar
+        player={own}
+        onLookUp={() => setLookingUp(true)}
+        action={<WatchOwnRecap login={own.login} />}
+      />
+    )
+  }
+  return (
+    <AddPlayerForm
+      source="recap"
+      variant="command"
+      destination="recap"
+      submitLabel={m.recap_landing_submit()}
+      autoFocus={lookingUp}
+    />
   )
 }
 
@@ -100,10 +121,10 @@ function WatchOwnRecap({ login }: { login: string }) {
       params={{ lang, username: login }}
       search={{}}
       state={{ recapFrom: storySource }}
-      className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 self-start")}
+      className={buttonVariants({ size: "lg", className: "h-11 shrink-0 rounded-lg px-4 md:h-10" })}
     >
       <Play aria-hidden className="fill-current" />
-      {m.recap_landing_watch_own()}
+      <span className="max-sm:sr-only">{m.recap_landing_watch_own()}</span>
     </Link>
   )
 }
