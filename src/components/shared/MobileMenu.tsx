@@ -3,11 +3,11 @@ import { useState } from "react"
 import { Link } from "@tanstack/react-router"
 import {
   Calculator,
+  CircleUserRound,
   Gem,
   Globe,
   House,
   Info,
-  LogIn,
   Menu,
   Shield,
   Snowflake,
@@ -135,7 +135,7 @@ export function MobileMenu() {
                 onClick={close}
                 className={cn(linkClass, "text-foreground")}
               >
-                <LogIn aria-hidden />
+                <CircleUserRound aria-hidden />
                 <span className="site-nav-label">{m.account_login()}</span>
                 <span className="text-muted-foreground">· {m.nav_sign_in_hint()}</span>
               </Link>
