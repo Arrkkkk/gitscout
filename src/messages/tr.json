@@ -1593,5 +1593,17 @@
   "about_privacy_company_keep": "Alanı değiştirene kadar",
   "about_privacy_company_title": "Şirket ligleri",
   "about_privacy_company_body": "Şirket ligleri GitHub profilindeki **şirket** (company) alanından kendiliğinden kurulur. Şirketin GitHub hesabını **@org** biçiminde yazan biri olduğunda lig sayfası açılır; logo bu hesaptan gelir. Aynı şirketi yazan en az **{min} kişi** ya da {active} onaylı üye olduğunda şirket lig listesine girer. Okul, freelance ya da serbest çalışma gibi yanıtlar lig kurmaz.",
-  "about_privacy_company_leave": "Herkese açık şirket sayfası kişileri kart puanına göre listeler; aylık katkı yarışını yalnızca o şirketin onaylı üyeleri görür. Ligden çıkmak için GitHub'daki şirket alanını değiştirmen yeterli, kartın yenilendiğinde listeden düşersin."
+  "about_privacy_company_leave": "Herkese açık şirket sayfası kişileri kart puanına göre listeler; aylık katkı yarışını yalnızca o şirketin onaylı üyeleri görür. Ligden çıkmak için GitHub'daki şirket alanını değiştirmen yeterli, kartın yenilendiğinde listeden düşersin.",
+  "announcements_button": "Keşfet",
+  "announcements_button_unread": "Keşfet, {count} yeni",
+  "announcements_title": "Keşfet",
+  "announcement_unread": "yeni",
+  "announcement_recap_title": "2026 özeti",
+  "announcement_recap_body": "GitHub'daki yılını izle, görselini paylaş.",
+  "announcement_sign_in_title": "GitHub ile giriş",
+  "announcement_sign_in_body": "Onay işareti al, kartın her gün yenilensin.",
+  "announcement_friend_league_title": "Arkadaş ligi",
+  "announcement_friend_league_body": "Lig oluştur, arkadaşlarınla her ay yarış.",
+  "announcement_duel_title": "Kapışma",
+  "announcement_duel_body": "İki geliştirici seç, kartlarını kapıştır."
 }

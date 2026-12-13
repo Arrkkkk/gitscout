@@ -5,6 +5,7 @@ import { cn } from "cn"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { AccountButton } from "@/components/shared/AccountButton"
+import { AnnouncementsButton } from "@/components/shared/AnnouncementsButton"
 import { GithubStarButton } from "@/components/shared/GithubStarButton"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { MobileMenu } from "@/components/shared/MobileMenu"
@@ -57,9 +58,10 @@ export function SiteHeader() {
             </Link>
           </div>
           {/* Content links sit by the logo; the tools are pushed to the right edge. */}
-          <div className="ml-auto flex items-center gap-3 md:gap-4 lg:gap-5">
+          <div className="ml-auto flex items-center gap-2 md:gap-3">
             <LanguageSwitcher />
             <GithubStarButton />
+            <AnnouncementsButton />
             <AccountButton />
           </div>
         </nav>
