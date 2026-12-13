@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
 import type { ListPlayer } from "@/types/player.types"
@@ -60,15 +61,19 @@ describe("RecapLanding", () => {
     expect(screen.getByRole("link", { name: /GitHub/ })).toBeInTheDocument()
   })
 
-  it("signed in with a card: their own card first and a button that plays their recap", async () => {
+  it("signed in with a card: their card in the box, a button that plays their recap, and a magnifier back to the box", async () => {
     renderLanding({ login: "octocat", card: OWN })
     const watch = await screen.findByRole("link", { name: "Watch my recap" })
     expect(watch).toHaveAttribute("href", "/u/octocat/recap")
     expect(screen.getByTestId("card")).toHaveTextContent("The Octocat")
-    expect(screen.getByTestId("form")).toBeInTheDocument()
+    expect(screen.queryByTestId("form")).toBeNull()
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your 2026 recap is ready")
     // The featured card is still one "Another card" away, without the person's own card twice.
     expect(screen.getByRole("button", { name: /Another card/ })).toBeInTheDocument()
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Look up another card" }))
+    expect(screen.getByTestId("form")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Watch my recap" })).toBeNull()
   })
 
   it("signed in without a card: the same box makes the card on the way", async () => {
