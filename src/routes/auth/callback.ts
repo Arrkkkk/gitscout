@@ -5,10 +5,12 @@ import { z } from "zod"
 import {
   LOGIN_LOCALE_COOKIE,
   LOGIN_PLACEMENT_COOKIE,
-  LOGIN_RETURN_COOKIE
+  LOGIN_RETURN_COOKIE,
+  LOGIN_STATE_COOKIE
 } from "@/constants/account.constants"
 import { SIGN_IN_PLACEMENTS } from "@/schemas/analytics.schema"
 import type { SignInFailureReason, SignInOutcomeEvent } from "@/schemas/analytics.schema"
+import { siteConfig } from "@/config/site.config"
 
 import { localizedUrl } from "@/helpers/localized-url"
 import { loginReturnPath } from "@/helpers/login-return"
@@ -18,7 +20,14 @@ import {
   NotPersonalAccountError,
   syncGithubAccount
 } from "@/features/accounts/server/sync-account.server"
+import type { SignInIdentity } from "@/features/accounts/server/sync-account.server"
 import { baseLocale, locales } from "@/paraglide/runtime.js"
+import {
+  exchangeGithubCode as exchangeDirectCode,
+  isGithubOAuthConfigured,
+  isSameOAuthState,
+  revokeGithubToken
+} from "@/server/github-oauth.server"
 import { createSession, sessionCookie } from "@/server/session.server"
 import { saveEvent } from "@/server/site-analytics.server"
 import { exchangeGithubCode, supabaseCookieNames } from "@/server/supabase-auth.server"
@@ -74,12 +83,32 @@ export const Route = createFileRoute("/auth/callback")({
           return redirect(`/login?error=${loginErrorFor(reason)}`)
         }
 
-        const start = readCallback(new URL(request.url).searchParams)
+        // A direct sign-in carries its own state; a Supabase one has none, its PKCE cookie does that job.
+        const state = cookie(LOGIN_STATE_COOKIE.name)
+        headers.append("Set-Cookie", sessionCookie.serializeRemoval(LOGIN_STATE_COOKIE.name))
+        const direct = state !== undefined && isGithubOAuthConfigured()
+
+        const params = new URL(request.url).searchParams
+        const start = readCallback(params)
         if ("reason" in start) return fail(start.reason)
+        if (direct && !isSameOAuthState(state, params.get("state"))) return fail("state")
 
         let stage: Extract<SignInFailureReason, "exchange" | "sync" | "session"> = "exchange"
+        let accessToken: string | null = null
         try {
-          const identity = await exchangeGithubCode(cookieHeader, start.code)
+          let identity: SignInIdentity
+          if (direct) {
+            const redirectUri = new URL("/auth/callback", siteConfig.url).toString()
+            accessToken = await exchangeDirectCode(start.code, redirectUri)
+            identity = { authUserId: null, githubIds: null, accessToken }
+          } else {
+            const broker = await exchangeGithubCode(cookieHeader, start.code)
+            identity = {
+              authUserId: broker.authUserId,
+              githubIds: broker.githubIds,
+              accessToken: broker.providerToken
+            }
+          }
           stage = "sync"
           const account = await syncGithubAccount(identity)
           stage = "session"
@@ -90,6 +119,9 @@ export const Route = createFileRoute("/auth/callback")({
         } catch (error) {
           console.error("[auth] GitHub girişi tamamlanamadı", error)
           return fail(error instanceof NotPersonalAccountError ? "not_personal" : stage)
+        } finally {
+          // The token was only needed to read who signed in; it is never kept.
+          if (accessToken) await revokeGithubToken(accessToken)
         }
       }
     }

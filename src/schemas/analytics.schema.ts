@@ -95,7 +95,8 @@ export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
 
 /**
  * Why a sign-in that came back from GitHub didn't finish: the person pressed Cancel on GitHub (`denied`), GitHub
- * came back without a code (`no_code`), the code couldn't be turned into a session (`exchange`), an organization
+ * came back without a code (`no_code`), a direct sign-in came back with a state that doesn't match the browser's
+ * (`state`), the code couldn't be turned into a session (`exchange`), an organization
  * account tried to sign in (`not_personal`), the account couldn't be saved (`sync`) or the site's own session
  * couldn't be written (`session`). A sign-in whose GitHub tab was simply closed never comes back, so it shows
  * only as started minus completed minus failed.
@@ -103,6 +104,7 @@ export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
 export const SIGN_IN_FAILURE_REASONS = [
   "denied",
   "no_code",
+  "state",
   "exchange",
   "not_personal",
   "sync",

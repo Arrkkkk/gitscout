@@ -4,8 +4,8 @@ import { createApi } from "@/lib/api"
 
 import { addPlayerOnServer } from "@/server/add-player.server"
 import { getDb } from "@/server/db.server"
+import { fetchPrimaryEmail } from "@/server/github-oauth.server"
 import { githubApi } from "@/server/github.server"
-import type { GithubIdentity } from "@/server/supabase-auth.server"
 
 const githubUserSchema = z.object({
   id: z.number().int().positive(),
@@ -32,34 +32,59 @@ const insertedSchema = z.array(z.object({ inserted: z.boolean() })).length(1)
 type GithubUser = z.infer<typeof githubUserSchema>
 
 /**
+ * Who signed in, as each sign-in path knows it. The direct GitHub path has only the access token: the token's owner
+ * is the account. The Supabase path also has its user id and the GitHub ids linked to it, and its token may be missing.
+ */
+export type SignInIdentity = {
+  authUserId: string | null
+  githubIds: number[] | null
+  accessToken: string | null
+}
+
+/**
  * The GitHub account that signed in. If this login has a key, GitHub is asked "who am I"; so another GitHub account
  * linked to the same Supabase user can't be picked by mistake. Without a key only a single
  * linked account is accepted; if there are several, the sign-in is rejected.
  */
-async function getSignedInGithubUser(identity: GithubIdentity): Promise<GithubUser> {
-  const { providerToken, githubIds } = identity
-  const user = providerToken
+async function getSignedInGithubUser(identity: SignInIdentity): Promise<GithubUser> {
+  const { accessToken, githubIds } = identity
+  const user = accessToken
     ? await createApi({
         baseUrl: "https://api.github.com",
-        getHeaders: () => ({ Authorization: `bearer ${providerToken}`, "User-Agent": "gitscout" })
+        getHeaders: () => ({ Authorization: `bearer ${accessToken}`, "User-Agent": "gitscout" })
       }).get("/user", { schema: githubUserSchema, timeoutMs: 10_000 })
-    : githubIds.length === 1
+    : githubIds?.length === 1
       ? await githubApi.get(`/user/${githubIds[0]}`, {
           schema: githubUserSchema,
           timeoutMs: 10_000
         })
       : null
-  if (!user || !githubIds.includes(user.id)) throw new Error("GitHub kimliği eşleşmedi")
+  // Without linked ids (direct path) the token's owner is the account; with them, the owner must be one of them.
+  if (!user || (githubIds && !githubIds.includes(user.id))) {
+    throw new Error("GitHub kimliği eşleşmedi")
+  }
   return user
+}
+
+/** The email for the emails the person allows. A failure here never costs the sign-in; the stored one is kept. */
+async function readEmail(accessToken: string | null): Promise<string | null> {
+  if (!accessToken) return null
+  try {
+    return await fetchPrimaryEmail(accessToken)
+  } catch (error) {
+    console.error("[auth] e-posta okunamadı", error)
+    return null
+  }
 }
 
 /**
  * After sign-in, reads the account from GitHub itself and saves it. Username, followers and account date
  * come from the server's GitHub API call, not from Supabase's user-visible metadata.
  */
-export async function syncGithubAccount(identity: GithubIdentity): Promise<SyncedAccount> {
+export async function syncGithubAccount(identity: SignInIdentity): Promise<SyncedAccount> {
   const user = await getSignedInGithubUser(identity)
   if (user.type !== "User") throw new NotPersonalAccountError()
+  const email = await readEmail(identity.accessToken)
 
   const login = user.login.toLowerCase()
   const createdAt = new Date(user.created_at)
@@ -72,10 +97,12 @@ export async function syncGithubAccount(identity: GithubIdentity): Promise<Synce
       where login = ${login} and github_id <> ${user.id}
     `
     const rows = await tx`
-      insert into accounts (github_id, auth_user_id, login, avatar_url, github_created_at, followers, eligible, verified_at)
-      values (${user.id}, ${identity.authUserId}, ${login}, ${user.avatar_url}, ${createdAt}, ${user.followers}, true, now())
+      insert into accounts (github_id, auth_user_id, login, avatar_url, github_created_at, followers, eligible, verified_at, email)
+      values (${user.id}, ${identity.authUserId}, ${login}, ${user.avatar_url}, ${createdAt}, ${user.followers}, true, now(), ${email})
       on conflict (github_id) do update set
-        auth_user_id = excluded.auth_user_id,
+        -- The direct path has no Supabase user or may miss the email; the stored values are kept then.
+        auth_user_id = coalesce(excluded.auth_user_id, accounts.auth_user_id),
+        email = coalesce(excluded.email, accounts.email),
         login = excluded.login,
         avatar_url = excluded.avatar_url,
         github_created_at = excluded.github_created_at,

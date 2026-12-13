@@ -62,3 +62,9 @@ export const SIGNED_IN_HINT = {
   /** On `<html>`; styles read it with `in-data-signed-in:`. */
   attribute: "data-signed-in"
 } as const
+
+/** The one-time state of a direct GitHub sign-in, compared on the way back and then deleted. */
+export const LOGIN_STATE_COOKIE = {
+  name: "gs_login_state",
+  maxAgeSeconds: 10 * 60
+} as const
