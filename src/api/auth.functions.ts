@@ -11,7 +11,8 @@ import { z } from "zod"
 import {
   LOGIN_LOCALE_COOKIE,
   LOGIN_PLACEMENT_COOKIE,
-  LOGIN_RETURN_COOKIE
+  LOGIN_RETURN_COOKIE,
+  LOGIN_STATE_COOKIE
 } from "@/constants/account.constants"
 import { SIGN_IN_PLACEMENTS } from "@/schemas/analytics.schema"
 import { siteConfig } from "@/config/site.config"
@@ -20,6 +21,11 @@ import { isLoginReturn } from "@/helpers/login-return"
 
 import { usesSampleData } from "@/env.server"
 import { locales } from "@/paraglide/runtime.js"
+import {
+  createGithubAuthorizeUrl as createDirectAuthorizeUrl,
+  createOAuthState,
+  isGithubOAuthConfigured
+} from "@/server/github-oauth.server"
 import { deleteSession, recordActiveDay, sessionCookie } from "@/server/session.server"
 import type { Viewer } from "@/server/session.server"
 import { createGithubAuthorizeUrl, isGithubLoginConfigured } from "@/server/supabase-auth.server"
@@ -55,7 +61,8 @@ export const startGithubLogin = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<{ url: string }> => {
     if (usesSampleData) throw new Error("sample:read-only")
-    if (!isGithubLoginConfigured()) throw new Error("auth:not-configured")
+    const direct = isGithubOAuthConfigured()
+    if (!direct && !isGithubLoginConfigured()) throw new Error("auth:not-configured")
     // A page to come back to rides along in its own short-lived cookie; a stale one is cleared.
     if (data.returnTo) {
       setCookie(LOGIN_RETURN_COOKIE.name, data.returnTo, {
@@ -89,6 +96,17 @@ export const startGithubLogin = createServerFn({ method: "POST" })
       maxAge: LOGIN_LOCALE_COOKIE.maxAgeSeconds
     })
     const redirectTo = new URL("/auth/callback", siteConfig.url).toString()
+    if (direct) {
+      const state = createOAuthState()
+      setCookie(LOGIN_STATE_COOKIE.name, state, {
+        path: "/",
+        httpOnly: true,
+        secure: !import.meta.env.DEV,
+        sameSite: "lax",
+        maxAge: LOGIN_STATE_COOKIE.maxAgeSeconds
+      })
+      return { url: createDirectAuthorizeUrl(redirectTo, state) }
+    }
     try {
       const url = await createGithubAuthorizeUrl(
         getRequestHeader("cookie") ?? "",

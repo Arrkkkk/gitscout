@@ -11,7 +11,10 @@ const serverSecretsSchema = z.object({
   CRON_SECRET: z.string().min(24).optional(),
   // Set by Vercel: production, preview or development.
   VERCEL_ENV: z.string().optional(),
-  // GitHub sign-in uses Supabase Auth only as an OAuth broker; if both are missing, sign-in is disabled.
+  // Direct GitHub sign-in: GitHub returns to gitscout.io itself. When both are set they take over from Supabase.
+  GITHUB_CLIENT_ID: z.string().min(1).optional(),
+  GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
+  // The older path: Supabase Auth as an OAuth broker. Used only while the two above are missing.
   SUPABASE_URL: z.url().optional(),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(20).optional()
 })
@@ -22,6 +25,8 @@ const parsed = serverSecretsSchema.safeParse({
   REFRESH_DATABASE_URL: process.env.REFRESH_DATABASE_URL || undefined,
   CRON_SECRET: process.env.CRON_SECRET || undefined,
   VERCEL_ENV: process.env.VERCEL_ENV || undefined,
+  GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID || undefined,
+  GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET || undefined,
   SUPABASE_URL: process.env.SUPABASE_URL || undefined,
   SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY || undefined
 })
