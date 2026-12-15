@@ -1656,5 +1656,17 @@
   "about_privacy_company_keep": "Until you change the field",
   "about_privacy_company_title": "Company leagues",
   "about_privacy_company_body": "Company leagues form on their own from the **company** field on GitHub profiles. A league page opens once someone writes the company's GitHub account as **@org**; the logo comes from that account. It joins the league board once at least **{min} people** name it or {active} of them are verified members. Answers like a school, freelance or self-employed don't form a league.",
-  "about_privacy_company_leave": "The public company page lists people by card rating; only the company's verified members see the monthly contribution race. To leave a league, change the company field on GitHub and you drop off the list when your card refreshes."
+  "about_privacy_company_leave": "The public company page lists people by card rating; only the company's verified members see the monthly contribution race. To leave a league, change the company field on GitHub and you drop off the list when your card refreshes.",
+  "announcements_button": "Discover",
+  "announcements_button_unread": "Discover, {count} new",
+  "announcements_title": "Discover",
+  "announcement_unread": "new",
+  "announcement_recap_title": "2026 recap",
+  "announcement_recap_body": "Watch your GitHub year, share the image.",
+  "announcement_sign_in_title": "Sign in with GitHub",
+  "announcement_sign_in_body": "Get verified, your card refreshes daily.",
+  "announcement_friend_league_title": "Friend league",
+  "announcement_friend_league_body": "Invite friends, compete every month.",
+  "announcement_duel_title": "Duel",
+  "announcement_duel_body": "Pick two developers, compare their cards."
 }

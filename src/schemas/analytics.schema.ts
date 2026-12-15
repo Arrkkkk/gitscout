@@ -246,7 +246,11 @@ export const CTA_PLACEMENTS = [
   "duel_recap",
   "duel_leaderboard",
   "duel_league",
-  "duel_risers"
+  "duel_risers",
+  "bell_recap",
+  "bell_sign_in",
+  "bell_league",
+  "bell_duel"
 ] as const
 
 export type CtaPlacement = (typeof CTA_PLACEMENTS)[number]
@@ -275,7 +279,8 @@ export const FEATURES = [
   "card_occasion",
   "team_card_pick",
   "snow_toggle",
-  "recap_music"
+  "recap_music",
+  "announcements_open"
 ] as const
 
 export type Feature = (typeof FEATURES)[number]
