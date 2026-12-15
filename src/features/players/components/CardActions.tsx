@@ -29,9 +29,9 @@ import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ChallengeButton } from "@/features/players/components/ChallengeButton"
+import { DreamTeamButton } from "@/features/players/components/DreamTeamButton"
 import { DuelSwordsIcon } from "@/features/players/components/DuelSwordsIcon"
 import { RevealReplayButton } from "@/features/players/components/RevealReplayButton"
-import { DUEL_SLOT_CLASS } from "@/features/players/constants/card-actions.constants"
 import { shareText } from "@/features/players/helpers/share-text"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -46,11 +46,6 @@ type CardActionsProps = {
   readmeBadgeId: string
   /** The viewer owns this card (signed in as it, or just created it): a challenge replaces the duel link. */
   isOwner: boolean
-  /**
-   * Ownership isn't known yet (the session is still loading). A visitor whose last visit ended signed in keeps
-   * the slot empty meanwhile, so the duel link doesn't flash before turning into the challenge.
-   */
-  isOwnerPending: boolean
 }
 
 export function CardActions({
@@ -59,8 +54,7 @@ export function CardActions({
   isDownloading,
   isSaveReady,
   readmeBadgeId,
-  isOwner,
-  isOwnerPending
+  isOwner
 }: CardActionsProps) {
   const track = (target: (typeof CARD_SHARE_TARGETS)[number]) =>
     trackEvent({ name: "card_shared", login: player.login, target })
@@ -185,17 +179,15 @@ export function CardActions({
           to="/{-$lang}/vs"
           params={{ lang: getLangParam() }}
           search={{ left: player.login }}
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            DUEL_SLOT_CLASS,
-            "duel-trigger",
-            isOwnerPending && "in-data-signed-in:invisible"
-          )}
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "duel-trigger")}
         >
           <DuelSwordsIcon />
           {m.duel_button()}
         </Link>
       )}
+      {/* Both read "Duel" and share one width, so they draw at once and swap in place when the session says
+          whose card this is. Nobody picks themselves, so the owner's row then ends at the challenge. */}
+      {isOwner ? null : <DreamTeamButton player={player} />}
       {/* For testing the reveal; never part of a production build. */}
       {import.meta.env.DEV ? <RevealReplayButton /> : null}
     </div>

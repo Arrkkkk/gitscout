@@ -24,7 +24,6 @@ function mockReducedMotion(matches: boolean) {
 function renderActions(
   readmeBadgeId = "readme-badge",
   isOwner = false,
-  isOwnerPending = false,
   isSaveReady = false,
   onDownload = vi.fn().mockResolvedValue("downloaded")
 ) {
@@ -37,7 +36,6 @@ function renderActions(
         isSaveReady={isSaveReady}
         readmeBadgeId={readmeBadgeId}
         isOwner={isOwner}
-        isOwnerPending={isOwnerPending}
       />
       <div id={readmeBadgeId} />
     </TooltipProvider>,
@@ -95,7 +93,6 @@ describe("CardActions", () => {
     renderActions()
 
     expect(await screen.findByRole("link", { name: "Duel" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Challenge" })).not.toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Share" }))
     expect(await screen.findByRole("menuitem", { name: "README badge" })).toBeInTheDocument()
     expect(screen.queryByRole("menuitem", { name: /challenge/i })).not.toBeInTheDocument()
@@ -107,24 +104,25 @@ describe("CardActions", () => {
     renderActions("readme-badge", true)
 
     expect(screen.queryByRole("link", { name: "Duel" })).not.toBeInTheDocument()
-    await user.click(await screen.findByRole("button", { name: "Challenge" }))
+    await user.click(await screen.findByRole("button", { name: "Duel" }))
     expect(await screen.findByRole("menuitem", { name: "Share on WhatsApp" })).toBeInTheDocument()
     expect(screen.getByRole("menuitem", { name: "Copy message" })).toBeInTheDocument()
   })
 
-  it("keeps the duel slot empty for a hinted signed-in visitor until ownership is known", async () => {
+  it("draws the duel link and the heart at once, before the session has answered", async () => {
     mockReducedMotion(false)
-    renderActions("readme-badge", false, true)
+    renderActions()
 
-    expect(await screen.findByRole("link", { name: "Duel" })).toHaveClass(
+    expect(await screen.findByRole("link", { name: "Duel" })).not.toHaveClass(
       "in-data-signed-in:invisible"
     )
+    expect(screen.getByRole("button", { name: "Add to dream team" })).toBeVisible()
   })
 
   it("turns download into a labelled save button once the phone's picture waits for a tap", async () => {
     const onDownload = vi.fn().mockResolvedValue("shared")
     const user = userEvent.setup()
-    renderActions("readme-badge", false, false, true, onDownload)
+    renderActions("readme-badge", false, true, onDownload)
 
     await user.click(await screen.findByRole("button", { name: "Save" }))
     expect(onDownload).toHaveBeenCalledOnce()
