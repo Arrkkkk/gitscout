@@ -1,6 +1,7 @@
-import { useState } from "react"
+import { useEffect, useEffectEvent } from "react"
 import type { ReactNode } from "react"
 
+import { useLocation, useNavigate } from "@tanstack/react-router"
 import { ArrowRight, Check, ChevronDown, Globe } from "lucide-react"
 import { useViraMask } from "@virastack/mask"
 import { cn } from "cn"
@@ -31,6 +32,7 @@ import { profileCompletion } from "@/helpers/profile-completion"
 import { withRateLimitRetry } from "@/helpers/rate-limit-retry"
 
 import { PROFILE_MASKS } from "@/hooks/use-profile-form"
+import { useSerialQueue } from "@/hooks/use-serial-queue"
 import { useUpdateBirthDate } from "@/hooks/use-update-birth-date"
 import { useUpdateProfileCountry } from "@/hooks/use-update-profile-country"
 import { useUpdateProfileDetails } from "@/hooks/use-update-profile-details"
@@ -121,6 +123,8 @@ const STEP_TITLES = {
   dream: m.dream_team_label
 } as const satisfies Record<Step, () => string>
 
+const stepId = (step: Step) => `profile-step-${step}`
+
 type ProfileFormProps = {
   form: UseFormReturn<ProfileFormInput, unknown, ProfileFormValues>
   /** The person's own username; they cannot add themselves to their dream team. */
@@ -171,19 +175,74 @@ export function ProfileForm({
     about: saved.birthDate !== "",
     dream: saved.dreamTeam.length > 0
   }
-  const [openSteps, setOpenSteps] = useState<Step[]>(() => {
+  // The open step lives in the address as its hash (`/settings#dream`), so a link can open one and the address
+  // always says which is open; with every step closed the hash goes away.
+  const navigate = useNavigate()
+  const hash = useLocation({ select: (location) => location.hash })
+  const hashStep = STEPS.find((step) => step === hash)
+  const openSteps: Step[] = hashStep ? [hashStep] : []
+  const setOpenSteps = (steps: Step[]) =>
+    void navigate({
+      to: ".",
+      hash: steps[0] ?? "",
+      replace: true,
+      resetScroll: false,
+      hashScrollIntoView: false
+    })
+  // Once, on arrival: a step asked for by a link scrolls into view, as it may sit below the fold; with none asked
+  // for, the first unfilled step opens. Later changes come from clicks.
+  const arrive = useEffectEvent(() => {
+    if (hashStep) {
+      document.getElementById(stepId(hashStep))?.scrollIntoView({ block: "start" })
+      return
+    }
     const first = STEPS.find((step) => !stepDone[step])
-    return first ? [first] : []
+    if (first) setOpenSteps([first])
   })
+  useEffect(() => arrive(), [])
 
   // A dirty form with every step closed still needs a way to save: the bar.
   const barSaves = isDirty && openSteps.length === 0
+
+  // Squad saves shown as done before they land leave one at a time, in the order they were made.
+  const enqueueDreamTeam = useSerialQueue()
+
+  /**
+   * A change to the squad alone counts as saved at once, and is sent behind it: dragging picks into order should
+   * not wait on the server. If the save fails the squad stays as arranged, counts as unsaved again and the error
+   * shows under the form, with its step open.
+   */
+  const persistDreamTeam = (before: string[], after: string[]) => {
+    form.resetField("dreamTeam", { defaultValue: after })
+    toast.success(m.owner_saved())
+    enqueueDreamTeam(() =>
+      withRateLimitRetry(() => updateDetails.mutateAsync({ dreamTeam: after }))
+    )
+      .then(() => trackEvent({ name: "profile_updated", field: "dream_team", from: "settings" }))
+      .catch((error: unknown) => {
+        reportError(error, "Could not save the dream team")
+        const current = form.getValues("dreamTeam")
+        form.resetField("dreamTeam", { defaultValue: before })
+        form.setValue("dreamTeam", current, { shouldDirty: true })
+        form.setError("root.server", { message: m.profile_save_failed() })
+        setOpenSteps(["dream"])
+      })
+  }
 
   /** Saves the changed fields in order and stops at a failed step. `true` if all were saved. */
   const persist = async (values: ProfileFormValues): Promise<boolean> => {
     const defaults = form.formState.defaultValues ?? {}
     const changed = <TKey extends keyof ProfileFormValues>(key: TKey) =>
       !sameValue(values[key], defaults[key])
+
+    const changedKeys = (Object.keys(values) as (keyof ProfileFormValues)[]).filter(changed)
+    if (changedKeys.length === 1 && changedKeys[0] === "dreamTeam") {
+      persistDreamTeam(
+        (defaults.dreamTeam ?? []).filter((entry) => entry !== undefined),
+        values.dreamTeam
+      )
+      return true
+    }
 
     const steps: {
       run: () => Promise<void>
@@ -515,7 +574,12 @@ export function ProfileForm({
           const done = stepDone[step]
           const last = index === STEPS.length - 1
           return (
-            <AccordionItem key={step} value={step} className="border-b last:border-b-0">
+            <AccordionItem
+              key={step}
+              id={stepId(step)}
+              value={step}
+              className="scroll-mt-20 border-b last:border-b-0"
+            >
               <AccordionTrigger className="items-center gap-3 rounded-none px-4 py-3.5 hover:bg-muted/40 hover:no-underline focus-visible:ring-inset">
                 <span
                   aria-hidden

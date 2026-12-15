@@ -44,10 +44,13 @@ function Harness({ city = null, gender = null, dreamTeam = [], favoriteTeam = nu
   return <ProfileForm form={form} login="me" />
 }
 
-function renderForm(saved: Saved = {}) {
+function renderForm(saved: Saved = {}, initialPath = "/settings") {
   const user = userEvent.setup()
-  renderWithProviders(<Harness {...saved} />)
-  return user
+  const { history } = renderWithProviders(<Harness {...saved} />, {
+    route: { path: "/{-$lang}/settings" },
+    initialPath
+  })
+  return Object.assign(user, { history })
 }
 
 const STEP_NAMES = {
@@ -59,13 +62,15 @@ const STEP_NAMES = {
 
 /** Opens one of the form's steps; the others close. */
 async function openStep(user: ReturnType<typeof userEvent.setup>, step: keyof typeof STEP_NAMES) {
-  const trigger = screen.getByRole("button", { name: STEP_NAMES[step] })
+  const trigger = await screen.findByRole("button", { name: STEP_NAMES[step] })
   if (trigger.getAttribute("aria-expanded") !== "true") await user.click(trigger)
 }
 
 describe("ProfileForm", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // jsdom has no layout, so no scrolling; a step asked for by the address scrolls into view.
+    Element.prototype.scrollIntoView = vi.fn()
     const players = [player("me"), player("ada"), player("linus")]
     // Mirrors the server: match by login, leave out excluded logins.
     vi.mocked(searchPlayers).mockImplementation((({
@@ -83,6 +88,31 @@ describe("ProfileForm", () => {
       Promise.resolve(players.filter((entry) => data.logins.includes(entry.login)))
     )
     vi.mocked(updateProfileDetails).mockResolvedValue(undefined)
+  })
+
+  it("açık adım adreste hash olarak durur, hepsi kapanınca hash silinir", async () => {
+    const user = renderForm({ city: "İzmir" })
+
+    // With nothing asked for, the first unfilled step opens and the address says so.
+    await waitFor(() => expect(user.history.location.hash).toBe("#team"))
+    await openStep(user, "dream")
+    await waitFor(() => expect(user.history.location.hash).toBe("#dream"))
+    await user.click(screen.getByRole("button", { name: STEP_NAMES.dream }))
+    await waitFor(() => expect(user.history.location.hash).toBe(""))
+    expect(user.history.location.href).not.toContain("#")
+  })
+
+  it("#dream ile gelince rüya takımı adımı açık gelir", async () => {
+    renderForm({}, "/settings#dream")
+
+    expect(await screen.findByRole("button", { name: STEP_NAMES.dream })).toHaveAttribute(
+      "aria-expanded",
+      "true"
+    )
+    expect(screen.getByRole("button", { name: STEP_NAMES.team })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    )
   })
 
   it("tek kaydette yalnızca değişen alanı gönderir", async () => {
@@ -110,8 +140,9 @@ describe("ProfileForm", () => {
     expect(city).toHaveValue("İzmir")
   })
 
-  it("değişiklik yokken kaydet çubuğu çıkmaz", () => {
+  it("değişiklik yokken kaydet çubuğu çıkmaz", async () => {
     renderForm({ city: "İzmir" })
+    await screen.findByRole("button", { name: STEP_NAMES.team })
 
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
   })
@@ -151,10 +182,46 @@ describe("ProfileForm", () => {
     )
   })
 
+  it("yalnızca kadro değişince adım kaydın cevabını beklemeden kapanır", async () => {
+    // The save never answers: the step has to close without it.
+    vi.mocked(updateProfileDetails).mockReturnValue(new Promise(() => undefined))
+    const user = renderForm({ dreamTeam: ["ada", "linus"] })
+    await openStep(user, "dream")
+
+    await user.click(await screen.findByRole("button", { name: "Remove ada from your team" }))
+    await user.click(screen.getByRole("button", { name: "Save and finish" }))
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: STEP_NAMES.dream })).toHaveAttribute(
+        "aria-expanded",
+        "false"
+      )
+    )
+    expect(updateProfileDetails).toHaveBeenCalledWith({ data: { dreamTeam: ["linus"] } })
+  })
+
+  it("kadro kaydı başarısız olursa adım hatayla yeniden açılır ve değişiklik kaybolmaz", async () => {
+    vi.mocked(updateProfileDetails).mockRejectedValue(new Error("network"))
+    vi.spyOn(console, "error").mockImplementation(() => undefined)
+    const user = renderForm({ dreamTeam: ["ada", "linus"] })
+    await openStep(user, "dream")
+
+    await user.click(await screen.findByRole("button", { name: "Remove ada from your team" }))
+    await user.click(screen.getByRole("button", { name: "Save and finish" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't save. Try again.")
+    expect(screen.getByRole("button", { name: STEP_NAMES.dream })).toHaveAttribute(
+      "aria-expanded",
+      "true"
+    )
+    expect(screen.queryByRole("button", { name: "Remove ada from your team" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Save and finish" })).toBeInTheDocument()
+  })
+
   it("favori takım seçimi ve kaldırılması kaydedilir", async () => {
     const user = renderForm()
 
-    await user.click(screen.getByRole("button", { name: /^Your favorite team/ }))
+    await user.click(await screen.findByRole("button", { name: /^Your favorite team/ }))
     await user.click(await screen.findByRole("menuitem", { name: "Türkiye" }))
     // While a submenu is open Base UI temporarily sets pointer-events: none on the parent menu; this check is turned off in jsdom.
     await userEvent
@@ -194,7 +261,7 @@ describe("ProfileForm", () => {
 
   it("favori takım yokken takım kartı seçilemez", async () => {
     const user = renderForm()
-    const teamCard = screen.getByRole("radio", { name: /Team card/ })
+    const teamCard = await screen.findByRole("radio", { name: /Team card/ })
 
     await user.click(teamCard)
 
@@ -234,16 +301,18 @@ describe("ProfileForm", () => {
     )
   })
 
-  it("ilk eksik adım açık başlar, dolu adımlar işaretlenir", () => {
+  it("ilk eksik adım açık başlar, dolu adımlar işaretlenir", async () => {
     renderForm({ favoriteTeam: "besiktas" })
 
-    expect(screen.getByRole("button", { name: STEP_NAMES.team })).toHaveAttribute(
+    expect(await screen.findByRole("button", { name: STEP_NAMES.team })).toHaveAttribute(
       "aria-expanded",
       "false"
     )
-    expect(screen.getByRole("button", { name: STEP_NAMES.place })).toHaveAttribute(
-      "aria-expanded",
-      "true"
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: STEP_NAMES.place })).toHaveAttribute(
+        "aria-expanded",
+        "true"
+      )
     )
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "20")
   })

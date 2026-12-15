@@ -1,16 +1,11 @@
 import { useState } from "react"
 
-import { X } from "lucide-react"
-
 import { DREAM_TEAM_SIZE } from "@/constants/profile.constants"
-
-import { avatarSrc } from "@/helpers/avatar-src"
 
 import { usePlayersByLogin } from "@/hooks/use-players-by-login"
 
-import { RarityChip } from "@/components/shared/player/RarityChip"
 import { PlayerCombobox } from "@/components/shared/PlayerCombobox"
-import { Button } from "@/components/ui/button"
+import { DreamTeamPickList } from "@/features/accounts/components/DreamTeamPickList"
 import * as m from "@/paraglide/messages.js"
 
 type DreamTeamFieldProps = {
@@ -22,7 +17,7 @@ type DreamTeamFieldProps = {
   disabled?: boolean
 }
 
-/** A lineup of up to five people from registered players. Selection is optional. */
+/** A lineup of up to five people from registered players, reordered by dragging. Selection is optional. */
 export function DreamTeamField({
   value,
   onChange,
@@ -34,53 +29,12 @@ export function DreamTeamField({
   const [searchKey, setSearchKey] = useState(0)
 
   const own = ownLogin.toLowerCase()
-  const byLogin = new Map(picked.map((player) => [player.login.toLowerCase(), player]))
   const full = value.length >= DREAM_TEAM_SIZE
 
   return (
     <div className="flex flex-col gap-2">
       {value.length > 0 ? (
-        <ol className="flex flex-col gap-1.5">
-          {value.map((login, index) => {
-            const player = byLogin.get(login)
-            const name = player?.name ?? login
-            return (
-              <li
-                key={login}
-                className="flex items-center gap-3 rounded-md border bg-background py-1.5 ps-2 pe-1.5"
-              >
-                <span className="w-4 text-center font-mono text-xs text-muted-foreground tabular-nums">
-                  {index + 1}
-                </span>
-                {player ? (
-                  <img
-                    src={avatarSrc(player.avatarUrl, 28)}
-                    alt=""
-                    width={28}
-                    height={28}
-                    className="size-7 shrink-0 rounded-full bg-muted outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-                  />
-                ) : null}
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm">{name}</span>
-                  <span className="truncate text-xs text-muted-foreground">@{login}</span>
-                </span>
-                {player ? <RarityChip ovr={player.ovr} rarity={player.rarity} size="sm" /> : null}
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  disabled={disabled}
-                  aria-label={m.dream_team_remove({ name })}
-                  onClick={() => onChange(value.filter((item) => item !== login))}
-                  className="size-8"
-                >
-                  <X aria-hidden />
-                </Button>
-              </li>
-            )
-          })}
-        </ol>
+        <DreamTeamPickList value={value} players={picked} onChange={onChange} disabled={disabled} />
       ) : null}
 
       {full ? (

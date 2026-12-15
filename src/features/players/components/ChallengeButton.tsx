@@ -24,7 +24,6 @@ import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { DuelSwordsIcon } from "@/features/players/components/DuelSwordsIcon"
-import { DUEL_SLOT_CLASS } from "@/features/players/constants/card-actions.constants"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -35,6 +34,7 @@ type ChallengeButtonProps = {
 /**
  * The card owner's invite to a duel: the duel picker opens with this card already in the home corner and greets
  * the friend. Phones hand it to the system share sheet; elsewhere a menu in the site's style offers the channels.
+ * It reads "Duel" like a visitor's duel link, so the row keeps one width whoever is looking.
  */
 export function ChallengeButton({ player }: ChallengeButtonProps) {
   const native = useCanShareNatively()
@@ -78,14 +78,9 @@ export function ChallengeButton({ player }: ChallengeButtonProps) {
 
   if (native) {
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        className={cn(DUEL_SLOT_CLASS, "duel-trigger")}
-        onClick={shareNatively}
-      >
+      <Button variant="outline" size="sm" className="duel-trigger" onClick={shareNatively}>
         <DuelSwordsIcon />
-        {m.challenge_friend()}
+        {m.duel_button()}
       </Button>
     )
   }
@@ -93,14 +88,10 @@ export function ChallengeButton({ player }: ChallengeButtonProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={cn(
-          buttonVariants({ variant: "outline", size: "sm" }),
-          DUEL_SLOT_CLASS,
-          "duel-trigger"
-        )}
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "duel-trigger")}
       >
         <DuelSwordsIcon />
-        {m.challenge_friend()}
+        {m.duel_button()}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center" className="w-auto overscroll-contain whitespace-nowrap">
         <DropdownMenuItem onClick={() => open(whatsappShareUrl(message()))}>

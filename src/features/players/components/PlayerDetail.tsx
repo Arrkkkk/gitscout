@@ -136,7 +136,6 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
   // it has hydrated it renders as the server did, with the viewer unknown, so the markup matches.
   const hydrated = useHydrated()
   const viewer = hydrated ? viewerQuery.data : undefined
-  const isViewerPending = !hydrated || viewerQuery.isPending
   // A card just created counts as the viewer's own too, so unverified owners see the challenge at the best moment.
   const isOwner = revealing || sameLogin(viewer?.login, player.login)
   const ownVisit = !revealing && sameLogin(viewer?.login, player.login)
@@ -264,7 +263,6 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             isSaveReady={isSaveReady}
             readmeBadgeId={README_BADGE_ID}
             isOwner={isOwner}
-            isOwnerPending={!revealing && isViewerPending}
           />
           {revealDone ? (
             <OwnerNudge player={player} />

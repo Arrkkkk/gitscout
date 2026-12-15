@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react"
-import type { KeyboardEvent, ReactNode } from "react"
+import type { KeyboardEvent, ReactElement, ReactNode } from "react"
+
+import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 
 import type { ListPlayer } from "@/types/player.types"
 import { usernameSchema } from "@/schemas/player.schema"
@@ -39,6 +41,11 @@ type PlayerComboboxProps = {
   showTrigger?: boolean
   /** What to say when nobody matches; the duel's "no developer by this name" when missing. */
   noMatch?: ReactNode
+  /**
+   * An element that opens the search instead of a search box on the page, such as an empty card; the box then
+   * sits at the top of the list, which opens against this element.
+   */
+  trigger?: ReactElement
 }
 
 /** Searches registered players by name or login on the server, so the page never holds the full list. */
@@ -54,13 +61,14 @@ export function PlayerCombobox({
   inputClassName,
   align = "start",
   showTrigger = true,
-  noMatch
+  noMatch,
+  trigger
 }: PlayerComboboxProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   // The list aligns to the whole box including the arrow and clear buttons, not just the text field;
   // otherwise with `end` alignment it sits inset from the box's right edge by the buttons' width.
-  const anchorRef = useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<HTMLElement>(null)
   const typed = usernameSchema.safeParse(query)
   const typedLogin = typed.success ? typed.data.toLowerCase() : undefined
   const isTypedExcluded =
@@ -122,6 +130,17 @@ export function PlayerCombobox({
     if (pick) onChange(pick)
   })
 
+  const input = (withArrow: boolean) => (
+    <ComboboxInput
+      id={id}
+      placeholder={placeholder}
+      showClear
+      showTrigger={withArrow}
+      className={inputClassName}
+      onKeyDown={onInputKeyDown}
+    />
+  )
+
   return (
     <Combobox
       items={players}
@@ -142,17 +161,16 @@ export function PlayerCombobox({
       // The server already filtered; matching again here would hide results while the next ones load.
       filter={null}
     >
-      <div ref={anchorRef}>
-        <ComboboxInput
-          id={id}
-          placeholder={placeholder}
-          showClear
-          showTrigger={showTrigger}
-          className={inputClassName}
-          onKeyDown={onInputKeyDown}
+      {trigger ? (
+        <ComboboxPrimitive.Trigger
+          ref={(node) => void (anchorRef.current = node)}
+          render={trigger}
         />
-      </div>
+      ) : (
+        <div ref={(node) => void (anchorRef.current = node)}>{input(showTrigger)}</div>
+      )}
       <ComboboxContent anchor={anchorRef} align={align} className={contentClassName}>
+        {trigger ? input(false) : null}
         <ComboboxEmpty>
           {isFetching
             ? m.search_loading()

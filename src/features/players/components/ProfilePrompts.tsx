@@ -45,8 +45,9 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
     return (
       // On wide screens the cards share the badge's height, so both columns end on the same line.
       <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:gap-3 lg:*:flex-1">
-        {/* With a team picked, the team itself is on the page above. */}
-        {player.dreamTeam.length > 0 ? null : (
+        {/* A verified owner picks in the team's own section above, empty cards and all; this card is for
+            an owner who still has to verify, or whose team is already on the page. */}
+        {player.dreamTeam.length > 0 || viewer.eligible ? null : (
           <PromptCard
             tone="dream-team"
             icon={Users}
@@ -82,8 +83,8 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             <ArrowRight aria-hidden />
           </Link>
         </PromptCard>
-        {/* Takes the dream team's place once a team is picked, so the column keeps four cards. */}
-        {player.dreamTeam.length > 0 ? <RisersCard /> : null}
+        {/* Takes the dream team's place whenever that card is left out, so the column keeps four cards. */}
+        {player.dreamTeam.length > 0 || viewer.eligible ? <RisersCard /> : null}
         {/* Last, since it turns into the support ask once every step is done, and that ask always closes the column. */}
         <NextStepCard hasBirthDate={viewer.birthDate !== null} />
       </div>

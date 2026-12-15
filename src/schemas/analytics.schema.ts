@@ -88,7 +88,8 @@ export const SIGN_IN_PLACEMENTS = [
   "card_reveal",
   "card_lookup",
   "company_league",
-  "history"
+  "history",
+  "dream_team"
 ] as const
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
@@ -384,7 +385,8 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
   z.object({
     name: z.literal("profile_updated"),
     field: z.enum(PROFILE_FIELDS),
-    from: z.enum(["settings", "setup"]),
+    // `profile`: the dream team button under another player's card.
+    from: z.enum(["settings", "setup", "profile"]),
     // For the email field: which choice was turned on or off, so a new subscriber shows apart from one leaving.
     change: z.enum(EMAIL_PREF_CHANGES).optional()
   }),
