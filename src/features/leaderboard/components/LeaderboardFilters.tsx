@@ -21,7 +21,7 @@ type LeaderboardFiltersProps = {
 const KEEP_ICON_COLOR = "focus:**:text-inherit"
 
 /**
- * The less used on/off filters (GitHub Star, Hall of Fame, verified, team card) behind one "More" menu; role, country and language
+ * The less used on/off filters (GitHub Star, Hall of Fame, team card, verified) behind one "More" menu; role, country and language
  * have their own menus. Only options that exist in the table are listed, and nothing renders without any.
  */
 export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
@@ -65,16 +65,6 @@ export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
             {m.nav_hall_of_fame()}
           </DropdownMenuCheckboxItem>
         ) : null}
-        {hasVerified ? (
-          <DropdownMenuCheckboxItem
-            className={KEEP_ICON_COLOR}
-            checked={filters.verified}
-            onCheckedChange={(checked) => setFilters({ verified: checked })}
-          >
-            <BadgeCheck aria-hidden className="size-3.5 text-verified!" />
-            {m.filter_verified()}
-          </DropdownMenuCheckboxItem>
-        ) : null}
         {hasTeam ? (
           <DropdownMenuCheckboxItem
             className={KEEP_ICON_COLOR}
@@ -83,6 +73,16 @@ export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
           >
             <Shirt aria-hidden className="size-3.5" />
             {m.filter_team()}
+          </DropdownMenuCheckboxItem>
+        ) : null}
+        {hasVerified ? (
+          <DropdownMenuCheckboxItem
+            className={KEEP_ICON_COLOR}
+            checked={filters.verified}
+            onCheckedChange={(checked) => setFilters({ verified: checked })}
+          >
+            <BadgeCheck aria-hidden className="size-3.5 text-verified!" />
+            {m.filter_verified()}
           </DropdownMenuCheckboxItem>
         ) : null}
       </DropdownMenuContent>
