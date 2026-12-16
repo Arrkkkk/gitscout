@@ -12,7 +12,6 @@ import { avatarSrc } from "@/helpers/avatar-src"
 import { errorText } from "@/helpers/error-text"
 import { getLangParam } from "@/helpers/localized-url"
 import { number } from "@/helpers/player-text"
-import { prefersReducedMotion } from "@/helpers/prefers-reduced-motion"
 
 import { useMyLeagues } from "@/hooks/use-league"
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
@@ -56,10 +55,8 @@ export function LeaguesPage() {
       })
       return
     }
+    // The row's input takes the focus; the browser scrolls only when it's off screen, as on a phone.
     setIsDrafting(true)
-    document
-      .getElementById("own-leagues-heading")
-      ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" })
   }
 
   return (
@@ -97,10 +94,7 @@ function OwnLeagues({ isDrafting, onDraftingChange }: DraftProps) {
   const isPending = !hydrated || viewerQuery.isPending
   return (
     <section aria-labelledby="own-leagues-heading" className="flex flex-col gap-3">
-      <h2
-        id="own-leagues-heading"
-        className="scroll-mt-[calc(var(--site-header-h)+--spacing(4))] text-lg font-semibold"
-      >
+      <h2 id="own-leagues-heading" className="text-lg font-semibold">
         {m.league_board_yours()}
       </h2>
       {isPending ? (

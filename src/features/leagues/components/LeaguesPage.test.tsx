@@ -161,11 +161,8 @@ describe("LeaguesPage", () => {
     renderPage()
 
     const ranked = await screen.findByRole("region", { name: /this month's ranking/i })
-    const heading = await screen.findByRole("heading", { name: /your leagues/i })
-    heading.scrollIntoView = vi.fn()
     await user.click(within(ranked).getByRole("button", { name: /place 3 is open/i }))
     expect(await screen.findByLabelText(/league name/i)).toHaveFocus()
-    expect(heading.scrollIntoView).toHaveBeenCalled()
   })
 
   it("asks a visitor to sign in from the ranking's open place", async () => {

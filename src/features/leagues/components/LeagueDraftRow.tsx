@@ -69,7 +69,8 @@ export function LeagueDraftRow({ onClose }: { onClose: () => void }) {
                 placeholder={m.league_name_placeholder()}
                 aria-invalid={fieldState.invalid || Boolean(errors.root?.server)}
                 aria-describedby={message ? "league-draft-error" : undefined}
-                className="h-8 min-w-0 flex-1"
+                // When focusing scrolls it into view (on a phone), it stops clear of the sticky header.
+                className="h-8 min-w-0 flex-1 scroll-mt-[calc(var(--site-header-h)+--spacing(6))]"
               />
             )}
           />
