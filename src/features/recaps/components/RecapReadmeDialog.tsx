@@ -28,7 +28,8 @@ export function RecapReadmeDialog({ card }: { card: ListPlayer }) {
 
   return (
     <Dialog>
-      <section aria-labelledby="recap-readme" className="flex flex-col gap-3 border-t pt-6">
+      {/* Its heading fills the room under the share buttons; the button ends level with the picture's bottom. */}
+      <section aria-labelledby="recap-readme" className="flex flex-col gap-3 border-t pt-5">
         <div className="flex flex-col gap-1">
           <h3
             id="recap-readme"

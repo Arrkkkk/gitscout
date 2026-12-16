@@ -199,9 +199,14 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
         {/* The link preview's own picture, under the formats whatever is open: the one shared most. Beside it on
             wide screens, every way to take it away, so none hides behind a menu. */}
         {/* With no heading of its own, more room above keeps it apart from the stories. */}
-        <div className="mt-10 grid w-full items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
-          <figure className="flex w-full flex-col items-center gap-3">
-            <div className="relative isolate w-full">
+        {/*
+          On wide screens the figure dissolves into the grid so its caption takes a row of its own: the share
+          column then spans only the picture, its first button level with the picture's top and its last with
+          the bottom.
+        */}
+        <div className="mt-10 grid w-full items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-6 lg:gap-y-3">
+          <figure className="flex w-full flex-col items-center gap-3 lg:contents">
+            <div className="relative isolate w-full lg:col-start-1 lg:row-start-1">
               {/* The card's colour glowing behind the picture, so it reads as the thing to take away. */}
               <span
                 aria-hidden
@@ -214,7 +219,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
                 <RecapWideStill report={report} slides={slides} />
               </RecapCoverStill>
             </div>
-            <figcaption className="font-mono text-xs text-muted-foreground">
+            <figcaption className="font-mono text-xs text-muted-foreground lg:col-start-1 lg:row-start-2 lg:justify-self-center">
               {m.recap_cover_image_meta()}
             </figcaption>
           </figure>

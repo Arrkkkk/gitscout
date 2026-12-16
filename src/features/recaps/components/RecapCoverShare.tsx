@@ -29,14 +29,9 @@ export function RecapCoverShare({ input, download, children }: RecapCoverSharePr
   const icon = "size-4 shrink-0"
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <section aria-labelledby="recap-cover-share" className="flex flex-col gap-3">
-        <h3
-          id="recap-cover-share"
-          className="font-mono text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase"
-        >
-          {m.recap_share()}
-        </h3>
+    <div className="flex w-full flex-col justify-between gap-6 lg:col-start-2 lg:row-start-1 lg:self-stretch">
+      {/* No heading: the buttons say what they do, and the column starts level with the picture's top. */}
+      <div role="group" aria-label={m.recap_share()} className="flex flex-col gap-3">
         {download}
         <div className="grid grid-cols-2 gap-2">
           <Button variant="outline" onClick={shareX} aria-label={m.share_on_x()}>
@@ -56,7 +51,7 @@ export function RecapCoverShare({ input, download, children }: RecapCoverSharePr
             {m.duel_copy_link()}
           </Button>
         </div>
-      </section>
+      </div>
       {children}
     </div>
   )

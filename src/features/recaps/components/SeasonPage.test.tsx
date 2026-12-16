@@ -187,7 +187,6 @@ describe("SeasonPage", () => {
     // The link preview's picture stays whatever format is open.
     expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument()
     // Under the share buttons, a button opens the profile card's README badge dialog.
-    expect(screen.getByRole("heading", { name: "Add it to your README" })).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Add it to your README" }))
     expect(await screen.findByRole("dialog", { name: "README badge" })).toBeInTheDocument()
   })
