@@ -1,20 +1,22 @@
 import { useEffect, useRef } from "react"
 
-/** Grid spacing and dot radius match the season share image; the dots are a little stronger, since the site ground is lighter than its near-black one. */
-const PITCH = 14
-const RADIUS = 1
-/** How far from the pointer dots react, in CSS px. */
+/** GitHub's contribution calendar in size: 10px squares 3px apart, with its small corner radius. */
+const SIZE = 10
+const GAP = 3
+const PITCH = SIZE + GAP
+const CORNER = 2
+/** How far from the pointer squares react, in CSS px. */
 const REACH = 180
-/** How far a dot at the pointer is pushed away, in CSS px. */
-const PUSH = 7
-const BASE_ALPHA = 0.12
-/** Lit dots brighten in the ink colour and keep only a hint of the rarity, so the card carries the colour and the ground stays neutral. */
-const LIT_ALPHA = 0.78
-const TINT_ALPHA = 0.22
+/** Faint at rest: a square covers far more ground than a dot, so the grid stays a texture behind the text. */
+const BASE_ALPHA = 0.045
+/** Lit squares brighten in the ink colour and keep only a hint of the rarity, so the card carries the colour and the ground stays neutral. */
+const LIT_ALPHA = 0.42
+const TINT_ALPHA = 0.18
 
 /**
- * The home hero's dot texture on a canvas: dots near the pointer grow, brighten with a faint rarity tint and
- * lean away from it, then ease back. At rest, with reduced motion or on touch screens it is the plain grid.
+ * The home hero's texture on a canvas, drawn as a contribution calendar: squares near the pointer brighten with a
+ * faint rarity tint, then ease back. They stay in their cells, as a calendar's would. At rest, with reduced motion
+ * or on touch screens it is the plain grid.
  */
 export function HeroDotField() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -30,7 +32,7 @@ export function HeroDotField() {
 
     let width = 0
     let height = 0
-    // Per dot: home x, home y, current influence (eased toward the target each frame).
+    // Per square: centre x, centre y, current influence (eased toward the target each frame).
     let xs = new Float32Array(0)
     let ys = new Float32Array(0)
     let ks = new Float32Array(0)
@@ -70,13 +72,13 @@ export function HeroDotField() {
       }
     }
 
-    // Returns whether any dot is still easing, so the loop can stop when everything has settled.
+    // Returns whether any square is still easing, so the loop can stop when everything has settled.
     function draw() {
       if (!ctx) return false
       ctx.clearRect(0, 0, width, height)
       let moving = false
 
-      // Resting dots go into one path and one fill; only the few near the pointer are drawn one by one.
+      // Resting squares go into one path and one fill; only the few near the pointer are drawn one by one.
       ctx.globalAlpha = BASE_ALPHA
       ctx.fillStyle = ink
       ctx.beginPath()
@@ -95,25 +97,18 @@ export function HeroDotField() {
           active.push(i)
           continue
         }
-        ctx.moveTo(x + RADIUS, y)
-        ctx.arc(x, y, RADIUS, 0, Math.PI * 2)
+        ctx.roundRect(x - SIZE / 2, y - SIZE / 2, SIZE, SIZE, CORNER)
       }
       ctx.fill()
 
       for (const i of active) {
         const k = ks[i] ?? 0
-        const homeX = xs[i] ?? 0
-        const homeY = ys[i] ?? 0
-        const dx = homeX - pointer.x
-        const dy = homeY - pointer.y
-        const distance = Math.hypot(dx, dy) || 1
-        const x = homeX + (dx / distance) * k * PUSH
-        const y = homeY + (dy / distance) * k * PUSH
-        const r = RADIUS * (1 + k * 1.6)
+        const x = xs[i] ?? 0
+        const y = ys[i] ?? 0
         ctx.globalAlpha = BASE_ALPHA + k * LIT_ALPHA
         ctx.fillStyle = ink
         ctx.beginPath()
-        ctx.arc(x, y, r, 0, Math.PI * 2)
+        ctx.roundRect(x - SIZE / 2, y - SIZE / 2, SIZE, SIZE, CORNER)
         ctx.fill()
         ctx.globalAlpha = k * TINT_ALPHA
         ctx.fillStyle = tier
@@ -184,8 +179,8 @@ export function HeroDotField() {
       if (visible) kick()
     })
     seen.observe(canvas)
-    // "Another card" swaps the card while the dots may still be lit, and `:has()` then changes `--tier`;
-    // the colour is re-read on the next frame instead of waiting for the dots to settle.
+    // "Another card" swaps the card while the squares may still be lit, and `:has()` then changes `--tier`;
+    // the colour is re-read on the next frame instead of waiting for the squares to settle.
     const swap = new MutationObserver(() => {
       staleColors = true
     })
