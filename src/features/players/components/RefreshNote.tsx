@@ -1,4 +1,4 @@
-import { Info } from "lucide-react"
+import { BadgeCheck, Info } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -38,7 +38,14 @@ export function RefreshNote({ date, verified, canVerify, className }: RefreshNot
         <Info aria-hidden className="size-3.5" />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 gap-3 p-3 text-xs leading-relaxed text-pretty">
-        <p>{verified ? m.refresh_info_daily() : m.refresh_info_monthly()}</p>
+        {/* The same check as on verified cards, so the line reads as the mark people see around the site. */}
+        <div className="flex flex-col gap-1">
+          {verified ? null : <p>{m.refresh_info_monthly()}</p>}
+          <p className="flex items-start gap-1.5">
+            <BadgeCheck aria-hidden className="mt-0.5 size-3.5 shrink-0 text-verified" />
+            {verified ? m.refresh_info_daily() : m.refresh_info_verified_cards()}
+          </p>
+        </div>
         {canVerify ? (
           <Button
             size="sm"
