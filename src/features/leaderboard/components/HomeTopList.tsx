@@ -37,9 +37,9 @@ type HomeTopListProps = {
 export function HomeTopList({ players, view, canSwitch, poolSize, worldTotal }: HomeTopListProps) {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="leaderboard-heading">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 id="leaderboard-heading" className="text-xl font-semibold">
+          <h2 id="leaderboard-heading" className="text-xl font-semibold text-balance">
             {m.home_top({ count: HOME_LIMIT })}
           </h2>
           {canSwitch ? <TopViewSwitch view={view} label={m.home_top_switch_label()} /> : null}

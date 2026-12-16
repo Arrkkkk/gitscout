@@ -231,6 +231,7 @@ export const CTA_PLACEMENTS = [
   "home_league",
   "home_special_cards",
   "home_risers",
+  "home_countries",
   "home_thanks",
   "home_supporter",
   "profile_get_card",

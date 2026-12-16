@@ -17,10 +17,13 @@ export function HomeRisers({ risers }: { risers: WeeklyRisers | undefined }) {
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="home-risers-heading">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 id="home-risers-heading" className="text-xl font-semibold">
-          {m.home_risers_title()}
-        </h2>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex max-w-xl flex-col gap-1">
+          <h2 id="home-risers-heading" className="text-xl font-semibold text-balance">
+            {m.home_risers_title()}
+          </h2>
+          <p className="text-sm text-balance text-muted-foreground">{m.home_risers_lead()}</p>
+        </div>
         <Link
           to="/{-$lang}/risers"
           params={{ lang: getLangParam() }}
@@ -32,7 +35,7 @@ export function HomeRisers({ risers }: { risers: WeeklyRisers | undefined }) {
         </Link>
       </div>
       {/* Scrolls on its own on narrow screens; eight cards fit one row on wide ones, like the other strips. */}
-      <ul className="relative -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
+      <ul className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
         {risers.entries.map((entry) => (
           <li
             key={entry.player.login}

@@ -7,7 +7,7 @@ import { cn } from "cn"
 
 import type { TopEntry } from "@/types/player.types"
 
-import { trackFeatureOnce } from "@/lib/analytics"
+import { trackEvent, trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -41,7 +41,7 @@ export function HomeTopCountries({ countries, languages }: HomeTopCountriesProps
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex max-w-xl flex-col gap-1">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h2 id="home-top-heading" className="text-xl font-semibold">
+            <h2 id="home-top-heading" className="text-xl font-semibold text-balance">
               {shown === "countries" ? m.home_countries_title() : m.home_languages_title()}
             </h2>
             {canSwitch ? (
@@ -65,6 +65,7 @@ export function HomeTopCountries({ countries, languages }: HomeTopCountriesProps
         <Link
           to="/{-$lang}/top"
           params={{ lang: getLangParam() }}
+          onClick={() => trackEvent({ name: "cta_clicked", placement: "home_countries" })}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           {m.home_countries_all()}
