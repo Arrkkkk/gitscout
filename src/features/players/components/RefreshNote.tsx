@@ -1,4 +1,4 @@
-import { RefreshCw } from "lucide-react"
+import { Info } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -6,42 +6,55 @@ import { errorText } from "@/helpers/error-text"
 
 import { useStartGithubLogin } from "@/hooks/use-viewer"
 
+import { GithubMark } from "@/components/shared/GithubMark"
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import * as m from "@/paraglide/messages.js"
 
 type RefreshNoteProps = {
   date: string
   verified: boolean
-  /** Only for the browser that just created or looked up this unverified card: most visitors aren't its owner. */
-  showVerify: boolean
+  /** Whoever is looking can still verify: signed out, once the browser knows it. */
+  canVerify: boolean
   className?: string
 }
 
-/** When the card was last read and how often it is read again, with a way to daily refreshes for its owner. */
-export function RefreshNote({ date, verified, showVerify, className }: RefreshNoteProps) {
+/**
+ * The card's last update as a small button: how often it refreshes and, for anyone signed out, that verifying
+ * makes it daily. One line on the page, the explanation only on demand.
+ */
+export function RefreshNote({ date, verified, canVerify, className }: RefreshNoteProps) {
   const signIn = useStartGithubLogin("updated_date")
   return (
-    <span
-      className={cn(
-        "inline-flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground",
-        className
-      )}
-    >
-      <span>{verified ? m.last_updated_daily({ date }) : m.last_updated_monthly({ date })}</span>
-      {showVerify ? (
-        <button
-          type="button"
-          disabled={signIn.isPending || signIn.isSuccess}
-          onClick={() =>
-            signIn.mutate(undefined, {
-              onError: (error) => toast.error(errorText(error, m.login_failed))
-            })
-          }
-          className="inline-flex items-center gap-1 rounded-sm font-medium text-verified underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-60"
-        >
-          <RefreshCw aria-hidden className="size-3" />
-          {m.refresh_verify_cta()}
-        </button>
-      ) : null}
-    </span>
+    <Popover>
+      <PopoverTrigger
+        type="button"
+        className={cn(
+          "inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground underline decoration-dotted underline-offset-4 transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring",
+          className
+        )}
+      >
+        {m.last_updated({ date })}
+        <Info aria-hidden className="size-3.5" />
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-64 gap-3 p-3 text-xs leading-relaxed text-pretty">
+        <p>{verified ? m.refresh_info_daily() : m.refresh_info_monthly()}</p>
+        {canVerify ? (
+          <Button
+            size="sm"
+            className="w-full"
+            disabled={signIn.isPending || signIn.isSuccess}
+            onClick={() =>
+              signIn.mutate(undefined, {
+                onError: (error) => toast.error(errorText(error, m.login_failed))
+              })
+            }
+          >
+            <GithubMark />
+            {m.refresh_info_verify()}
+          </Button>
+        ) : null}
+      </PopoverContent>
+    </Popover>
   )
 }

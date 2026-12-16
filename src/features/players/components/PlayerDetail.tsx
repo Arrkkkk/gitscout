@@ -172,9 +172,7 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
     dateStyle: "medium",
     timeZone: "UTC"
   }).format(new Date(player.fetchedAt))
-  // The way to daily refreshes goes only to the browser that just created or looked up this card, signed out.
-  const showRefreshVerify =
-    !player.verified && !viewer && !viewerQuery.isPending && hydrated && (revealDone || lookedUp)
+  const canVerify = hydrated && !viewerQuery.isPending && !viewer
 
   return (
     <main
@@ -200,7 +198,7 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
         <RefreshNote
           date={updatedDate}
           verified={player.verified === true}
-          showVerify={showRefreshVerify}
+          canVerify={canVerify}
           className="md:hidden"
         />
         <div className="flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 md:w-auto md:justify-end">
@@ -221,7 +219,7 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
           <RefreshNote
             date={updatedDate}
             verified={player.verified === true}
-            showVerify={showRefreshVerify}
+            canVerify={canVerify}
             className="max-md:hidden"
           />
         </div>
