@@ -11,6 +11,7 @@ import { number, rarityLabel } from "@/helpers/player-text"
 import { TopIcon } from "@/components/shared/icons/TopIcon"
 import { RarityChip } from "@/components/shared/player/RarityChip"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 type TopEntryCardProps = {
   entry: TopEntry
@@ -61,6 +62,11 @@ const MIN_SHARE = 1.5
 function RaritySplit({ counts, total }: { counts: Record<Rarity, number>; total: number }) {
   const tiers = RARITIES.filter((rarity) => counts[rarity] > 0)
   if (total === 0 || tiers.length === 0) return null
+  // Thousands shortened the way the page's language does it ("1,3 B", "1.3K"), so four tiers fit one line.
+  const compact = new Intl.NumberFormat(getLocale(), {
+    notation: "compact",
+    maximumFractionDigits: 1
+  })
 
   return (
     <span className="flex flex-col gap-2">
@@ -75,21 +81,14 @@ function RaritySplit({ counts, total }: { counts: Record<Rarity, number>; total:
           />
         ))}
       </span>
-      {/* Four equal columns in every card, so a tier's count sits in the same place from card to card. */}
-      <span className="grid grid-cols-4 font-mono text-xs text-muted-foreground tabular-nums">
+      {/* Each tier named beside its count, spread across the card; the bar above already carries the colours. */}
+      <span className="flex justify-between gap-x-1.5 text-xs whitespace-nowrap text-muted-foreground">
         {RARITIES.map((rarity) => (
-          <span
-            key={rarity}
-            title={rarityLabel(rarity)}
-            className="inline-flex items-center justify-center gap-1.5"
-          >
-            <span
-              aria-hidden
-              data-rarity={rarity}
-              className="rarity-dot size-2 shrink-0 rounded-full"
-            />
-            <span className="sr-only">{rarityLabel(rarity)}</span>
-            {number(counts[rarity])}
+          <span key={rarity}>
+            <span className="font-medium text-foreground tabular-nums">
+              {compact.format(counts[rarity])}
+            </span>{" "}
+            {rarityLabel(rarity)}
           </span>
         ))}
       </span>
