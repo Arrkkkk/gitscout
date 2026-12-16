@@ -49,13 +49,13 @@ export function PlayerRank({ ranking, position }: PlayerRankProps) {
       </p>
       <RankCell
         label={m.rank_overall()}
-        rank={ranking.overall}
+        rank={format.format(ranking.overall)}
         total={format.format(ranking.total)}
         linkLabel={m.rank_open_overall()}
       />
       <RankCell
         label={<span lang="en">{position}</span>}
-        rank={ranking.inPosition}
+        rank={format.format(ranking.inPosition)}
         total={format.format(ranking.positionTotal)}
         linkLabel={m.rank_open_position({ position })}
         search={{ pos: POSITION_SLUGS[position] }}
@@ -69,7 +69,7 @@ export function PlayerRank({ ranking, position }: PlayerRankProps) {
               {m.rank_country()}
             </>
           }
-          rank={inCountry.rank}
+          rank={format.format(inCountry.rank)}
           total={format.format(inCountry.total)}
           linkLabel={m.country_leaderboard({ country })}
           search={{ country: inCountry.country.toLowerCase() }}
@@ -81,7 +81,7 @@ export function PlayerRank({ ranking, position }: PlayerRankProps) {
 
 type RankCellProps = {
   label: ReactNode
-  rank: number
+  rank: string
   total: string
   /** Accessible name of the link; the numbers are already read out by the summary above. */
   linkLabel: string
@@ -104,7 +104,9 @@ function RankCell({ label, rank, total, linkLabel, search }: RankCellProps) {
       </span>
       <span className="font-mono text-base leading-none font-semibold whitespace-nowrap tabular-nums">
         #{rank}
-        <span className="ms-0.5 text-[0.6875rem] font-normal text-muted-foreground">/{total}</span>
+      </span>
+      <span className="text-[0.6875rem] leading-none whitespace-nowrap text-muted-foreground tabular-nums">
+        {m.rank_out_of({ total })}
       </span>
     </Link>
   )
