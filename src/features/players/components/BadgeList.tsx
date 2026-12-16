@@ -31,12 +31,13 @@ export function BadgeList({ badges }: BadgeListProps) {
           {m.badges_empty()}
         </p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        // Two columns on phones too; the icon drops there so the name and its detail keep the room.
+        <ul className="grid grid-cols-2 gap-3">
           {visible.map((badge) => (
-            <li key={badge.id} className="surface flex items-start gap-3 p-3">
+            <li key={badge.id} className="surface flex min-w-0 items-start gap-3 p-3">
               <span
                 data-badge={badge.id}
-                className="badge-tint grid size-9 shrink-0 place-items-center rounded-md"
+                className="badge-tint grid size-9 shrink-0 place-items-center rounded-md max-sm:hidden"
               >
                 <BadgeIcon id={badge.id} className="size-4.5" />
               </span>
