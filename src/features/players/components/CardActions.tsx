@@ -31,6 +31,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { ChallengeButton } from "@/features/players/components/ChallengeButton"
 import { DreamTeamButton } from "@/features/players/components/DreamTeamButton"
 import { DuelSwordsIcon } from "@/features/players/components/DuelSwordsIcon"
+import { readmeBadgeOpenId } from "@/features/players/components/ReadmeBadgeSection"
 import { RevealReplayButton } from "@/features/players/components/RevealReplayButton"
 import { shareText } from "@/features/players/helpers/share-text"
 import * as m from "@/paraglide/messages.js"
@@ -107,6 +108,12 @@ export function CardActions({
   }
 
   const showReadmeBadge = () => {
+    // On phones the generator sits behind a button (shown only there), so the item opens it instead of scrolling.
+    const open = document.getElementById(readmeBadgeOpenId(readmeBadgeId))
+    if (open && open.getClientRects().length > 0) {
+      open.click()
+      return
+    }
     document
       .getElementById(readmeBadgeId)
       ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" })
