@@ -8,6 +8,7 @@ import { createLeagueSchema, leagueCodeSchema } from "@/schemas/league.schema"
 
 import { daysLeft, monthStart } from "@/helpers/league-month"
 
+import { refreshFriendLeagues } from "@/server/friend-leagues.server"
 import {
   getLeaguesOf,
   insertLeague,
@@ -58,6 +59,7 @@ export const joinLeague = createServerFn({ method: "POST" })
     const viewer = await requireViewer()
     const result = await insertLeagueMember(viewer.githubId, data.code)
     if (result !== "ok") throw new Error(`league:${result}`)
+    await refreshFriendLeagues()
   })
 
 export const leaveLeague = createServerFn({ method: "POST" })
@@ -65,6 +67,7 @@ export const leaveLeague = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<void> => {
     const viewer = await requireViewer()
     if (!(await removeLeagueMember(viewer.githubId, data.code))) throw new Error("league:not-found")
+    await refreshFriendLeagues()
   })
 
 export const deleteLeague = createServerFn({ method: "POST" })
@@ -73,4 +76,5 @@ export const deleteLeague = createServerFn({ method: "POST" })
     const viewer = await requireViewer()
     const result = await removeLeague(viewer.githubId, data.code)
     if (result !== "ok") throw new Error(`league:${result}`)
+    await refreshFriendLeagues()
   })
