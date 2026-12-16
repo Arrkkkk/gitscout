@@ -2,10 +2,11 @@ import { Link } from "@tanstack/react-router"
 
 import type { TopEntry, TopProgress } from "@/types/player.types"
 import { LANGUAGE_MIN_SHARE } from "@/constants/language.constants"
+import { RARITIES } from "@/schemas/leaderboard-search.schema"
 
 import { topName } from "@/helpers/leaderboard/top-text"
 import { getLangParam } from "@/helpers/localized-url"
-import { number } from "@/helpers/player-text"
+import { number, rarityLabel } from "@/helpers/player-text"
 
 import { TopIcon } from "@/components/shared/icons/TopIcon"
 import { PageHeader } from "@/components/shared/PageHeader"
@@ -95,11 +96,14 @@ function TopSection({
   const upcomingId = `${id}-upcoming-heading`
   return (
     <section id={id} className="flex scroll-mt-6 flex-col gap-6" aria-labelledby={headingId}>
-      <div className="flex flex-col gap-1">
-        <h2 id={headingId} className="text-2xl font-semibold">
-          {title}
-        </h2>
-        <p className="max-w-2xl text-sm text-balance text-muted-foreground">{lead}</p>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="flex flex-col gap-1">
+          <h2 id={headingId} className="text-2xl font-semibold text-balance">
+            {title}
+          </h2>
+          <p className="max-w-2xl text-sm text-balance text-muted-foreground">{lead}</p>
+        </div>
+        <RarityLegend />
       </div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((entry) => (
@@ -128,6 +132,23 @@ function TopSection({
         </section>
       ) : null}
     </section>
+  )
+}
+
+/** Names the tier colours once, so the cards' bars and counts stay a single line each. */
+function RarityLegend() {
+  return (
+    <ul
+      aria-label={m.filter_card()}
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground"
+    >
+      {RARITIES.map((rarity) => (
+        <li key={rarity} className="inline-flex items-center gap-1.5">
+          <span aria-hidden data-rarity={rarity} className="rarity-dot size-2 rounded-full" />
+          {rarityLabel(rarity)}
+        </li>
+      ))}
+    </ul>
   )
 }
 
