@@ -3,6 +3,8 @@ import "@fontsource-variable/bricolage-grotesque/index.css"
 import { useEffect, useRef, useState } from "react"
 import type { ReactNode, Ref } from "react"
 
+import { cn } from "cn"
+
 type RecapCoverStillProps = {
   /** The picture's own size; it is drawn at that size and scaled to the box's width. */
   frame: { width: number; height: number }
@@ -12,13 +14,21 @@ type RecapCoverStillProps = {
   stillRef?: Ref<HTMLDivElement>
   /** The picture itself, drawn at `frame`'s size. */
   children: ReactNode
+  /** Lifts and tilts a little under the pointer, as a card picked up; off where the picture is only a preview. */
+  lift?: boolean
 }
 
 /**
  * A recap picture drawn on the page rather than loaded as an image: drawn at its own size and scaled to the
  * width it is given. The page pays for no image download, and a save can capture this same still.
  */
-export function RecapCoverStill({ frame, label, stillRef, children }: RecapCoverStillProps) {
+export function RecapCoverStill({
+  frame,
+  label,
+  stillRef,
+  children,
+  lift = true
+}: RecapCoverStillProps) {
   const boxRef = useRef<HTMLDivElement>(null)
   // Unknown until the box is measured; the still stays hidden until then rather than drawn at a wrong size.
   const [scale, setScale] = useState<number | null>(null)
@@ -39,7 +49,11 @@ export function RecapCoverStill({ frame, label, stillRef, children }: RecapCover
       role="img"
       aria-label={label}
       style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
-      className="relative w-full overflow-hidden rounded-2xl bg-neutral-950 shadow-2xl ring-1 ring-border"
+      className={cn(
+        "relative w-full overflow-hidden rounded-2xl bg-neutral-950 shadow-2xl ring-1 ring-border",
+        lift &&
+          "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:hover:-translate-y-1.5 motion-safe:hover:-rotate-1"
+      )}
     >
       {/* The scale sits on this wrapper, never on the screen itself, so a capture sees it at full size. */}
       <div
