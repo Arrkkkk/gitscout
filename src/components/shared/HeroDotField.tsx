@@ -9,8 +9,6 @@ const CORNER = 2
 const REACH = 180
 /** Faint at rest: a square covers far more ground than a dot, so the grid stays a texture behind the text. */
 const BASE_ALPHA = 0.045
-/** An empty day under the pointer only brightens in the ink colour. */
-const LIT_ALPHA = 0.3
 /** How strong a lit square's green gets at the pointer itself. */
 const GREEN_ALPHA = 1
 /** GitHub's four contribution greens, lightest level first: one set for a dark ground, one for a light ground. */
@@ -18,13 +16,13 @@ const GREENS = {
   dark: ["#0e4429", "#006d32", "#26a641", "#39d353"],
   light: ["#9be9a8", "#40c463", "#30a14e", "#216e39"]
 } as const
-/** Out of 100 squares, how many are empty days and how many fall at each level, roughly as a busy calendar. */
-const LEVEL_CUTS = [30, 60, 80, 92] as const
+/** Out of 100 lit squares, where each green level ends: most light, a few at the darkest, as on a busy calendar. */
+const LEVEL_CUTS = [40, 70, 88] as const
 
 /** How far each square's own reach strays from `REACH`, so the lit patch has a ragged edge, not a circle. */
 const REACH_SPREAD = 0.45
 
-/** A fresh level, 0 (empty) to 4, drawn each time a square lights up, so no two passes look alike. */
+/** A fresh green level, 0 to 3, drawn each time a square lights up, so no two passes look alike. */
 function rollLevel(): number {
   const roll = Math.random() * 100
   const level = LEVEL_CUTS.findIndex((cut) => roll < cut)
@@ -150,14 +148,12 @@ export function HeroDotField() {
         const level = levels[i] ?? 0
         ctx.beginPath()
         ctx.roundRect(x - SIZE / 2, y - SIZE / 2, SIZE, SIZE, CORNER)
-        ctx.globalAlpha = BASE_ALPHA + (level === 0 ? k * LIT_ALPHA : 0)
+        ctx.globalAlpha = BASE_ALPHA
         ctx.fillStyle = ink
         ctx.fill()
-        if (level > 0) {
-          ctx.globalAlpha = k * GREEN_ALPHA
-          ctx.fillStyle = greens[level - 1] ?? ink
-          ctx.fill()
-        }
+        ctx.globalAlpha = k * GREEN_ALPHA
+        ctx.fillStyle = greens[level] ?? ink
+        ctx.fill()
       }
       ctx.globalAlpha = 1
       return moving
