@@ -1555,7 +1555,7 @@
   "recap_download_short": "Download",
   "recap_share_link": "Share link",
   "recap_readme_title": "Add it to your README",
-  "recap_embed_hint": "Put the picture in your GitHub README, blog or portfolio. It is live: the numbers update on their own.",
+  "recap_embed_hint": "Add your developer card to your GitHub README. It stays live: the card updates as it refreshes.",
   "recap_downloading": "Preparing…",
   "recap_download_failed_toast": "Couldn't download the image",
   "recap_download_failed": "Try again",
