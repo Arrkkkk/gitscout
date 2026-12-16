@@ -75,12 +75,21 @@ function RaritySplit({ counts, total }: { counts: Record<Rarity, number>; total:
           />
         ))}
       </span>
-      <span className="flex flex-wrap justify-between gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground tabular-nums">
-        {tiers.map((rarity) => (
-          <span key={rarity} className="inline-flex items-center gap-1.5">
-            <span aria-hidden data-rarity={rarity} className="rarity-dot size-2 rounded-full" />
-            <span className="sr-only">{rarityLabel(rarity)}</span>
-            {number(counts[rarity])}
+      {/* Four equal columns in every card, so a tier's count sits in the same place from card to card. */}
+      <span className="grid grid-cols-4 gap-2">
+        {RARITIES.map((rarity) => (
+          <span key={rarity} className="flex min-w-0 flex-col gap-0.5">
+            <span className="flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
+              <span
+                aria-hidden
+                data-rarity={rarity}
+                className="rarity-dot size-2 shrink-0 rounded-full"
+              />
+              <span className="truncate">{rarityLabel(rarity)}</span>
+            </span>
+            <span className="font-mono text-sm font-medium tabular-nums">
+              {number(counts[rarity])}
+            </span>
           </span>
         ))}
       </span>
