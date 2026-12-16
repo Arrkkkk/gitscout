@@ -75,7 +75,7 @@ function RaritySplit({ counts, total }: { counts: Record<Rarity, number>; total:
           />
         ))}
       </span>
-      <span className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground tabular-nums">
+      <span className="flex flex-wrap justify-between gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground tabular-nums">
         {tiers.map((rarity) => (
           <span key={rarity} className="inline-flex items-center gap-1.5">
             <span aria-hidden data-rarity={rarity} className="rarity-dot size-2 rounded-full" />
