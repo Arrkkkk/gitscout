@@ -1,7 +1,8 @@
 import type { ReactNode } from "react"
 
+import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { ExternalLink } from "lucide-react"
+import { BadgeCheck, ExternalLink } from "lucide-react"
 
 import {
   THANKS_CONTRIBUTORS,
@@ -18,6 +19,7 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { BuyMeACoffeeButton } from "@/components/shared/BuyMeACoffeeButton"
 import { PageHeader } from "@/components/shared/PageHeader"
+import { thanksVerifiedQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -51,7 +53,20 @@ function avatarUrl(person: ThanksPerson, px: number) {
   return avatarSrc(`https://avatars.githubusercontent.com/u/${person.githubId}?v=4`, px)
 }
 
-function PersonLink({ person, children }: { person: ThanksPerson; children?: ReactNode }) {
+function useIsVerified() {
+  const { data: verified = [] } = useQuery(thanksVerifiedQueryOptions())
+  return (person: ThanksPerson) => verified.includes(person.login.toLowerCase())
+}
+
+function PersonLink({
+  person,
+  verified,
+  children
+}: {
+  person: ThanksPerson
+  verified: boolean
+  children?: ReactNode
+}) {
   return (
     <Link
       to="/{-$lang}/u/$username"
@@ -67,7 +82,16 @@ function PersonLink({ person, children }: { person: ThanksPerson; children?: Rea
         className="size-10 shrink-0 rounded-full bg-muted"
       />
       <span className="flex min-w-0 flex-col">
-        <span className="person-name truncate font-medium underline-offset-4">{person.name}</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="person-name truncate font-medium underline-offset-4">{person.name}</span>
+          {verified ? (
+            <BadgeCheck
+              role="img"
+              aria-label={m.verified_label()}
+              className="size-4 shrink-0 text-verified"
+            />
+          ) : null}
+        </span>
         <span className="truncate font-mono text-xs text-muted-foreground">@{person.login}</span>
       </span>
       {children}
@@ -101,6 +125,7 @@ function Section({
 
 /** Thanks the people who helped build Gitscout: firsts, code contributors, idea givers and supporters. */
 export function ThanksPage() {
+  const isVerified = useIsVerified()
   return (
     <main
       id="main-content"
@@ -132,7 +157,7 @@ export function ThanksPage() {
                   </time>
                 ) : null}
               </div>
-              <PersonLink person={milestone.person} />
+              <PersonLink person={milestone.person} verified={isVerified(milestone.person)} />
             </li>
           ))}
         </ul>
@@ -146,7 +171,7 @@ export function ThanksPage() {
         <ul className="surface divide-y">
           {THANKS_CONTRIBUTORS.map(({ person }) => (
             <li key={person.login} className="flex items-center justify-between gap-3 px-4 py-3">
-              <PersonLink person={person} />
+              <PersonLink person={person} verified={isVerified(person)} />
               <a
                 href={`${siteConfig.links.github}/pulls?q=is%3Apr+is%3Amerged+author%3A${person.login}`}
                 target="_blank"
@@ -180,7 +205,7 @@ export function ThanksPage() {
               key={person.login}
               className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
             >
-              <PersonLink person={person} />
+              <PersonLink person={person} verified={isVerified(person)} />
               <ul className="flex flex-col gap-1 text-sm text-pretty text-foreground/80 sm:items-end sm:text-end">
                 {ideas.map((idea) => (
                   <li key={idea.id}>
@@ -220,10 +245,10 @@ export function ThanksPage() {
         title={m.thanks_supporters_title()}
         description={m.thanks_supporters_description()}
       >
-        <ul className="surface divide-y">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {THANKS_SUPPORTERS.map((person) => (
-            <li key={person.login} className="px-4 py-3">
-              <PersonLink person={person} />
+            <li key={person.login} className="surface px-4 py-3">
+              <PersonLink person={person} verified={isVerified(person)} />
             </li>
           ))}
         </ul>
