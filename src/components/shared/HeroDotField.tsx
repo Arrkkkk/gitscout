@@ -1,20 +1,51 @@
 import { useEffect, useRef } from "react"
 
-/** Grid spacing and dot radius match the season share image; the dots are a little stronger, since the site ground is lighter than its near-black one. */
-const PITCH = 14
-const RADIUS = 1
-/** How far from the pointer dots react, in CSS px. */
+/** GitHub's contribution calendar in size: 10px squares 3px apart, with its small corner radius. */
+const SIZE = 10
+const GAP = 3
+const PITCH = SIZE + GAP
+const CORNER = 2
+/** How far from the pointer squares react, in CSS px. */
 const REACH = 180
-/** How far a dot at the pointer is pushed away, in CSS px. */
-const PUSH = 7
-const BASE_ALPHA = 0.12
-/** Lit dots brighten in the ink colour and keep only a hint of the rarity, so the card carries the colour and the ground stays neutral. */
-const LIT_ALPHA = 0.78
-const TINT_ALPHA = 0.22
+/** Faint at rest: a square covers far more ground than a dot, so the grid stays a texture behind the text. */
+const BASE_ALPHA = 0.045
+/** How strong a lit square's green gets at the pointer itself. */
+const GREEN_ALPHA = 1
+/** GitHub's four contribution greens, lightest level first: one set for a dark ground, one for a light ground. */
+const GREENS = {
+  dark: ["#0e4429", "#006d32", "#26a641", "#39d353"],
+  light: ["#9be9a8", "#40c463", "#30a14e", "#216e39"]
+} as const
+/** Out of 100 lit squares, where each green level ends: most light, a few at the darkest, as on a busy calendar. */
+const LEVEL_CUTS = [40, 70, 88] as const
+
+/** How far each square's own reach strays from `REACH`, so the lit patch has a ragged edge, not a circle. */
+const REACH_SPREAD = 0.45
+
+/** A fresh green level, 0 to 3, drawn each time a square lights up, so no two passes look alike. */
+function rollLevel(): number {
+  const roll = Math.random() * 100
+  const level = LEVEL_CUTS.findIndex((cut) => roll < cut)
+  return level === -1 ? LEVEL_CUTS.length : level
+}
 
 /**
- * The home hero's dot texture on a canvas: dots near the pointer grow, brighten with a faint rarity tint and
- * lean away from it, then ease back. At rest, with reduced motion or on touch screens it is the plain grid.
+ * Whether the ink is light, so the ground under it is dark. The theme's colours are oklch, so the colour is
+ * painted on one pixel and read back as RGB rather than parsed.
+ */
+function isLight(color: string): boolean {
+  const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true })
+  if (!probe) return true
+  probe.fillStyle = color
+  probe.fillRect(0, 0, 1, 1)
+  const [r = 0, g = 0, b = 0] = probe.getImageData(0, 0, 1, 1).data
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 128
+}
+
+/**
+ * The home hero's texture on a canvas, drawn as a contribution calendar: near the pointer the squares turn to
+ * GitHub's greens, each its own level as on a real calendar, then ease back. They stay in their cells. At rest,
+ * with reduced motion or on touch screens it is the plain grid.
  */
 export function HeroDotField() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -30,12 +61,15 @@ export function HeroDotField() {
 
     let width = 0
     let height = 0
-    // Per dot: home x, home y, current influence (eased toward the target each frame).
+    // Per square: centre x, centre y, current influence (eased toward the target each frame), its level while lit
+    // and its own reach.
     let xs = new Float32Array(0)
     let ys = new Float32Array(0)
     let ks = new Float32Array(0)
+    let levels = new Uint8Array(0)
+    let reaches = new Float32Array(0)
     let ink = "#000"
-    let tier = "#e9bf55"
+    let greens: readonly string[] = GREENS.dark
     const pointer = { x: -1e4, y: -1e4 }
     let frame = 0
     let visible = true
@@ -44,7 +78,7 @@ export function HeroDotField() {
       if (!canvas) return
       const style = getComputedStyle(canvas)
       ink = style.color
-      tier = style.getPropertyValue("--tier").trim() || tier
+      greens = isLight(ink) ? GREENS.dark : GREENS.light
     }
 
     function build() {
@@ -61,6 +95,11 @@ export function HeroDotField() {
       xs = new Float32Array(cols * rows)
       ys = new Float32Array(cols * rows)
       ks = new Float32Array(cols * rows)
+      levels = new Uint8Array(cols * rows)
+      reaches = new Float32Array(cols * rows)
+      for (let i = 0; i < reaches.length; i++) {
+        reaches[i] = REACH * (1 - REACH_SPREAD / 2 + Math.random() * REACH_SPREAD)
+      }
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
           const i = row * cols + col
@@ -70,13 +109,13 @@ export function HeroDotField() {
       }
     }
 
-    // Returns whether any dot is still easing, so the loop can stop when everything has settled.
+    // Returns whether any square is still easing, so the loop can stop when everything has settled.
     function draw() {
       if (!ctx) return false
       ctx.clearRect(0, 0, width, height)
       let moving = false
 
-      // Resting dots go into one path and one fill; only the few near the pointer are drawn one by one.
+      // Resting squares go into one path and one fill; only the few near the pointer are drawn one by one.
       ctx.globalAlpha = BASE_ALPHA
       ctx.fillStyle = ink
       ctx.beginPath()
@@ -85,51 +124,42 @@ export function HeroDotField() {
         const x = xs[i] ?? 0
         const y = ys[i] ?? 0
         const distance = Math.hypot(x - pointer.x, y - pointer.y)
-        const linear = distance < REACH ? 1 - distance / REACH : 0
-        const target = linear * linear
+        const reach = reaches[i] ?? REACH
+        const linear = distance < reach ? 1 - distance / reach : 0
+        const target = linear ** 1.5
         const k = ks[i] ?? 0
         const next = k + (target - k) * 0.14
         ks[i] = Math.abs(target - next) < 0.002 ? target : next
         if (ks[i] !== target) moving = true
         if ((ks[i] ?? 0) > 0.01) {
+          // A square that was dark picks a new level as it lights, so the greens differ on every pass.
+          if (k <= 0.01) levels[i] = rollLevel()
           active.push(i)
           continue
         }
-        ctx.moveTo(x + RADIUS, y)
-        ctx.arc(x, y, RADIUS, 0, Math.PI * 2)
+        ctx.roundRect(x - SIZE / 2, y - SIZE / 2, SIZE, SIZE, CORNER)
       }
       ctx.fill()
 
       for (const i of active) {
         const k = ks[i] ?? 0
-        const homeX = xs[i] ?? 0
-        const homeY = ys[i] ?? 0
-        const dx = homeX - pointer.x
-        const dy = homeY - pointer.y
-        const distance = Math.hypot(dx, dy) || 1
-        const x = homeX + (dx / distance) * k * PUSH
-        const y = homeY + (dy / distance) * k * PUSH
-        const r = RADIUS * (1 + k * 1.6)
-        ctx.globalAlpha = BASE_ALPHA + k * LIT_ALPHA
-        ctx.fillStyle = ink
+        const x = xs[i] ?? 0
+        const y = ys[i] ?? 0
+        const level = levels[i] ?? 0
         ctx.beginPath()
-        ctx.arc(x, y, r, 0, Math.PI * 2)
+        ctx.roundRect(x - SIZE / 2, y - SIZE / 2, SIZE, SIZE, CORNER)
+        ctx.globalAlpha = BASE_ALPHA
+        ctx.fillStyle = ink
         ctx.fill()
-        ctx.globalAlpha = k * TINT_ALPHA
-        ctx.fillStyle = tier
+        ctx.globalAlpha = k * GREEN_ALPHA
+        ctx.fillStyle = greens[level] ?? ink
         ctx.fill()
       }
       ctx.globalAlpha = 1
       return moving
     }
 
-    let staleColors = false
-
     function loop() {
-      if (staleColors) {
-        staleColors = false
-        readColors()
-      }
       frame = visible && draw() ? requestAnimationFrame(loop) : 0
     }
 
@@ -184,20 +214,6 @@ export function HeroDotField() {
       if (visible) kick()
     })
     seen.observe(canvas)
-    // "Another card" swaps the card while the dots may still be lit, and `:has()` then changes `--tier`;
-    // the colour is re-read on the next frame instead of waiting for the dots to settle.
-    const swap = new MutationObserver(() => {
-      staleColors = true
-    })
-    const hero = canvas.closest(".home-hero")
-    if (hero) {
-      swap.observe(hero, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ["data-rarity"]
-      })
-    }
     window.addEventListener("pointermove", onMove, { passive: true })
     document.documentElement.addEventListener("pointerleave", onLeave)
 
@@ -206,7 +222,6 @@ export function HeroDotField() {
       resize.disconnect()
       theme.disconnect()
       seen.disconnect()
-      swap.disconnect()
       window.removeEventListener("pointermove", onMove)
       document.documentElement.removeEventListener("pointerleave", onLeave)
     }
