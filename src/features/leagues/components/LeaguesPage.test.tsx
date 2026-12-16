@@ -124,6 +124,39 @@ describe("LeaguesPage", () => {
     expect(within(ranked).getByText("8 verified")).toBeInTheDocument()
   })
 
+  it("puts companies with verified people above the A–Z grid and shows the next place as open", async () => {
+    vi.mocked(getLeagueBoard).mockResolvedValue({
+      ...board,
+      entries: [
+        ...board.entries,
+        {
+          kind: "company",
+          id: "getir",
+          name: "Getir",
+          members: 19,
+          verified: 1,
+          score: null,
+          rank: null,
+          faces: [],
+          initials: ["G"],
+          logo: null
+        }
+      ]
+    })
+    renderPage()
+
+    const closest = await screen.findByRole("region", { name: /closest to the ranking/i })
+    expect(within(closest).getByRole("link", { name: /getir/i })).toBeInTheDocument()
+    expect(within(closest).queryByText("Trendyol")).not.toBeInTheDocument()
+    const waiting = screen.getByRole("region", { name: /company leagues/i })
+    expect(within(waiting).queryByText("Getir")).not.toBeInTheDocument()
+    const ranked = screen.getByRole("region", { name: /this month's ranking/i })
+    expect(within(ranked).getByRole("link", { name: /place 3 is open/i })).toHaveAttribute(
+      "href",
+      "#own-leagues-heading"
+    )
+  })
+
   it("links a friend league only for its members; the code stays out for everyone else", async () => {
     signedIn()
     vi.mocked(getMyLeagues).mockResolvedValue([league])
