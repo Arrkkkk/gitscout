@@ -24,8 +24,8 @@ export function RecentlyAdded({ entries, lastDayCount, generatedAt }: RecentlyAd
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="recent-heading">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="recent-heading" className="text-xl font-semibold">
+      <div className="flex max-w-xl flex-col gap-1">
+        <h2 id="recent-heading" className="text-xl font-semibold text-balance">
           {m.recent_title()}
         </h2>
         <p className="text-sm text-balance text-muted-foreground">
@@ -33,7 +33,7 @@ export function RecentlyAdded({ entries, lastDayCount, generatedAt }: RecentlyAd
         </p>
       </div>
       {/* On narrow screens the strip scrolls on its own; on wide screens all eight cards fit one row. */}
-      <ul className="relative -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
+      <ul className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
         {entries.map(({ player, addedAt }) => (
           <li
             key={player.login}

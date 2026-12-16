@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router"
+import { Link, useHydrated } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
 import type { CardOccasion } from "@/types/card-preview.types"
@@ -7,6 +7,7 @@ import { CARD_OCCASIONS } from "@/constants/card-occasion.constants"
 
 import { trackEvent } from "@/lib/analytics"
 import { BIRTHDAY_OVR } from "@/helpers/birthday"
+import { isHalloween, isNewYear } from "@/helpers/card/special-days"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
@@ -37,13 +38,19 @@ function homeOccasions() {
  * shows up, and a link to the full page. The card changes every hour (see `specialSample`).
  */
 export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null }) {
+  // The day is read in the browser only: the page is cached, so the server's day can be an old one.
+  const hydrated = useHydrated()
   if (!sample) return null
+  const isLive = (occasion: CardOccasion) =>
+    hydrated &&
+    ((occasion === "new-year" && isNewYear(new Date())) ||
+      (occasion === "halloween" && isHalloween(new Date())))
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="home-special-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex max-w-xl flex-col gap-1">
-          <h2 id="home-special-heading" className="text-xl font-semibold">
+          <h2 id="home-special-heading" className="text-xl font-semibold text-balance">
             {m.special_cards_title()}
           </h2>
           <p className="text-sm text-balance text-muted-foreground">{m.home_special_lead()}</p>
@@ -73,6 +80,11 @@ export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null
                 <h3 className="flex items-center gap-1.5 text-sm font-semibold">
                   <Icon aria-hidden className="size-3.5 text-muted-foreground" />
                   {card()}
+                  {isLive(occasion) ? (
+                    <span className="rounded-full bg-primary px-1.5 py-0.5 text-[0.625rem] font-semibold text-primary-foreground">
+                      {m.home_special_live()}
+                    </span>
+                  ) : null}
                 </h3>
                 <p className="text-xs text-pretty text-muted-foreground">{when()}</p>
               </div>
