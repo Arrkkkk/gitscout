@@ -186,7 +186,9 @@ describe("SeasonPage", () => {
     expect(screen.getAllByRole("button", { name: /^Download: / })).toHaveLength(4)
     // The link preview's picture stays whatever format is open.
     expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Embed it anywhere" })).toBeInTheDocument()
+    // The README section shows the picture on a drawn profile, with the copy buttons under it.
+    expect(screen.getByRole("heading", { name: "Add it to your README" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Copy AI prompt" })).toBeInTheDocument()
   })
 
   it("plays the story with sound from the cover's button and records where it came from", async () => {

@@ -39,7 +39,7 @@ import { RecapCoverShare } from "@/features/recaps/components/RecapCoverShare"
 import { RecapCoverStill } from "@/features/recaps/components/RecapCoverStill"
 import { RecapCoverStory } from "@/features/recaps/components/RecapCoverStory"
 import { RecapCoverTiles } from "@/features/recaps/components/RecapCoverTiles"
-import { RecapEmbed } from "@/features/recaps/components/RecapEmbed"
+import { RecapReadme } from "@/features/recaps/components/RecapReadme"
 import { RecapWideStill, WIDE_FRAME } from "@/features/recaps/components/RecapWideStill"
 import { SeasonSnow } from "@/features/recaps/components/SeasonSnow"
 import { SEASON_SHARE_TIER } from "@/features/recaps/constants/season-share.constants"
@@ -198,8 +198,10 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
         />
         {/* The link preview's own picture, under the formats whatever is open: the one shared most. Beside it on
             wide screens, every way to take it away, so none hides behind a menu. */}
-        <div className="grid w-full items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-10">
-          <figure className="flex w-full flex-col items-center gap-3">
+        {/* With no heading of its own, more room above keeps it apart from the stories. */}
+        <div className="mt-10 grid w-full items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
+          {/* Stays in view beside the longer share column on wide screens. */}
+          <figure className="flex w-full flex-col items-center gap-3 lg:sticky lg:top-24">
             <div className="relative isolate w-full">
               {/* The card's colour glowing behind the picture, so it reads as the thing to take away. */}
               <span
@@ -250,7 +252,19 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
               </Button>
             }
           >
-            <RecapEmbed login={player.login} name={player.name} year={season.year} />
+            <RecapReadme
+              card={card}
+              year={season.year}
+              preview={
+                <RecapCoverStill
+                  frame={WIDE_FRAME}
+                  label={m.recap_cover_image_alt({ name: player.name, year: season.year })}
+                  lift={false}
+                >
+                  <RecapWideStill report={report} slides={slides} />
+                </RecapCoverStill>
+              }
+            />
           </RecapCoverShare>
         </div>
       </section>
