@@ -12,6 +12,7 @@ import { avatarSrc } from "@/helpers/avatar-src"
 import { errorText } from "@/helpers/error-text"
 import { getLangParam } from "@/helpers/localized-url"
 import { number } from "@/helpers/player-text"
+import { prefersReducedMotion } from "@/helpers/prefers-reduced-motion"
 
 import { useMyLeagues } from "@/hooks/use-league"
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
@@ -41,6 +42,25 @@ export function LeaguesPage() {
   // The person's own leagues still too small for the public ranking: drawn under it for them alone, so a new
   // league doesn't seem to vanish.
   const forming = mine.filter((league) => league.members < FRIEND_LEAGUE_PUBLIC_MIN)
+  // The new league row lives in "Your leagues"; the ranking's open place opens that same row, or the sign-in first.
+  const [isDrafting, setIsDrafting] = useState(false)
+  const viewerQuery = useViewer()
+  const viewer = hydrated ? viewerQuery.data : undefined
+  const signIn = useStartGithubLogin("league", "league")
+  const canCreate = !viewer || mine.length < LEAGUE_LIMITS.perAccount
+  const startLeague = () => {
+    if (!hydrated || viewerQuery.isPending) return
+    if (!viewer) {
+      signIn.mutate(undefined, {
+        onError: (error) => toast.error(errorText(error, m.login_failed))
+      })
+      return
+    }
+    setIsDrafting(true)
+    document
+      .getElementById("own-leagues-heading")
+      ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" })
+  }
 
   return (
     <main
@@ -54,14 +74,21 @@ export function LeaguesPage() {
           {m.league_board_lead()}
         </p>
       </PageHeader>
-      <OwnLeagues />
-      <LeagueBoardTable board={board} codes={codes} forming={forming} />
+      <OwnLeagues isDrafting={isDrafting} onDraftingChange={setIsDrafting} />
+      <LeagueBoardTable
+        board={board}
+        codes={codes}
+        forming={forming}
+        onStartLeague={canCreate ? startLeague : undefined}
+      />
     </main>
   )
 }
 
+type DraftProps = { isDrafting: boolean; onDraftingChange: (drafting: boolean) => void }
+
 /** The person's leagues and the row for a new one; a visitor gets the way in instead. */
-function OwnLeagues() {
+function OwnLeagues({ isDrafting, onDraftingChange }: DraftProps) {
   const viewerQuery = useViewer()
   // This page's code loads on its own, so it can hydrate after the header's session request has answered. Until
   // it has hydrated it renders as the server did, with the viewer unknown, so the markup matches.
@@ -70,13 +97,16 @@ function OwnLeagues() {
   const isPending = !hydrated || viewerQuery.isPending
   return (
     <section aria-labelledby="own-leagues-heading" className="flex flex-col gap-3">
-      <h2 id="own-leagues-heading" className="text-lg font-semibold">
+      <h2
+        id="own-leagues-heading"
+        className="scroll-mt-[calc(var(--site-header-h)+--spacing(4))] text-lg font-semibold"
+      >
         {m.league_board_yours()}
       </h2>
       {isPending ? (
         <Skeleton className="h-14 w-full rounded-xl" />
       ) : viewer ? (
-        <MyLeagues />
+        <MyLeagues isDrafting={isDrafting} onDraftingChange={onDraftingChange} />
       ) : (
         <SignIn />
       )}
@@ -105,9 +135,8 @@ function SignIn() {
   )
 }
 
-function MyLeagues() {
+function MyLeagues({ isDrafting, onDraftingChange }: DraftProps) {
   const { data: leagues, isPending, isError } = useMyLeagues()
-  const [isDrafting, setIsDrafting] = useState(false)
   const lang = getLangParam()
   if (isPending) return <Skeleton className="h-14 w-full rounded-xl" />
   if (isError) {
@@ -162,7 +191,7 @@ function MyLeagues() {
               </Link>
             </li>
           ))}
-          {isDrafting ? <LeagueDraftRow onClose={() => setIsDrafting(false)} /> : null}
+          {isDrafting ? <LeagueDraftRow onClose={() => onDraftingChange(false)} /> : null}
         </ul>
       ) : (
         <p className="text-sm text-balance text-muted-foreground">{m.league_create_hint()}</p>
@@ -182,7 +211,7 @@ function MyLeagues() {
           variant="outline"
           size="sm"
           className="self-start"
-          onClick={() => setIsDrafting(true)}
+          onClick={() => onDraftingChange(true)}
         >
           <Plus aria-hidden />
           {m.league_create_title()}

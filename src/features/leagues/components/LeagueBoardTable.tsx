@@ -12,6 +12,7 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { CompanyLogo } from "@/components/shared/CompanyLogo"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 const ROW_CLASS = "flex items-center gap-3 px-3 py-3 sm:px-4"
 const LINK_CLASS =
@@ -20,7 +21,6 @@ const LINK_CLASS =
 const STANDING_CLASS = "flex w-12 shrink-0 justify-end sm:w-24"
 const SCORE_CLASS = "w-10 shrink-0 text-end"
 const FACES_CLASS = "w-14 max-sm:hidden"
-const CLOSEST_MAX = 5
 /** While the ranking is this short, the next place shows as open. */
 const OPEN_PLACE_UNTIL = 3
 
@@ -30,20 +30,28 @@ type LeagueBoardTableProps = {
   codes: ReadonlyMap<string, string>
   /** The person's own leagues below the public size, shown to them alone under the ranking. */
   forming?: readonly MyLeague[]
+  /** Starts a new league for the person, or their sign-in first; without it the open place isn't offered. */
+  onStartLeague?: () => void
 }
 
 /**
  * Leagues with a score ranked by it, then company leagues without enough verified members as an alphabetical
  * grid: they have no place to show, so a narrow list of them would only be long.
  */
-export function LeagueBoardTable({ board, codes, forming = [] }: LeagueBoardTableProps) {
+export function LeagueBoardTable({
+  board,
+  codes,
+  forming = [],
+  onStartLeague
+}: LeagueBoardTableProps) {
   const ranked = board.entries.filter((entry) => entry.rank !== null)
   const unranked = board.entries.filter((entry) => entry.rank === null)
   // Companies with someone verified are the next to enter the ranking, so they come first, out of the A–Z grid.
+  // A company's size says nothing about whether its people verify, so only the verified count and the name order them.
+  const collator = new Intl.Collator(getLocale())
   const closest = unranked
     .filter((entry) => entry.kind === "company" && entry.verified > 0)
-    .sort((a, b) => b.verified - a.verified || b.members - a.members)
-    .slice(0, CLOSEST_MAX)
+    .sort((a, b) => b.verified - a.verified || collator.compare(a.name, b.name))
   const waiting = unranked.filter((entry) => !closest.includes(entry))
 
   return (
@@ -70,9 +78,9 @@ export function LeagueBoardTable({ board, codes, forming = [] }: LeagueBoardTabl
                   <BoardRow entry={entry} code={codes.get(entry.id)} />
                 </li>
               ))}
-              {ranked.length < OPEN_PLACE_UNTIL ? (
+              {onStartLeague && ranked.length < OPEN_PLACE_UNTIL ? (
                 <li>
-                  <OpenPlaceRow place={ranked.length + 1} />
+                  <OpenPlaceRow place={ranked.length + 1} onClick={onStartLeague} />
                 </li>
               ) : null}
             </ol>
@@ -182,15 +190,16 @@ function FormingRows({ leagues }: { leagues: readonly MyLeague[] }) {
   )
 }
 
-/** The next place while the ranking is short, pointing to the new league row at the top of the page. */
-function OpenPlaceRow({ place }: { place: number }) {
+/** The next place while the ranking is short: it opens the same new league row as the button above. */
+function OpenPlaceRow({ place, onClick }: { place: number; onClick: () => void }) {
   return (
-    <a
-      href="#own-leagues-heading"
+    <button
+      type="button"
+      onClick={onClick}
       className={cn(
         LINK_CLASS,
         ROW_CLASS,
-        "m-2 rounded-lg border border-dashed text-muted-foreground"
+        "m-2 w-[calc(100%-1rem)] rounded-lg border border-dashed text-start text-muted-foreground"
       )}
     >
       <span className="w-6 shrink-0 text-center font-mono text-sm tabular-nums">{place}</span>
@@ -207,7 +216,7 @@ function OpenPlaceRow({ place }: { place: number }) {
         <span className="truncate text-xs">{m.league_board_open_place_cta()}</span>
       </span>
       <ChevronRight aria-hidden className="size-4 shrink-0" />
-    </a>
+    </button>
   )
 }
 
