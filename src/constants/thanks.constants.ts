@@ -61,3 +61,6 @@ export const THANKS_SUPPORTERS: ThanksPerson[] = [
   PEOPLE.volkandgn,
   PEOPLE.mfurkanbabur
 ]
+
+/** Every login on the thanks page, for the verified check read from the cached list. */
+export const THANKS_LOGINS: string[] = Object.values(PEOPLE).map((person) => person.login)

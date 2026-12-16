@@ -10,7 +10,7 @@ import {
   getSpecialCardsSample,
   searchPlayers
 } from "@/api/player-list.functions"
-import { getPlayer, getSeason, getVerifiedProof } from "@/api/players.functions"
+import { getPlayer, getSeason, getThanksVerified, getVerifiedProof } from "@/api/players.functions"
 import { playerKeys } from "@/api/query-keys"
 import { getRecapLanding } from "@/api/recap-landing.functions"
 import type { Locale } from "@/paraglide/runtime.js"
@@ -143,4 +143,12 @@ export const verifiedProofQueryOptions = () =>
     queryKey: playerKeys.verifiedProof(),
     queryFn: ({ signal }) => getVerifiedProof({ signal }),
     staleTime: BOARD_STALE_MS
+  })
+
+/** Verified checks on the thanks page; verification changes rarely, so a day is fresh enough. */
+export const thanksVerifiedQueryOptions = () =>
+  queryOptions({
+    queryKey: playerKeys.thanksVerified(),
+    queryFn: ({ signal }) => getThanksVerified({ signal }),
+    staleTime: DAY_MS
   })
