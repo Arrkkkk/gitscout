@@ -29,6 +29,16 @@ const player = {
 const xLength = (text: string) => text.replace(/https?:\/\/\S+/g, "x".repeat(23)).length
 
 describe("shareText", () => {
+  it("opens with the tier move when the owner shares a level-up, within X's limit", () => {
+    const levelUp = { from: "silver", to: "gold" } as const
+    const x = shareText(player, "x", "tr", "own", levelUp)
+    expect(x).toContain("Gümüş seviyesinden Altın seviyesine çıktı")
+    expect(xLength(x)).toBeLessThanOrEqual(280)
+    expect(shareText(player, "linkedin", "en", "own", levelUp)).toMatch(
+      /^My GitHub card moved up from Silver to Gold/
+    )
+  })
+
   it.each(["tr", "en"] as const)(
     "names the person instead of speaking as them when shared by someone else (%s)",
     (locale) => {

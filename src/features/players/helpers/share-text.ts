@@ -1,4 +1,4 @@
-import type { PlayerDetail } from "@/types/player.types"
+import type { PlayerDetail, Rarity } from "@/types/player.types"
 import type { ShareLocale, SharePlatform, ShareVoice } from "@/schemas/share.schema"
 
 import { localizedUrl } from "@/helpers/localized-url"
@@ -26,7 +26,9 @@ export function shareText(
   player: PlayerDetail,
   platform: SharePlatform | "whatsapp",
   locale: ShareLocale,
-  voice: ShareVoice = "own"
+  voice: ShareVoice = "own",
+  /** The tier the owner's card just left and reached; the text then opens with the move. */
+  levelUp?: { from: Rarity; to: Rarity }
 ) {
   const options = { locale }
   const own = voice === "own"
@@ -54,6 +56,14 @@ export function shareText(
       : m.share_whatsapp_text_neutral({ ...fields, name }, options)
   }
 
+  const tiers = levelUp
+    ? { from: rarityLabel(levelUp.from, locale), to: rarityLabel(levelUp.to, locale) }
+    : null
+
+  if (platform === "x" && tiers) {
+    return m.level_up_share_x_text({ ...tiers, ovr, role, rank, total, url }, options)
+  }
+
   if (platform === "x") {
     const strongPart = strongLine ? `${strongLine}\n` : ""
     const fields = { ovr, role, title, strong: strongPart, rank, total, url }
@@ -76,7 +86,11 @@ export function shareText(
   ].filter((line) => line !== null)
 
   return [
-    own ? m.share_intro({}, options) : m.share_intro_neutral({ name }, options),
+    tiers
+      ? m.level_up_share_intro(tiers, options)
+      : own
+        ? m.share_intro({}, options)
+        : m.share_intro_neutral({ name }, options),
     lines.join("\n"),
     `${m.share_outro({}, options)}\n${url}`,
     m.share_tags({}, options)

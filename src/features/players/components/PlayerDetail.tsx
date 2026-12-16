@@ -40,6 +40,7 @@ import { CountryLink } from "@/features/players/components/CountryLink"
 import { DreamTeamSection } from "@/features/players/components/DreamTeamSection"
 import { GithubStarBadge } from "@/features/players/components/GithubStarBadge"
 import { HallOfFameBadge } from "@/features/players/components/HallOfFameBadge"
+import { LevelUpDialog } from "@/features/players/components/LevelUpDialog"
 import { NextRarityProgress } from "@/features/players/components/NextRarityProgress"
 import { OwnerNudge } from "@/features/players/components/OwnerNudge"
 import { OwnerProgress } from "@/features/players/components/OwnerProgress"
@@ -65,6 +66,7 @@ import { useCardDownload } from "@/features/players/hooks/use-card-download"
 import { useCardLookup } from "@/features/players/hooks/use-card-lookup"
 import { useCardReveal } from "@/features/players/hooks/use-card-reveal"
 import { useEasedCount } from "@/features/players/hooks/use-eased-count"
+import { useLevelUp } from "@/features/players/hooks/use-level-up"
 import { useProfileSetupOffer } from "@/features/players/hooks/use-profile-setup-offer"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -144,6 +146,13 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
     // Analytics is outside React: counted once a session, so owners coming back show apart from other visits.
     if (ownVisit) trackFeatureOnce("own_profile_view")
   }, [ownVisit])
+  // Only the signed-in owner: anyone else opening the page first would otherwise see their moment.
+  const levelUp = useLevelUp(player.login, player.ovr, ownVisit && !birthday)
+  const levelingUp = levelUp.levelUp !== null || (levelUp.ovr !== player.ovr && !birthday)
+  const levelUpDone = levelUp.levelUp !== null && levelUp.done
+  useEffect(() => {
+    if (levelUpDone) trackFeatureOnce("level_up")
+  }, [levelUpDone])
   const revealOvr = useEasedCount(revealing ? cardPlayer.ovr : 0, { delay: REVEAL_COUNT_DELAY_MS })
   // Confetti waits for the real score to land, after the flip and the count.
   const revealDone = revealing && revealOvr === cardPlayer.ovr
@@ -161,7 +170,9 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
   const shownCard =
     revealing && !birthday
       ? { ...cardPlayer, ovr: revealOvr, rarity: computeRarity(revealOvr), stats: shownStats }
-      : cardPlayer
+      : levelingUp
+        ? { ...cardPlayer, ovr: levelUp.ovr, rarity: computeRarity(levelUp.ovr) }
+        : cardPlayer
   const { cardRef, download, isDownloading, isSaveReady } = useCardDownload(
     shownOccasion ? `gitscout-${username}-${shownOccasion}` : `gitscout-${username}`
   )
@@ -237,22 +248,29 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             className="relative flex w-full max-w-80 justify-center"
           >
             {/* Inside the rarity scope so the pieces pick up the card's own frame colours. */}
-            {revealDone && !birthday && CELEBRATED_RARITIES.has(cardPlayer.rarity) ? (
+            {(revealDone || levelUpDone) &&
+            !birthday &&
+            CELEBRATED_RARITIES.has(cardPlayer.rarity) ? (
               <RevealConfetti />
             ) : null}
             {/* Keyed by tier so the glow flares again each time the counting card levels up. */}
             <div
-              key={revealing ? shownCard.rarity : undefined}
+              key={revealing || levelingUp ? shownCard.rarity : undefined}
               aria-hidden
               className={cn(
                 "scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10",
-                revealing && "card-reveal-glow"
+                (revealing || levelingUp) && "card-reveal-glow"
               )}
             />
             <div className="card-lift relative">
               <div className={revealing ? "card-reveal" : undefined}>
                 <CardTilt idle>
-                  <PlayerCard player={shownCard} ref={cardRef} occasion={shownOccasion} />
+                  {/* While it levels up the card wears its tier, so the move shows even on a holiday face. */}
+                  <PlayerCard
+                    player={shownCard}
+                    ref={cardRef}
+                    occasion={levelingUp ? undefined : shownOccasion}
+                  />
                 </CardTilt>
               </div>
             </div>
@@ -262,6 +280,14 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             <OwnerNudge player={player} />
           ) : lookedUp && !player.verified ? (
             <OwnerNudge player={player} placement="card_lookup" />
+          ) : null}
+          {levelUp.levelUp ? (
+            <LevelUpDialog
+              player={player}
+              levelUp={levelUp.levelUp}
+              ready={levelUpDone}
+              onDismiss={levelUp.dismiss}
+            />
           ) : null}
           <PlayerRank ranking={player.ranking} position={player.position} />
           {player.weeklyRise ? <WeeklyRiseBadge rise={player.weeklyRise} /> : null}
