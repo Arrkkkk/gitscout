@@ -3,7 +3,6 @@ import { z } from "zod"
 
 import type { LeagueMember, PlayerCompanyLeague } from "@/types/league.types"
 import type { ListPlayer } from "@/types/player.types"
-import { FRIEND_LEAGUE_PUBLIC_MIN } from "@/constants/league.constants"
 
 import { groupCompanies } from "@/helpers/company/company-groups"
 import { isListedCompany } from "@/helpers/company/company-listing"
@@ -11,16 +10,16 @@ import { companyLogo, companyNames } from "@/helpers/company/company-name"
 import { monthStart, rankMembers } from "@/helpers/league-month"
 
 import { usesSampleData } from "@/env.server"
-import { getCompanyPlayerRows, getFriendLeagueRows } from "@/server/company-store.server"
+import { getCompanyPlayerRows } from "@/server/company-store.server"
 import { cachedPlayers } from "@/server/list-cache.server"
 import { readShared, writeShared } from "@/server/shared-cache.server"
 
 /**
- * Company points come from calendars that refresh daily at best, so the companies and friend leagues are read together
- * twice an hour, for every server through the shared cache.
+ * Company points come from calendars that refresh daily at best, so the companies are read twice an hour, for every
+ * server through the shared cache. Friend leagues have their own entry (`friend-leagues.server.ts`).
  */
 const DATA_MS = 30 * 60_000
-const SHARED_KEY = "company-leagues:v9"
+const SHARED_KEY = "company-leagues:v10"
 
 const playerSchema = z.object({
   githubId: z.number().nullable(),
@@ -42,23 +41,14 @@ const dataSchema = z.object({
     })
   ),
   /** Every player's raw company field by lowercased login, for the companies on their profile. */
-  people: z.record(z.string(), z.string()),
-  friends: z.array(
-    z.object({
-      key: z.string(),
-      name: z.string(),
-      members: z.array(playerSchema.extend({ githubId: z.number() }))
-    })
-  )
+  people: z.record(z.string(), z.string())
 })
 
 export type CompanyData = z.infer<typeof dataSchema>
 
-/** Every company league's people this month, small companies kept for their profiles, and the friend leagues. */
+/** Every company league's people this month, small companies kept for their profiles. */
 async function loadData(month: string): Promise<CompanyData> {
-  // One after the other: the pooler connection can't take overlapping queries.
   const players = await getCompanyPlayerRows(month)
-  const friends = await getFriendLeagueRows(month, FRIEND_LEAGUE_PUBLIC_MIN)
   const people = Object.fromEntries(
     players.map((player) => [player.login.toLowerCase(), player.company])
   )
@@ -68,7 +58,7 @@ async function loadData(month: string): Promise<CompanyData> {
       player: { githubId: player.githubId, login: player.login, points: player.points }
     }))
   )
-  return { at: Date.now(), month, companies, people, friends }
+  return { at: Date.now(), month, companies, people }
 }
 
 /** The shared copy outlives its freshness, so a failed read can still fall back to it. */

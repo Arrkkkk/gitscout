@@ -35,6 +35,7 @@ import {
   raceOf,
   verifiedIn
 } from "@/server/company-leagues.server"
+import { cachedFriendLeagues } from "@/server/friend-leagues.server"
 import { cachedPlayers } from "@/server/list-cache.server"
 import { getCurrentViewer } from "@/server/viewer.server"
 
@@ -121,7 +122,7 @@ export const getLeagueBoard = createServerFn({ method: "GET" }).handler(
           ]
         : []
     )
-    const friends = data.friends.map((league) => ({
+    const friends = (await cachedFriendLeagues()).map((league) => ({
       ...boardEntry("friend", league.key, league.name, league.members, players),
       logo: null
     }))
