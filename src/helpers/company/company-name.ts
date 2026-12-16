@@ -1,4 +1,5 @@
 import type { ProfileCompany } from "@/types/league.types"
+import { COMPANY_ALIASES, COMPANY_DISPLAY_NAMES } from "@/constants/company-aliases.constants"
 
 /**
  * A company as one league: the address part, the name shown and, when the field mentions one, the GitHub
@@ -86,7 +87,11 @@ export function companyName(raw: string | null | undefined): CompanyName | null 
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
   if (slug.length < 2 || slug.length > 40 || label.length > 40) return null
-  return { slug, label, org: handle && candidate === handle ? handle : null }
+  const org = handle && candidate === handle ? handle : null
+  const canonical = COMPANY_ALIASES[slug]
+  // An alias handle (`@anthropic`) may be someone else's account, so the league's own account takes its place.
+  if (canonical) return { slug: canonical, label, org: org ? canonical : null }
+  return { slug, label, org }
 }
 
 /** Words a GitHub account name often ends in after the company's name (`acmecom`, `acmetech`, `acme-ai`). */
@@ -170,13 +175,17 @@ export function pickCompanyLabel(labels: readonly string[]): string {
   return capitalised ?? group.charAt(0).toLocaleUpperCase("en") + group.slice(1)
 }
 
+/** The name a league shows: a fixed one for renamed companies, otherwise the spelling most people use. */
+export const companyDisplayName = (slug: string, labels: readonly string[]) =>
+  COMPANY_DISPLAY_NAMES[slug] ?? pickCompanyLabel(labels)
+
 /**
  * The companies a GitHub profile's company field names, as the profile shows them before the league data
  * arrives: an `@org` points to its league page and its GitHub account, a plain name is only text.
  */
 export function profileCompanies(raw: string | null | undefined): ProfileCompany[] {
   return companyNames(raw).map((company) => ({
-    name: pickCompanyLabel([company.label]),
+    name: companyDisplayName(company.slug, [company.label]),
     org: company.org,
     logo: companyLogo(company.org),
     slug: company.org ? company.slug : null
