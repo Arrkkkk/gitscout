@@ -532,7 +532,13 @@ export type TopSubject =
   { kind: "country"; country: CountryCode } | { kind: "language"; language: Language }
 
 /** A country or language with its own top page, on the "top developers" hub. */
-export type TopEntry = TopSubject & { slug: string; total: number; leader: ListPlayer }
+export type TopEntry = TopSubject & {
+  slug: string
+  total: number
+  leader: ListPlayer
+  /** How its developers' cards split across the tiers. */
+  rarityCounts: Record<Rarity, number>
+}
 
 /** A country or language still short of its own page, with how many developers it has so far. */
 export type TopProgress = TopSubject & { slug: string; total: number; min: number }

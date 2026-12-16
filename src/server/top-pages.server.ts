@@ -40,7 +40,9 @@ const openGroups = (groups: TopGroup[]): TopGroup[] =>
 export const topEntries = (groups: TopGroup[]): TopEntry[] =>
   openGroups(groups).flatMap(({ players: group, min: _min, ...rest }) => {
     const [leader] = group
-    return leader ? [{ ...rest, total: group.length, leader }] : []
+    return leader
+      ? [{ ...rest, total: group.length, leader, rarityCounts: countrySummary(group).rarityCounts }]
+      : []
   })
 
 /** The country or language behind a `/top/…` segment; their segments never overlap. */

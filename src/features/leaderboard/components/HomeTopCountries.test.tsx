@@ -23,7 +23,8 @@ const COUNTRY_ENTRIES: TopEntry[] = [
     country: "TR",
     slug: "turkiye",
     total: 320,
-    leader: makeLeader("turkdev", "Ada Dev", 93)
+    leader: makeLeader("turkdev", "Ada Dev", 93),
+    rarityCounts: { icon: 1, gold: 10, silver: 20, bronze: 30 }
   }
 ]
 
@@ -33,7 +34,8 @@ const LANGUAGE_ENTRIES: TopEntry[] = [
     language: "TypeScript",
     slug: "typescript",
     total: 540,
-    leader: makeLeader("tsdev", "Grace Dev", 91)
+    leader: makeLeader("tsdev", "Grace Dev", 91),
+    rarityCounts: { icon: 1, gold: 10, silver: 20, bronze: 30 }
   }
 ]
 

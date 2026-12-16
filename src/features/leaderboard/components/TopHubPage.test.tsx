@@ -43,7 +43,8 @@ describe("TopHubPage", () => {
           country: "TR",
           slug: "turkiye",
           total: 240,
-          leader: leader("ada", "Ada Dev", 94)
+          leader: leader("ada", "Ada Dev", 94),
+          rarityCounts: { icon: 1, gold: 10, silver: 20, bronze: 30 }
         }
       ],
       languages: [
@@ -52,7 +53,8 @@ describe("TopHubPage", () => {
           language: "TypeScript",
           slug: "typescript",
           total: 410,
-          leader: leader("grace", "Grace Dev", 92)
+          leader: leader("grace", "Grace Dev", 92),
+          rarityCounts: { icon: 1, gold: 10, silver: 20, bronze: 30 }
         }
       ],
       upcomingCountries: [{ kind: "country", country: "DE", slug: "germany", total: 18, min: 25 }],
@@ -92,7 +94,8 @@ describe("TopHubPage", () => {
           country: "TR",
           slug: "turkiye",
           total: 100,
-          leader: leader("ada", "Ada Dev", 90)
+          leader: leader("ada", "Ada Dev", 90),
+          rarityCounts: { icon: 1, gold: 10, silver: 20, bronze: 30 }
         }
       ],
       languages: [
@@ -101,7 +104,8 @@ describe("TopHubPage", () => {
           language: "Python",
           slug: "python",
           total: 150,
-          leader: leader("linus", "Linus Dev", 89)
+          leader: leader("linus", "Linus Dev", 89),
+          rarityCounts: { icon: 1, gold: 10, silver: 20, bronze: 30 }
         }
       ],
       upcomingCountries: [],

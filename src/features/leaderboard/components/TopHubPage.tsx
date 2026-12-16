@@ -104,7 +104,7 @@ function TopSection({
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((entry) => (
           <li key={entry.slug}>
-            <TopEntryCard entry={entry} />
+            <TopEntryCard entry={entry} showRarity />
           </li>
         ))}
       </ul>
