@@ -100,7 +100,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
       id="main-content"
       tabIndex={-1}
       style={style}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-20 px-4 pt-6 pb-20 outline-none sm:px-6 sm:pt-10"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-12 px-4 pt-6 pb-20 outline-none sm:px-6 sm:pt-10"
     >
       <SeasonSnow count={SNOW_FLAKES} />
       {/* The home hero's glow and pointer-following dots, tinted by the stat cards' rarity through `:has()`. */}
@@ -162,18 +162,21 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
 
       <section
         aria-labelledby="recap-cover-download"
-        className="flex w-full flex-col items-center gap-8"
+        className="flex w-full flex-col items-center gap-6"
       >
-        <header className="flex max-w-xl flex-col items-center gap-3 text-center">
-          <h2 id="recap-cover-download" className="season-share-headline text-3xl sm:text-5xl">
-            {m.recap_cover_download_title()}
-          </h2>
-          <p className="text-balance text-muted-foreground sm:text-lg">
-            {m.recap_cover_download_lead()}
-          </p>
-        </header>
         {/* Two styles of the same summary: around the player card, and the numbers alone as a bento. */}
         <RecapFormats
+          header={
+            <header className="flex max-w-xl flex-col items-center gap-2 text-center lg:items-start lg:text-left">
+              <h2
+                id="recap-cover-download"
+                className="season-share-headline text-2xl text-balance sm:text-4xl"
+              >
+                {m.recap_cover_download_title()}
+              </h2>
+              <p className="text-balance text-muted-foreground">{m.recap_cover_download_lead()}</p>
+            </header>
+          }
           pictures={(format) => (
             // Four upright stories fit a row; the 4:5 and 4:3 pictures go two by two, larger.
             <div
@@ -327,9 +330,14 @@ const FORMATS: readonly {
 /** The open format's size and the platforms it is for, the names set apart so they read at a glance. */
 function FormatHint({ format }: { format: (typeof FORMATS)[number] }) {
   return (
-    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
-      <span className="font-mono text-xs tabular-nums">{format.size}</span>
-      <span aria-hidden>·</span>
+    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground lg:justify-end">
+      {/* On a phone the size takes its own line, so the platforms stay together on the next. */}
+      <span className="font-mono text-xs tabular-nums max-sm:basis-full max-sm:text-center">
+        {format.size}
+      </span>
+      <span aria-hidden className="max-sm:hidden">
+        ·
+      </span>
       {format.places.map((place) => (
         <span
           key={place.name()}
@@ -347,7 +355,13 @@ function FormatHint({ format }: { format: (typeof FORMATS)[number] }) {
  * The download section's formats as tabs, with a line under the switch saying what the open format is for.
  * Each tab holds the same four pictures in its shape: upright, or set in a 4:5 or 4:3 frame.
  */
-function RecapFormats({ pictures }: { pictures: (format: RecapFormat) => ReactNode }) {
+function RecapFormats({
+  header,
+  pictures
+}: {
+  header: ReactNode
+  pictures: (format: RecapFormat) => ReactNode
+}) {
   const [format, setFormat] = useState<RecapFormat>("story")
   const open = FORMATS.find((item) => item.value === format)
 
@@ -357,18 +371,25 @@ function RecapFormats({ pictures }: { pictures: (format: RecapFormat) => ReactNo
       onValueChange={(value: RecapFormat) => setFormat(value)}
       className="w-full items-center gap-6"
     >
-      <div className="flex flex-col items-center gap-2">
-        <TabsList aria-label={m.recap_cover_format_label()} className="h-10">
-          {FORMATS.map((item) => (
-            <TabsTrigger key={item.value} value={item.value} className="px-3">
-              {item.label()}
-              <span className="font-mono text-xs text-muted-foreground tabular-nums max-sm:hidden">
-                {item.ratio}
-              </span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {open ? <FormatHint format={open} /> : null}
+      {/*
+        On wide screens the heading sits left and the switch right, the line under each level with the other's,
+        so the pictures start higher without crowding the switch and its hint into one row.
+      */}
+      <div className="flex w-full flex-col items-center gap-5 lg:flex-row lg:items-end lg:justify-between">
+        {header}
+        <div className="flex flex-col items-center gap-2 lg:items-end">
+          <TabsList aria-label={m.recap_cover_format_label()} className="h-10">
+            {FORMATS.map((item) => (
+              <TabsTrigger key={item.value} value={item.value} className="px-3">
+                {item.label()}
+                <span className="font-mono text-xs text-muted-foreground tabular-nums max-sm:hidden">
+                  {item.ratio}
+                </span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {open ? <FormatHint format={open} /> : null}
+        </div>
       </div>
       {FORMATS.map((item) => (
         <TabsContent key={item.value} value={item.value} className="flex w-full justify-center">
