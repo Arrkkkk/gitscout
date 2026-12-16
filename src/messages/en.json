@@ -713,6 +713,8 @@
   "github_star_link": "Star on GitHub",
   "github_star_word": "star",
   "rank_overall": "Overall",
+  "rank_in_country": "{country} #{rank}/{total}",
+  "rank_country": "Country",
   "badges_show_all": "Show all (+{count} more)",
   "badges_show_less": "Show less",
   "readme_badge_hint": "Shows your rating and card tier on your profile README, and updates on its own whenever your card refreshes.",

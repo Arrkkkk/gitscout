@@ -692,6 +692,8 @@
   "github_star_link": "GitHub'da yıldız ver",
   "github_star_word": "yıldız",
   "rank_overall": "Genel",
+  "rank_in_country": "{country} {rank}./{total}",
+  "rank_country": "Ülke",
   "badges_show_all": "Tümünü gör (+{count})",
   "badges_show_less": "Daha az göster",
   "readme_badge_hint": "Profil README'nde genel puanını ve kart seviyeni gösterir; kartın yenilendikçe kendiliğinden güncellenir.",

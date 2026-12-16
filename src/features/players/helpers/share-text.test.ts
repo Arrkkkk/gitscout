@@ -12,7 +12,7 @@ const player = {
   rarity: "gold",
   position: "Full Stack",
   title: { stat: "imp", rarity: "gold", variant: 0 },
-  ranking: { overall: 1234, total: 56789, inPosition: 1, positionTotal: 1 },
+  ranking: { overall: 1234, total: 56789, inPosition: 1, positionTotal: 1, inCountry: null },
   archetype: { rarity: "gold", strengths: ["com"], growth: [] },
   badges: [{ id: "night-owl", values: {} }],
   stats: {

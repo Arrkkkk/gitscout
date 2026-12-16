@@ -333,6 +333,8 @@ export type PlayerRanking = {
   total: number
   inPosition: number
   positionTotal: number
+  /** Rank among the developers of the player's own country; null when the country is unknown. */
+  inCountry: { country: CountryCode; rank: number; total: number } | null
 }
 
 export type ScoredPlayer = {

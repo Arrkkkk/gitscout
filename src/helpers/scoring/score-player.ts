@@ -23,6 +23,7 @@ import {
 
 import { weeklyTotals } from "@/helpers/leaderboard/weekly-totals"
 import { countryFromLocation } from "@/helpers/location-country"
+import { playerCountry } from "@/helpers/player-country"
 import { computeArchetype } from "@/helpers/scoring/archetype"
 import type { BadgeClock } from "@/helpers/scoring/commit-summary"
 import { computeBadges } from "@/helpers/scoring/compute-badges"
@@ -233,17 +234,22 @@ function computeTitle(login: string, stats: Record<StatKey, Stat>, rarity: Rarit
 }
 
 /**
- * The player's overall rank and rank in their own position. Counted by the decimal score; only those whose
- * decimal score is also equal share the same rank.
+ * The player's overall rank, rank in their own position and rank in their own country. Counted by the decimal
+ * score; only those whose decimal score is also equal share the same rank.
  */
 export function computeRanking(player: ListPlayer, all: ListPlayer[]): PlayerRanking {
   const samePosition = all.filter((other) => other.position === player.position)
   const ahead = (other: ListPlayer) => other.ovrExact > player.ovrExact
+  const country = playerCountry(player)
+  const sameCountry = country ? all.filter((other) => playerCountry(other) === country) : []
   return {
     overall: 1 + all.filter(ahead).length,
     total: all.length,
     inPosition: 1 + samePosition.filter(ahead).length,
-    positionTotal: samePosition.length
+    positionTotal: samePosition.length,
+    inCountry: country
+      ? { country, rank: 1 + sameCountry.filter(ahead).length, total: sameCountry.length }
+      : null
   }
 }
 
