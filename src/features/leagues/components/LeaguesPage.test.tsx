@@ -216,11 +216,16 @@ describe("LeaguesPage", () => {
   it("hides the button once the person is in as many leagues as allowed", async () => {
     signedIn()
     vi.mocked(getMyLeagues).mockResolvedValue(
-      ["a", "b", "c"].map((code) => ({ ...league, code, boardKey: code, name: `Lig ${code}` }))
+      ["a", "b", "c", "d", "e"].map((code) => ({
+        ...league,
+        code,
+        boardKey: code,
+        name: `Lig ${code}`
+      }))
     )
     renderPage()
 
-    expect(await screen.findAllByRole("link", { name: /lig /i })).toHaveLength(3)
+    expect(await screen.findAllByRole("link", { name: /lig /i })).toHaveLength(5)
     expect(screen.queryByRole("button", { name: /create a league/i })).not.toBeInTheDocument()
   })
 
