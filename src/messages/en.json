@@ -720,6 +720,7 @@
   "github_star_word": "star",
   "rank_overall": "Overall",
   "rank_in_country": "{country} #{rank}/{total}",
+  "rank_out_of": "of {total}",
   "rank_country": "Country",
   "badges_show_all": "Show all (+{count} more)",
   "badges_show_less": "Show less",
