@@ -6,6 +6,7 @@ import type { ListPlayer } from "@/types/player.types"
 
 import { getLangParam } from "@/helpers/localized-url"
 
+import { ReadmeBadgeContent } from "@/components/shared/readme-badge/ReadmeBadgeContent"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -15,7 +16,6 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog"
-import { ReadmeBadgeContent } from "@/features/players/components/ReadmeBadgeContent"
 import * as m from "@/paraglide/messages.js"
 
 type ReadmeBadgeSectionProps = {

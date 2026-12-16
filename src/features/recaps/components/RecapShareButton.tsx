@@ -2,20 +2,13 @@ import { useEffect, useId, useRef, useState } from "react"
 
 import { Link2, Share2 } from "lucide-react"
 import { cn } from "cn"
-import { toast } from "sonner"
-
-import { trackRecapEventOnce } from "@/lib/analytics"
-import { reportAndToast } from "@/lib/report-error"
-import { shareOnLinkedIn } from "@/helpers/linkedin-share-url"
-import { whatsappShareUrl, xIntentUrl } from "@/helpers/share-urls"
 
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { XDark } from "@/components/ui/svgs/xDark"
-import { seasonRecapUrl, seasonShareText } from "@/features/recaps/helpers/season-share-text"
 import type { SeasonShareInput } from "@/features/recaps/helpers/season-share-text"
+import { useRecapShare } from "@/features/recaps/hooks/use-recap-share"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
 
 type RecapShareButtonProps = {
   input: SeasonShareInput
@@ -41,11 +34,7 @@ export function RecapShareButton({
   const buttonRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const listId = useId()
-  const locale = getLocale()
-  const login = input.card.login
-  // Sharing again in the same session doesn't add a count; a past year's recap sends nothing.
-  const track = (target: "x" | "linkedin" | "whatsapp" | "link") =>
-    trackRecapEventOnce(input.season.year, { name: "recap_shared", login, target }, target)
+  const { shareX, shareLinkedIn, shareWhatsapp, copyLink } = useRecapShare(input)
 
   // The list closes on a click anywhere else.
   useEffect(() => {
@@ -68,35 +57,23 @@ export function RecapShareButton({
   }
 
   const onX = () => {
-    const text = seasonShareText(input, "x", locale)
-    window.open(xIntentUrl({ text }), "_blank", "noopener,noreferrer")
-    track("x")
+    shareX()
     close(true)
   }
 
   const onLinkedIn = () => {
     close(true)
-    void shareOnLinkedIn(seasonShareText(input, "linkedin", locale)).then((result) => {
-      if (result === "opened") track("linkedin")
-    })
+    shareLinkedIn()
   }
 
   const onWhatsapp = () => {
     close(true)
-    const text = seasonShareText(input, "whatsapp", locale)
-    window.open(whatsappShareUrl(text), "_blank", "noopener,noreferrer")
-    track("whatsapp")
+    shareWhatsapp()
   }
 
   const onCopyLink = () => {
     close(true)
-    track("link")
-    navigator.clipboard
-      .writeText(seasonRecapUrl(login, input.season.year, locale))
-      .then(() => toast.success(m.duel_link_copied()))
-      .catch((error: unknown) =>
-        reportAndToast(error, m.duel_link_failed(), "Could not copy the recap link")
-      )
+    copyLink()
   }
 
   const item =
