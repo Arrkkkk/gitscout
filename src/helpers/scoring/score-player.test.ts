@@ -364,6 +364,27 @@ describe("kararlılık", () => {
 })
 
 describe("sıralama", () => {
+  it("counts the country rank among the same country, the hand-set country first", () => {
+    const player = (login: string, ovr: number, country?: "TR" | "US", claimedCountry?: "TR") => ({
+      ...scorePlayer(stored(makeFacts({ login })), NOW),
+      ovr,
+      ovrExact: ovr,
+      country,
+      claimedCountry
+    })
+    const all = [
+      player("a", 95, "US"),
+      player("b", 90, "TR"),
+      player("c", 85, "US", "TR"),
+      player("d", 80, "TR"),
+      player("e", 75)
+    ]
+    const [, , , target, unknown] = all
+    if (!target || !unknown) throw new Error("no player")
+    expect(computeRanking(target, all).inCountry).toEqual({ country: "TR", rank: 3, total: 3 })
+    expect(computeRanking(unknown, all).inCountry).toBeNull()
+  })
+
   it("eşit puanlılar aynı sırayı paylaşır, mevki sırası kendi içinde sayılır", () => {
     const player = (login: string, ovr: number, position: "Frontend" | "Data") => ({
       ...scorePlayer(stored(makeFacts({ login })), NOW),
@@ -383,7 +404,8 @@ describe("sıralama", () => {
       overall: 3,
       total: 4,
       inPosition: 2,
-      positionTotal: 3
+      positionTotal: 3,
+      inCountry: null
     })
   })
 

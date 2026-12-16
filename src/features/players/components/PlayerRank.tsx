@@ -1,10 +1,16 @@
+import type { ReactNode } from "react"
+
 import { Link } from "@tanstack/react-router"
+import { cn } from "cn"
 
 import type { PlayerRanking, ScoredPlayer } from "@/types/player.types"
+import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/constants/country-flag.constants"
 import { POSITION_SLUGS } from "@/schemas/leaderboard-search.schema"
 
 import { getLangParam } from "@/helpers/localized-url"
+import { countryName } from "@/helpers/player-country"
 
+import { FlagImage } from "@/components/shared/FlagImage"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -13,12 +19,22 @@ type PlayerRankProps = {
   position: ScoredPlayer["position"]
 }
 
-/** Overall and position rank side by side in one slim row, each opening the leaderboard it counts in. */
+/**
+ * Overall, position and country rank side by side under the card, each opening the leaderboard it counts in.
+ * The label sits above the number, so three fit in the card's width.
+ */
 export function PlayerRank({ ranking, position }: PlayerRankProps) {
   const format = new Intl.NumberFormat(getLocale())
+  const { inCountry } = ranking
+  const country = inCountry ? countryName(inCountry.country) : null
 
   return (
-    <div className="surface grid w-full max-w-80 grid-cols-2 divide-x">
+    <div
+      className={cn(
+        "surface grid w-full max-w-80 divide-x",
+        inCountry ? "grid-cols-3" : "grid-cols-2"
+      )}
+    >
       <p className="sr-only">
         {m.ranking({
           overall: ranking.overall,
@@ -27,6 +43,9 @@ export function PlayerRank({ ranking, position }: PlayerRankProps) {
           inPosition: ranking.inPosition,
           positionTotal: ranking.positionTotal
         })}
+        {inCountry && country
+          ? ` · ${m.rank_in_country({ country, rank: inCountry.rank, total: inCountry.total })}`
+          : null}
       </p>
       <RankCell
         label={m.rank_overall()}
@@ -35,47 +54,57 @@ export function PlayerRank({ ranking, position }: PlayerRankProps) {
         linkLabel={m.rank_open_overall()}
       />
       <RankCell
-        label={position}
-        lang="en"
+        label={<span lang="en">{position}</span>}
         rank={ranking.inPosition}
         total={format.format(ranking.positionTotal)}
         linkLabel={m.rank_open_position({ position })}
-        pos={POSITION_SLUGS[position]}
+        search={{ pos: POSITION_SLUGS[position] }}
       />
+      {inCountry && country ? (
+        <RankCell
+          label={
+            <>
+              {/* The flag names the country, so the label stays short enough for any country's name. */}
+              <FlagImage src={COUNTRY_FLAG_URLS[inCountry.country]} className={FLAG_CLASS} />
+              {m.rank_country()}
+            </>
+          }
+          rank={inCountry.rank}
+          total={format.format(inCountry.total)}
+          linkLabel={m.country_leaderboard({ country })}
+          search={{ country: inCountry.country.toLowerCase() }}
+        />
+      ) : null}
     </div>
   )
 }
 
 type RankCellProps = {
-  label: string
+  label: ReactNode
   rank: number
   total: string
-  lang?: string
   /** Accessible name of the link; the numbers are already read out by the summary above. */
   linkLabel: string
-  /** Opens the leaderboard filtered to this position. */
-  pos?: string
+  /** The leaderboard's filter for this rank; none opens the full table. */
+  search?: { pos?: string; country?: string }
 }
 
-/** Each cell opens the leaderboard it counts in: the full table, or the one filtered to the position. */
-function RankCell({ label, rank, total, lang, linkLabel, pos }: RankCellProps) {
+/** Each cell opens the leaderboard it counts in: the full table, or the one filtered to the position or country. */
+function RankCell({ label, rank, total, linkLabel, search }: RankCellProps) {
   return (
     <Link
       to="/{-$lang}/leaderboard"
       params={{ lang: getLangParam() }}
-      search={pos ? { pos } : {}}
+      search={search ?? {}}
       aria-label={linkLabel}
-      className="flex items-baseline justify-center gap-1.5 px-2 py-1.5 transition-colors outline-none first:rounded-s-xl last:rounded-e-xl hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring"
+      className="flex min-w-0 flex-col items-center gap-1 px-1.5 py-2 transition-colors outline-none first:rounded-s-xl last:rounded-e-xl hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
-      <span
-        lang={lang}
-        className="text-[0.6875rem] tracking-wider whitespace-nowrap text-muted-foreground uppercase"
-      >
+      <span className="flex max-w-full min-w-0 items-center gap-1 text-[0.625rem] leading-none tracking-wider whitespace-nowrap text-muted-foreground uppercase">
         {label}
       </span>
-      <span className="font-mono text-base leading-none font-semibold tabular-nums">
+      <span className="font-mono text-base leading-none font-semibold whitespace-nowrap tabular-nums">
         #{rank}
-        <span className="ms-0.5 text-xs font-normal text-muted-foreground">/{total}</span>
+        <span className="ms-0.5 text-[0.6875rem] font-normal text-muted-foreground">/{total}</span>
       </span>
     </Link>
   )
