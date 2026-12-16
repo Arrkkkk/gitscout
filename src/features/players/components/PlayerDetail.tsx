@@ -49,6 +49,7 @@ import { ProfileMentors } from "@/features/players/components/ProfileMentors"
 import { ProfilePrompts } from "@/features/players/components/ProfilePrompts"
 import { ReadmeBadgeSection } from "@/features/players/components/ReadmeBadgeSection"
 import { RecapPreviewPanel } from "@/features/players/components/RecapPreviewPanel"
+import { RefreshNote } from "@/features/players/components/RefreshNote"
 import { RemoveCardLink } from "@/features/players/components/RemoveCardLink"
 import { RevealConfetti } from "@/features/players/components/RevealConfetti"
 import { ScoutReport } from "@/features/players/components/ScoutReport"
@@ -167,11 +168,13 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
 
   // Pinned to UTC: the server renders in UTC and the browser in the visitor's zone, so a card refreshed
   // near midnight would print two different days and break hydration (React #418).
-  const updatedLabel = m.last_updated({
-    date: new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeZone: "UTC" }).format(
-      new Date(player.fetchedAt)
-    )
-  })
+  const updatedDate = new Intl.DateTimeFormat(getLocale(), {
+    dateStyle: "medium",
+    timeZone: "UTC"
+  }).format(new Date(player.fetchedAt))
+  // The way to daily refreshes goes only to the browser that just created or looked up this card, signed out.
+  const showRefreshVerify =
+    !player.verified && !viewer && !viewerQuery.isPending && hydrated && (revealDone || lookedUp)
 
   return (
     <main
@@ -194,7 +197,12 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
           <ArrowLeft aria-hidden />
           {m.back_to_leaderboard()}
         </Link>
-        <span className="text-xs text-muted-foreground md:hidden">{updatedLabel}</span>
+        <RefreshNote
+          date={updatedDate}
+          verified={player.verified === true}
+          showVerify={showRefreshVerify}
+          className="md:hidden"
+        />
         <div className="flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 md:w-auto md:justify-end">
           <SocialLinks login={player.login} links={player.socialLinks} owner={player.name} />
           {playerCountry(player) ? (
@@ -210,7 +218,12 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             </>
           ) : null}
           <span aria-hidden className="hidden h-4 w-px bg-border md:block" />
-          <span className="hidden text-xs text-muted-foreground md:inline">{updatedLabel}</span>
+          <RefreshNote
+            date={updatedDate}
+            verified={player.verified === true}
+            showVerify={showRefreshVerify}
+            className="max-md:hidden"
+          />
         </div>
       </div>
 
@@ -246,6 +259,12 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
               </div>
             </div>
           </div>
+          {/* Right under the card: its owner decides while the reveal is still on screen. */}
+          {revealDone ? (
+            <OwnerNudge player={player} />
+          ) : lookedUp && !player.verified ? (
+            <OwnerNudge player={player} placement="card_lookup" />
+          ) : null}
           <PlayerRank ranking={player.ranking} position={player.position} />
           {player.weeklyRise ? <WeeklyRiseBadge rise={player.weeklyRise} /> : null}
           {/* Uses the real score: a birthday card shows 100, and during the reveal it would give it away. */}
@@ -264,15 +283,13 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             readmeBadgeId={README_BADGE_ID}
             isOwner={isOwner}
           />
-          {revealDone ? (
-            <OwnerNudge player={player} />
-          ) : lookedUp && !player.verified ? (
-            <OwnerNudge player={player} placement="card_lookup" />
-          ) : null}
           {renderPrivateTip(player.login)}
-          <SeasonLinks login={player.login} seasons={player.seasons} />
-          {/* Most visits land on a profile, and none of them saw a way to star the project before. */}
-          <GithubStarLink placement="profile" className="self-center" />
+          {/* On phones these move to the end of the page, so the stats come right after the card. */}
+          <div className="flex w-full flex-col items-center gap-4 max-md:hidden">
+            <SeasonLinks login={player.login} seasons={player.seasons} />
+            {/* Most visits land on a profile, and none of them saw a way to star the project before. */}
+            <GithubStarLink placement="profile" className="self-center" />
+          </div>
           {/* Loads after the page, so it sits last: nothing above it moves when it arrives. */}
           {isOwner && !revealing ? (
             <OwnerProgress rank={player.ranking.overall} total={player.ranking.total} />
@@ -357,6 +374,10 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             className="w-full scroll-mt-6 sm:p-5"
           />
           <ProfilePrompts player={player} />
+        </div>
+        <div className="flex flex-col items-center gap-4 md:hidden">
+          <SeasonLinks login={player.login} seasons={player.seasons} />
+          <GithubStarLink placement="profile" className="self-center" />
         </div>
         <RemoveCardLink />
       </div>
