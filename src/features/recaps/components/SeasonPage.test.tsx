@@ -186,9 +186,10 @@ describe("SeasonPage", () => {
     expect(screen.getAllByRole("button", { name: /^Download: / })).toHaveLength(4)
     // The link preview's picture stays whatever format is open.
     expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument()
-    // The README section shows the picture on a drawn profile, with the copy buttons under it.
+    // Under the share buttons, a button opens the profile card's README badge dialog.
     expect(screen.getByRole("heading", { name: "Add it to your README" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Copy AI prompt" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Add it to your README" }))
+    expect(await screen.findByRole("dialog", { name: "README badge" })).toBeInTheDocument()
   })
 
   it("plays the story with sound from the cover's button and records where it came from", async () => {

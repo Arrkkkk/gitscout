@@ -405,8 +405,7 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     name: z.literal("recap_embed_copied"),
     login,
     year: recapYear,
-    // "prompt": the AI prompt that carries the Markdown.
-    format: z.enum(["markdown", "html", "url", "prompt"])
+    format: z.enum(["markdown", "html", "url"])
   }),
   z.object({
     name: z.literal("player_link_clicked"),

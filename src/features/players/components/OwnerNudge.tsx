@@ -13,6 +13,7 @@ import { sameLogin } from "@/helpers/same-login"
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
+import { ReadmeBadgeContent } from "@/components/shared/readme-badge/ReadmeBadgeContent"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
@@ -22,7 +23,6 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog"
-import { ReadmeBadgeContent } from "@/features/players/components/ReadmeBadgeContent"
 import { useBelowFold } from "@/features/players/hooks/use-below-fold"
 import * as m from "@/paraglide/messages.js"
 

@@ -6,7 +6,7 @@ import type { ListPlayer } from "@/types/player.types"
 
 import { getLangParam } from "@/helpers/localized-url"
 
-import { ReadmeBadgeContent } from "@/features/players/components/ReadmeBadgeContent"
+import { ReadmeBadgeContent } from "@/components/shared/readme-badge/ReadmeBadgeContent"
 import * as m from "@/paraglide/messages.js"
 
 type ReadmeBadgeSectionProps = {
