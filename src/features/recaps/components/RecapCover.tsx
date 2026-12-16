@@ -35,11 +35,11 @@ import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { RecapCoverShare } from "@/features/recaps/components/RecapCoverShare"
 import { RecapCoverStill } from "@/features/recaps/components/RecapCoverStill"
 import { RecapCoverStory } from "@/features/recaps/components/RecapCoverStory"
 import { RecapCoverTiles } from "@/features/recaps/components/RecapCoverTiles"
 import { RecapEmbed } from "@/features/recaps/components/RecapEmbed"
-import { RecapShareButton } from "@/features/recaps/components/RecapShareButton"
 import { RecapWideStill, WIDE_FRAME } from "@/features/recaps/components/RecapWideStill"
 import { SeasonSnow } from "@/features/recaps/components/SeasonSnow"
 import { SEASON_SHARE_TIER } from "@/features/recaps/constants/season-share.constants"
@@ -196,62 +196,63 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
             </div>
           )}
         />
-        {/* The link preview's own picture, under the formats whatever is open: the one shared most. */}
-        <figure className="flex w-full flex-col items-center gap-3">
-          <div className="relative isolate w-full">
-            {/* The card's colour glowing behind the picture, so it reads as the thing to take away. */}
-            <span
-              aria-hidden
-              className="absolute inset-x-10 inset-y-6 -z-10 rounded-full bg-(--tier) opacity-25 blur-3xl"
-            />
-            <RecapCoverStill
-              frame={WIDE_FRAME}
-              label={m.recap_cover_image_alt({ name: player.name, year: season.year })}
-            >
-              <RecapWideStill report={report} slides={slides} />
-            </RecapCoverStill>
-          </div>
-          <figcaption className="font-mono text-xs text-muted-foreground">
-            {m.recap_cover_image_meta()}
-          </figcaption>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Button
-              variant="outline"
-              size="lg"
-              disabled={wideBusy}
-              aria-busy={wideBusy}
-              onClick={() =>
-                void (wideImage.shareReady
-                  ? wideImage.share()
-                  : wideImage.download(image, 0, "finale"))
-              }
-            >
-              {wideBusy ? (
-                <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
-              ) : wideImage.shareReady ? (
-                <ImageDown aria-hidden />
-              ) : wideImage.failed ? (
-                <TriangleAlert aria-hidden />
-              ) : (
-                <Download aria-hidden />
-              )}
-              {wideBusy
-                ? m.recap_downloading()
-                : wideImage.shareReady
-                  ? m.save_image_ready()
-                  : wideImage.failed
-                    ? m.recap_download_failed()
-                    : m.recap_cover_download()}
-            </Button>
-            {/* It shares the page's link, not a file, so it says so and stays quieter than the download. */}
-            <RecapShareButton
-              input={shareInput}
-              label={m.recap_share_link()}
-              buttonClassName={buttonVariants({ variant: "ghost", size: "lg" })}
-            />
-          </div>
-          <RecapEmbed login={player.login} name={player.name} year={season.year} />
-        </figure>
+        {/* The link preview's own picture, under the formats whatever is open: the one shared most. Beside it on
+            wide screens, every way to take it away, so none hides behind a menu. */}
+        <div className="grid w-full items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-10">
+          <figure className="flex w-full flex-col items-center gap-3">
+            <div className="relative isolate w-full">
+              {/* The card's colour glowing behind the picture, so it reads as the thing to take away. */}
+              <span
+                aria-hidden
+                className="absolute inset-x-10 inset-y-6 -z-10 rounded-full bg-(--tier) opacity-25 blur-3xl"
+              />
+              <RecapCoverStill
+                frame={WIDE_FRAME}
+                label={m.recap_cover_image_alt({ name: player.name, year: season.year })}
+              >
+                <RecapWideStill report={report} slides={slides} />
+              </RecapCoverStill>
+            </div>
+            <figcaption className="font-mono text-xs text-muted-foreground">
+              {m.recap_cover_image_meta()}
+            </figcaption>
+          </figure>
+          <RecapCoverShare
+            input={shareInput}
+            download={
+              <Button
+                size="lg"
+                className="w-full"
+                disabled={wideBusy}
+                aria-busy={wideBusy}
+                onClick={() =>
+                  void (wideImage.shareReady
+                    ? wideImage.share()
+                    : wideImage.download(image, 0, "finale"))
+                }
+              >
+                {wideBusy ? (
+                  <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
+                ) : wideImage.shareReady ? (
+                  <ImageDown aria-hidden />
+                ) : wideImage.failed ? (
+                  <TriangleAlert aria-hidden />
+                ) : (
+                  <Download aria-hidden />
+                )}
+                {wideBusy
+                  ? m.recap_downloading()
+                  : wideImage.shareReady
+                    ? m.save_image_ready()
+                    : wideImage.failed
+                      ? m.recap_download_failed()
+                      : m.recap_cover_download()}
+              </Button>
+            }
+          >
+            <RecapEmbed login={player.login} name={player.name} year={season.year} />
+          </RecapCoverShare>
+        </div>
       </section>
     </main>
   )

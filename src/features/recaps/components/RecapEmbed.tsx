@@ -118,10 +118,13 @@ export function RecapEmbed({ login, name, year }: RecapEmbedProps) {
   return (
     <section aria-labelledby="recap-embed" className="flex w-full flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h3 id="recap-embed" className="text-lg font-semibold">
+        <h3
+          id="recap-embed"
+          className="font-mono text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase"
+        >
           {m.recap_embed_title()}
         </h3>
-        <p className="text-sm text-pretty text-muted-foreground">{m.recap_embed_hint()}</p>
+        <p className="text-sm text-balance text-muted-foreground">{m.recap_embed_hint()}</p>
       </div>
       <div className="overflow-hidden rounded-xl bg-neutral-950 ring-1 ring-border">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-2">
