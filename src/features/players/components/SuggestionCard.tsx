@@ -16,9 +16,12 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 export const SUGGESTION_FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
 
-/** The sideways-scrolling row on phones, four columns on wide screens. */
+/**
+ * The sideways-scrolling row on phones, four columns on wide screens. A scrolling row clips on every side, so
+ * the top padding keeps the cards' outline (drawn as a shadow) from being cut off.
+ */
 export const SUGGESTION_ROW =
-  "relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0"
+  "relative -mx-4 -mt-2 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-2 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:mt-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pt-0 lg:pb-0"
 
 export const SUGGESTION_BUTTON =
   "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors hover:bg-muted"
@@ -41,7 +44,8 @@ export function SuggestionCard({
   showLogin = true
 }: SuggestionCardProps) {
   return (
-    <li className="surface flex w-72 shrink-0 snap-start flex-col gap-3 p-3 lg:w-auto">
+    // Narrow enough on phones that about half of the next card shows, so the row reads as one to scroll.
+    <li className="surface flex w-56 shrink-0 snap-start flex-col gap-3 p-3 sm:w-72 lg:w-auto">
       <Link
         to="/{-$lang}/u/$username"
         params={{ lang: getLangParam(), username: player.login }}
