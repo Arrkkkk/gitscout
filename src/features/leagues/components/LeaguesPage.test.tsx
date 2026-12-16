@@ -124,6 +124,66 @@ describe("LeaguesPage", () => {
     expect(within(ranked).getByText("8 verified")).toBeInTheDocument()
   })
 
+  it("puts companies with verified people above the A–Z grid", async () => {
+    signedIn()
+    vi.mocked(getMyLeagues).mockResolvedValue([])
+    vi.mocked(getLeagueBoard).mockResolvedValue({
+      ...board,
+      entries: [
+        ...board.entries,
+        {
+          kind: "company",
+          id: "getir",
+          name: "Getir",
+          members: 19,
+          verified: 1,
+          score: null,
+          rank: null,
+          faces: [],
+          initials: ["G"],
+          logo: null
+        }
+      ]
+    })
+    renderPage()
+
+    const closest = await screen.findByRole("region", { name: /closest to the ranking/i })
+    expect(within(closest).getByRole("link", { name: /getir/i })).toBeInTheDocument()
+    expect(within(closest).queryByText("Trendyol")).not.toBeInTheDocument()
+    const waiting = screen.getByRole("region", { name: /company leagues/i })
+    expect(within(waiting).queryByText("Getir")).not.toBeInTheDocument()
+  })
+
+  it("opens the new league row from the ranking's open place", async () => {
+    signedIn()
+    vi.mocked(getMyLeagues).mockResolvedValue([])
+    const user = userEvent.setup()
+    renderPage()
+
+    const ranked = await screen.findByRole("region", { name: /this month's ranking/i })
+    await user.click(within(ranked).getByRole("button", { name: /place 3 is open/i }))
+    expect(await screen.findByLabelText(/league name/i)).toHaveFocus()
+  })
+
+  it("asks a visitor to sign in from the ranking's open place", async () => {
+    const mutate = vi.fn()
+    vi.mocked(useStartGithubLogin).mockReturnValue({
+      mutate,
+      isPending: false,
+      isSuccess: false
+    } as unknown as ReturnType<typeof useStartGithubLogin>)
+    vi.mocked(useViewer).mockReturnValue({
+      data: undefined,
+      isPending: false
+    } as unknown as ReturnType<typeof useViewer>)
+    const user = userEvent.setup()
+    renderPage()
+
+    const ranked = await screen.findByRole("region", { name: /this month's ranking/i })
+    await user.click(within(ranked).getByRole("button", { name: /place 3 is open/i }))
+    expect(mutate).toHaveBeenCalledOnce()
+  })
+
   it("links a friend league only for its members; the code stays out for everyone else", async () => {
     signedIn()
     vi.mocked(getMyLeagues).mockResolvedValue([league])

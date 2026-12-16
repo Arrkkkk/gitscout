@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { BadgeCheck, ChevronRight, Lock, Users } from "lucide-react"
+import { BadgeCheck, ChevronRight, Lock, Plus, Users } from "lucide-react"
 import { cn } from "cn"
 
 import type { LeagueBoard, LeagueBoardEntry, MyLeague } from "@/types/league.types"
@@ -12,6 +12,7 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { CompanyLogo } from "@/components/shared/CompanyLogo"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 const ROW_CLASS = "flex items-center gap-3 px-3 py-3 sm:px-4"
 const LINK_CLASS =
@@ -20,6 +21,8 @@ const LINK_CLASS =
 const STANDING_CLASS = "flex w-12 shrink-0 justify-end sm:w-24"
 const SCORE_CLASS = "w-10 shrink-0 text-end"
 const FACES_CLASS = "w-14 max-sm:hidden"
+/** While the ranking is this short, the next place shows as open. */
+const OPEN_PLACE_UNTIL = 3
 
 type LeagueBoardTableProps = {
   board: LeagueBoard
@@ -27,15 +30,29 @@ type LeagueBoardTableProps = {
   codes: ReadonlyMap<string, string>
   /** The person's own leagues below the public size, shown to them alone under the ranking. */
   forming?: readonly MyLeague[]
+  /** Starts a new league for the person, or their sign-in first; without it the open place isn't offered. */
+  onStartLeague?: () => void
 }
 
 /**
  * Leagues with a score ranked by it, then company leagues without enough verified members as an alphabetical
  * grid: they have no place to show, so a narrow list of them would only be long.
  */
-export function LeagueBoardTable({ board, codes, forming = [] }: LeagueBoardTableProps) {
+export function LeagueBoardTable({
+  board,
+  codes,
+  forming = [],
+  onStartLeague
+}: LeagueBoardTableProps) {
   const ranked = board.entries.filter((entry) => entry.rank !== null)
-  const waiting = board.entries.filter((entry) => entry.rank === null)
+  const unranked = board.entries.filter((entry) => entry.rank === null)
+  // Companies with someone verified are the next to enter the ranking, so they come first, out of the A–Z grid.
+  // A company's size says nothing about whether its people verify, so only the verified count and the name order them.
+  const collator = new Intl.Collator(getLocale())
+  const closest = unranked
+    .filter((entry) => entry.kind === "company" && entry.verified > 0)
+    .sort((a, b) => b.verified - a.verified || collator.compare(a.name, b.name))
+  const waiting = unranked.filter((entry) => !closest.includes(entry))
 
   return (
     <>
@@ -61,12 +78,37 @@ export function LeagueBoardTable({ board, codes, forming = [] }: LeagueBoardTabl
                   <BoardRow entry={entry} code={codes.get(entry.id)} />
                 </li>
               ))}
+              {onStartLeague && ranked.length < OPEN_PLACE_UNTIL ? (
+                <li>
+                  <OpenPlaceRow place={ranked.length + 1} onClick={onStartLeague} />
+                </li>
+              ) : null}
             </ol>
           </div>
         )}
         {forming.length > 0 ? <FormingRows leagues={forming} /> : null}
         <Legend />
       </section>
+
+      {closest.length > 0 ? (
+        <section aria-labelledby="league-closest-heading" className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id="league-closest-heading" className="text-lg font-semibold text-balance">
+              {m.league_board_closest_heading()}
+            </h2>
+            <p className="text-sm text-balance text-muted-foreground">
+              {m.league_board_closest_note({ min: LEAGUE_ACTIVE_MIN })}
+            </p>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {closest.map((entry) => (
+              <li key={`${entry.kind}:${entry.id}`}>
+                <WaitingCard entry={entry} code={codes.get(entry.id)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {waiting.length > 0 ? (
         <section aria-labelledby="league-waiting-heading" className="flex flex-col gap-3">
@@ -145,6 +187,36 @@ function FormingRows({ leagues }: { leagues: readonly MyLeague[] }) {
         ))}
       </ul>
     </div>
+  )
+}
+
+/** The next place while the ranking is short: it opens the same new league row as the button above. */
+function OpenPlaceRow({ place, onClick }: { place: number; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        LINK_CLASS,
+        ROW_CLASS,
+        "m-2 w-[calc(100%-1rem)] rounded-lg border border-dashed text-start text-muted-foreground"
+      )}
+    >
+      <span className="w-6 shrink-0 text-center font-mono text-sm tabular-nums">{place}</span>
+      <span
+        aria-hidden
+        className="flex size-8 shrink-0 items-center justify-center rounded-[22%] border border-dashed"
+      >
+        <Plus className="size-4" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-medium text-foreground">
+          {m.league_board_open_place({ place })}
+        </span>
+        <span className="truncate text-xs">{m.league_board_open_place_cta()}</span>
+      </span>
+      <ChevronRight aria-hidden className="size-4 shrink-0" />
+    </button>
   )
 }
 
