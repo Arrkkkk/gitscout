@@ -1,11 +1,20 @@
 import { Link } from "@tanstack/react-router"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, FileText } from "lucide-react"
 import { cn } from "cn"
 
 import type { ListPlayer } from "@/types/player.types"
 
 import { getLangParam } from "@/helpers/localized-url"
 
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from "@/components/ui/dialog"
 import { ReadmeBadgeContent } from "@/features/players/components/ReadmeBadgeContent"
 import * as m from "@/paraglide/messages.js"
 
@@ -26,6 +35,8 @@ type ReadmeBadgeSectionProps = {
  * sizes (mini strip, medium and full card), each previewed on the spot without waiting for the server.
  */
 export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadgeSectionProps) {
+  // The generator is the longest block on a phone and mostly serves the card's owner, so visitors open it on demand.
+  const collapsible = viewer.kind !== "owner"
   return (
     <section
       id={id}
@@ -52,7 +63,26 @@ export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadg
           </Link>
         ) : null}
       </div>
-      <ReadmeBadgeContent player={player} />
+      <div className={cn(collapsible && "max-md:hidden")}>
+        <ReadmeBadgeContent player={player} />
+      </div>
+      {collapsible ? (
+        <Dialog>
+          <DialogTrigger
+            render={<Button variant="outline" size="sm" className="self-start md:hidden" />}
+          >
+            <FileText aria-hidden />
+            {m.readme_badge_open()}
+          </DialogTrigger>
+          <DialogContent className="max-h-[90dvh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>{m.readme_badge()}</DialogTitle>
+              <DialogDescription>{m.readme_badge_hint_neutral()}</DialogDescription>
+            </DialogHeader>
+            <ReadmeBadgeContent player={player} />
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </section>
   )
 }
