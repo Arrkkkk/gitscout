@@ -16,6 +16,27 @@ describe("groupCompanies", () => {
     expect(members(groups, "prontopro")).toEqual(["blind"])
   })
 
+  it("merges another name of one company and shows the name people know", () => {
+    const groups = groupCompanies([
+      { company: "@anthropics", player: "a" },
+      { company: "@Anthropic", player: "b" },
+      { company: "Anthropic", player: "c" },
+      { company: "@facebook", player: "d" },
+      { company: "Meta", player: "e" },
+      { company: "@Twitter", player: "f" }
+    ])
+    const anthropic = groups.find((group) => group.slug === "anthropics")
+    expect(anthropic?.players).toEqual(["a", "b", "c"])
+    expect(anthropic?.name).toBe("Anthropic")
+    expect(anthropic?.org).toBe("anthropics")
+    expect(groups.find((group) => group.slug === "facebook")).toMatchObject({
+      name: "Meta (Facebook)",
+      players: ["d", "e"]
+    })
+    expect(groups.find((group) => group.slug === "twitter")?.name).toBe("X (Twitter)")
+    expect(groups.some((group) => group.slug === "anthropic" || group.slug === "meta")).toBe(false)
+  })
+
   it("leaves out companies no one links to a GitHub account", () => {
     expect(groupCompanies([{ company: "Red Hat", player: "a" }])).toEqual([])
   })

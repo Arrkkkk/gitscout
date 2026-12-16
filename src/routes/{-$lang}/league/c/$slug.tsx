@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 
+import { COMPANY_ALIASES } from "@/constants/company-aliases.constants"
 import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
@@ -11,6 +12,16 @@ import { companyLeagueQueryOptions } from "@/api/league.queries"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/league/c/$slug")({
+  beforeLoad: ({ params }) => {
+    const canonical = COMPANY_ALIASES[params.slug]
+    if (canonical) {
+      throw redirect({
+        to: "/{-$lang}/league/c/$slug",
+        params: { ...params, slug: canonical },
+        statusCode: 301
+      })
+    }
+  },
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(companyLeagueQueryOptions(params.slug)),
   head: ({ loaderData, params }) => ({

@@ -12,6 +12,18 @@ import {
 const slugOf = (raw: string) => companyName(raw)?.slug ?? null
 
 describe("companyName", () => {
+  it("puts another name of one company in its league", () => {
+    expect(companyName("Anthropic")).toEqual({ slug: "anthropics", label: "Anthropic", org: null })
+    expect(companyName("@anthropic")).toEqual({
+      slug: "anthropics",
+      label: "anthropic",
+      org: "anthropics"
+    })
+    expect(slugOf("@anthropics")).toBe("anthropics")
+    expect(slugOf("Meta")).toBe("facebook")
+    expect(slugOf("Twitter Inc.")).toBe("twitter")
+  })
+
   it("gives one slug to the spellings of one employer", () => {
     for (const raw of [
       "@trendyol",

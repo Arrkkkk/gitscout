@@ -1,7 +1,7 @@
 import {
+  companyDisplayName,
   companyNames,
   handleRoot,
-  pickCompanyLabel,
   pickCompanyOrg
 } from "@/helpers/company/company-name"
 
@@ -56,7 +56,7 @@ export function groupCompanies<TPlayer>(
   }
   return linked.map(({ slug, org, group, aliases }) => ({
     slug,
-    name: pickCompanyLabel(group.labels),
+    name: companyDisplayName(slug, group.labels),
     org,
     aliases,
     players: group.players

@@ -20,7 +20,7 @@ import { readShared, writeShared } from "@/server/shared-cache.server"
  * twice an hour, for every server through the shared cache.
  */
 const DATA_MS = 30 * 60_000
-const SHARED_KEY = "company-leagues:v8"
+const SHARED_KEY = "company-leagues:v9"
 
 const playerSchema = z.object({
   githubId: z.number().nullable(),
