@@ -204,7 +204,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
           column then spans only the picture, its first button level with the picture's top and its last with
           the bottom.
         */}
-        <div className="mt-10 grid w-full items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-6 lg:gap-y-3">
+        <div className="mt-10 grid w-full items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-6 lg:gap-y-3">
           <figure className="flex w-full flex-col items-center gap-3 lg:contents">
             <div className="relative isolate w-full lg:col-start-1 lg:row-start-1">
               {/* The card's colour glowing behind the picture, so it reads as the thing to take away. */}
