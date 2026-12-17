@@ -15,13 +15,15 @@ import * as m from "@/paraglide/messages.js"
 type PlayerCardMediumProps = {
   player: ListPlayer
   className?: string
+  /** Keeps the stat row's space but leaves it blank, for an old card whose stats weren't stored. */
+  statsHidden?: boolean
 }
 
 /**
  * Compact version of the full card: score, avatar, name and six stats. Wide enough (~165px) for two cards
  * side by side in a narrow space; the medium README badge draws the same layout.
  */
-export function PlayerCardMedium({ player, className }: PlayerCardMediumProps) {
+export function PlayerCardMedium({ player, className, statsHidden }: PlayerCardMediumProps) {
   const creator = creatorCardFor(player.login)
   return (
     <figure
@@ -89,7 +91,14 @@ export function PlayerCardMedium({ player, className }: PlayerCardMediumProps) {
 
         <div aria-hidden className="scout-card-rule relative mt-2.5 w-full border-t" />
 
-        <dl className="relative mt-2 grid grid-cols-3 gap-x-1 gap-y-2">
+        {/* Hidden rather than removed, so a card without its stats keeps the same height as the one beside it. */}
+        <dl
+          aria-hidden={statsHidden || undefined}
+          className={cn(
+            "relative mt-2 grid grid-cols-3 gap-x-1 gap-y-2",
+            statsHidden && "invisible"
+          )}
+        >
           {STAT_ORDER.map((key) => {
             const value = player.stats[key].value
             return (

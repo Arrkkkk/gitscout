@@ -283,7 +283,8 @@ export const FEATURES = [
   "team_card_pick",
   "snow_toggle",
   "recap_music",
-  "announcements_open"
+  "announcements_open",
+  "level_up"
 ] as const
 
 export type Feature = (typeof FEATURES)[number]

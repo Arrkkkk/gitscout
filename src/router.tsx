@@ -47,6 +47,8 @@ declare module "@tanstack/react-router" {
     cardLookup?: boolean
     /** Local-only replay of the reveal: a new value remounts the profile so the reveal starts over. */
     revealReplay?: number
+    /** Local-only: the profile plays its owner's level-up moment, as if the card had just reached its tier. */
+    levelUpPreview?: boolean
     /** Which link opened a recap story; a recap opened without one came from its address. */
     recapFrom?: RecapStorySource
     /** How the recap's home page was reached; its links hand it on to the story. */

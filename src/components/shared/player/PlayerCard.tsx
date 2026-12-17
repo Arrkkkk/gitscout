@@ -47,6 +47,8 @@ type PlayerCardProps = {
    * that should still be true if that honour changes (the year recap).
    */
   plain?: boolean
+  /** Keeps the stat row's space but leaves it blank, for an old card whose stats weren't stored. */
+  statsHidden?: boolean
 }
 
 /** Ornaments scattered over the empty areas of celebration cards. Team cards have a crest watermark instead. */
@@ -78,7 +80,7 @@ function teamStyle(team: Team): CSSProperties {
 /** Keep i/İ correct when uppercasing: English rules unless there are Turkish characters. */
 const TURKISH_CHARS = /[çğıöşüÇĞİÖŞÜ]/
 
-export function PlayerCard({ player, ref, occasion, plain }: PlayerCardProps) {
+export function PlayerCard({ player, ref, occasion, plain, statsHidden }: PlayerCardProps) {
   // The style cards redraw the whole card, so they take over before any of the frame below.
   if (occasion === "pixel") return <PixelCard player={player} ref={ref} />
   if (occasion === "lego") return <LegoCard player={player} ref={ref} />
@@ -213,7 +215,11 @@ export function PlayerCard({ player, ref, occasion, plain }: PlayerCardProps) {
 
         <div aria-hidden className="scout-card-rule relative mx-auto mt-4 w-full border-t" />
 
-        <dl className="relative mt-3 grid grid-cols-6 gap-1">
+        {/* Hidden rather than removed, so a card without its stats keeps the same height as the one beside it. */}
+        <dl
+          aria-hidden={statsHidden || undefined}
+          className={cn("relative mt-3 grid grid-cols-6 gap-1", statsHidden && "invisible")}
+        >
           {STAT_ORDER.map((key) => {
             const stat = player.stats[key]
             return (

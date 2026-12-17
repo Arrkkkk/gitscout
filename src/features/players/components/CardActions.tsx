@@ -31,6 +31,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { ChallengeButton } from "@/features/players/components/ChallengeButton"
 import { DreamTeamButton } from "@/features/players/components/DreamTeamButton"
 import { DuelSwordsIcon } from "@/features/players/components/DuelSwordsIcon"
+import { LevelUpReplayButton } from "@/features/players/components/LevelUpReplayButton"
 import { readmeBadgeOpenId } from "@/features/players/components/ReadmeBadgeSection"
 import { RevealReplayButton } from "@/features/players/components/RevealReplayButton"
 import { shareText } from "@/features/players/helpers/share-text"
@@ -197,6 +198,7 @@ export function CardActions({
       {isOwner ? null : <DreamTeamButton player={player} />}
       {/* For testing the reveal; never part of a production build. */}
       {import.meta.env.DEV ? <RevealReplayButton /> : null}
+      {import.meta.env.DEV ? <LevelUpReplayButton /> : null}
     </div>
   )
 }

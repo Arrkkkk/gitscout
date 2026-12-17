@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import type { StatKey } from "@/types/player.types"
 import { RANK_CHANGE_MAX_DAYS, SCORE_VERSION } from "@/constants/scoring.constants"
 
 import {
@@ -264,31 +265,71 @@ export type OwnerActivity = {
    * The newest snapshot scored by this formula, with how many cards it ranked; `null` before the first one.
    * The list grows between snapshots, so a rank only compares as a share of that count.
    */
-  snapshot: { takenAt: Date; rank: number; total: number } | null
+  snapshot: { takenAt: Date; ovr: number; rank: number; total: number } | null
+  /**
+   * The card in each stored round, newest first and at most a year back: the level-up dialog draws its "before" card
+   * from the newest round still in the old tier. `stats` is `null` in rounds taken before they were stored.
+   */
+  history: { ovr: number; stats: Record<StatKey, number> | null }[]
   /** Profile views over the last 30 UTC days. */
   views: number
 }
 
+/** Rounds come monthly: a year of them is plenty to find the card's last one in its old tier. */
+const HISTORY_ROUNDS = 13
+
+type StatColumns = Record<StatKey, number | null>
+
+/** The six stored stats, or `null` when the round didn't store them. */
+function snapshotStats(row: StatColumns): Record<StatKey, number> | null {
+  const { act, imp, com, rep, con, exp } = row
+  if (act === null || imp === null || com === null || rep === null || con === null || exp === null)
+    return null
+  return { act, imp, com, rep, con, exp }
+}
+
 /** Small indexed reads by login and snapshot time, so the owner's panel costs almost nothing per visit. */
 export async function getOwnerActivity(login: string): Promise<OwnerActivity> {
-  if (usesSampleData) return { snapshot: null, views: 0 }
+  if (usesSampleData) return { snapshot: null, history: [], views: 0 }
   const sql = getDb()
   const [snapshot] = z
     .array(
       z.object({
         taken_at: z.date(),
+        ovr: z.number(),
         rank: z.number(),
         total: z.coerce.number()
       })
     )
     .parse(
       await sql`
-        select own.taken_at, own.rank,
+        select own.taken_at, own.ovr, own.rank,
           (select count(*) from player_snapshots all_ where all_.taken_at = own.taken_at) as total
         from player_snapshots own
         where own.login = ${keyOf(login)} and own.score_version = ${SCORE_VERSION}
         order by own.taken_at desc
         limit 1
+      `
+    )
+  const history = z
+    .array(
+      z.object({
+        ovr: z.number(),
+        act: z.number().nullable(),
+        imp: z.number().nullable(),
+        com: z.number().nullable(),
+        rep: z.number().nullable(),
+        con: z.number().nullable(),
+        exp: z.number().nullable()
+      })
+    )
+    .parse(
+      await sql`
+        select ovr, act, imp, com, rep, con, exp
+        from player_snapshots
+        where login = ${keyOf(login)} and score_version = ${SCORE_VERSION}
+        order by taken_at desc
+        limit ${HISTORY_ROUNDS}
       `
     )
   const [views] = z.array(z.object({ views: z.coerce.number() })).parse(
@@ -302,10 +343,12 @@ export async function getOwnerActivity(login: string): Promise<OwnerActivity> {
     snapshot: snapshot
       ? {
           takenAt: snapshot.taken_at,
+          ovr: snapshot.ovr,
           rank: snapshot.rank,
           total: snapshot.total
         }
       : null,
+    history: history.map((row) => ({ ovr: row.ovr, stats: snapshotStats(row) })),
     views: views?.views ?? 0
   }
 }
