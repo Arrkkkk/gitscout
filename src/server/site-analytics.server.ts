@@ -1,6 +1,11 @@
 import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server"
 
-import type { AnalyticsEvent, SignInOutcomeEvent } from "@/schemas/analytics.schema"
+import type {
+  AnalyticsEvent,
+  ReferrerChannel,
+  SignInOutcomeEvent,
+  SiteReferredEvent
+} from "@/schemas/analytics.schema"
 
 import { ipBucket } from "@/helpers/ip-bucket"
 import { isBot } from "@/helpers/is-bot"
@@ -32,13 +37,15 @@ function countableVisitor(): Visitor | null {
 
 /**
  * Writes the page view to Supabase (`source = 'site'`). The same person's same path, profile or
- * duel is counted once per UTC day; the app role cannot write to the tables directly.
+ * duel is counted once per UTC day; the app role cannot write to the tables directly. A visit's first page
+ * view also names the site it came from, counted as a `site_referred` event in the same request.
  */
-export async function savePageView(path: string): Promise<void> {
+export async function savePageView(path: string, referrer?: ReferrerChannel): Promise<void> {
   const visitor = countableVisitor()
   if (!visitor) return
   const sql = getDb()
   await sql`select gitscout.record_page_view(${path}, ${visitor.ip}, ${visitor.userAgent})`
+  if (referrer) await saveEvent({ name: "site_referred", from: referrer })
 }
 
 /**
@@ -48,7 +55,7 @@ export async function savePageView(path: string): Promise<void> {
 export async function saveEvent({
   name,
   ...properties
-}: AnalyticsEvent | SignInOutcomeEvent): Promise<void> {
+}: AnalyticsEvent | SignInOutcomeEvent | SiteReferredEvent): Promise<void> {
   const visitor = countableVisitor()
   if (!visitor) return
   const sql = getDb()

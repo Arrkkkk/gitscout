@@ -455,3 +455,30 @@ export const signInOutcomeEventSchema = z.discriminatedUnion("name", [
 ])
 
 export type SignInOutcomeEvent = z.infer<typeof signInOutcomeEventSchema>
+
+/** The other sites a visit can arrive from; any other site is `other`. */
+export const REFERRER_CHANNELS = [
+  "google",
+  "bing",
+  "duckduckgo",
+  "x",
+  "linkedin",
+  "reddit",
+  "devto",
+  "github",
+  "producthunt",
+  "hackernews",
+  "facebook",
+  "instagram",
+  "youtube",
+  "whatsapp",
+  "telegram",
+  "chatgpt",
+  "perplexity",
+  "other"
+] as const
+
+export type ReferrerChannel = (typeof REFERRER_CHANNELS)[number]
+
+/** A visit that arrived from another site, recorded by the server alongside the first page view. */
+export type SiteReferredEvent = { name: "site_referred"; from: ReferrerChannel }
