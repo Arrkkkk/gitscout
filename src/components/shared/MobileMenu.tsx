@@ -17,6 +17,9 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 
+import type { CtaPlacement } from "@/schemas/analytics.schema"
+
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
@@ -39,8 +42,12 @@ export function MobileMenu() {
   const lang = getLangParam()
   const [open, setOpen] = useState(false)
   const { data: viewer, isPending } = useViewer()
-  // A link keeps the page behind the sheet, so the sheet closes itself once one is chosen.
-  const close = () => setOpen(false)
+  // A link keeps the page behind the sheet, so the sheet closes itself once one is chosen; the click is counted
+  // apart from the wide header's, so the two bars can be compared.
+  const go = (placement: CtaPlacement) => () => {
+    trackEvent({ name: "cta_clicked", placement })
+    setOpen(false)
+  }
 
   return (
     <Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
@@ -69,47 +76,67 @@ export function MobileMenu() {
               to="/{-$lang}"
               params={{ lang }}
               activeOptions={{ exact: true }}
-              onClick={close}
+              onClick={go("menu_home")}
               className={linkClass}
             >
               <House aria-hidden />
               <span className="site-nav-label">{m.nav_home()}</span>
             </Link>
-            <SeasonNavLink onClick={close} className={linkClass}>
+            <SeasonNavLink onClick={go("menu_recap")} className={linkClass}>
               <Snowflake aria-hidden />
               <span className="site-nav-label">{m.nav_season()}</span>
             </SeasonNavLink>
             <Link
               to="/{-$lang}/leaderboard"
               params={{ lang }}
-              onClick={close}
+              onClick={go("menu_leaderboard")}
               className={linkClass}
             >
               <Trophy aria-hidden />
               <span className="site-nav-label">{m.nav_leaderboard()}</span>
             </Link>
-            <Link to="/{-$lang}/vs" params={{ lang }} onClick={close} className={linkClass}>
+            <Link
+              to="/{-$lang}/vs"
+              params={{ lang }}
+              onClick={go("menu_duel")}
+              className={linkClass}
+            >
               <Swords aria-hidden />
               <span className="site-nav-label">{m.nav_duel()}</span>
             </Link>
-            <Link to="/{-$lang}/league" params={{ lang }} onClick={close} className={linkClass}>
+            <Link
+              to="/{-$lang}/league"
+              params={{ lang }}
+              onClick={go("menu_league")}
+              className={linkClass}
+            >
               <Shield aria-hidden />
               <span className="site-nav-label">{m.nav_league()}</span>
             </Link>
           </div>
           <div className="flex flex-col border-t pt-2">
-            <Link to="/{-$lang}/top" params={{ lang }} onClick={close} className={linkClass}>
+            <Link
+              to="/{-$lang}/top"
+              params={{ lang }}
+              onClick={go("menu_top")}
+              className={linkClass}
+            >
               <Globe aria-hidden />
               <span className="site-nav-label">{m.footer_top_hub()}</span>
             </Link>
-            <Link to="/{-$lang}/risers" params={{ lang }} onClick={close} className={linkClass}>
+            <Link
+              to="/{-$lang}/risers"
+              params={{ lang }}
+              onClick={go("menu_risers")}
+              className={linkClass}
+            >
               <TrendingUp aria-hidden />
               <span className="site-nav-label">{m.nav_risers()}</span>
             </Link>
             <Link
               to="/{-$lang}/special-cards"
               params={{ lang }}
-              onClick={close}
+              onClick={go("menu_special_cards")}
               className={linkClass}
             >
               <Gem aria-hidden />
@@ -117,11 +144,21 @@ export function MobileMenu() {
             </Link>
           </div>
           <div className="flex flex-col border-t pt-2">
-            <Link to="/{-$lang}/rating" params={{ lang }} onClick={close} className={linkClass}>
+            <Link
+              to="/{-$lang}/rating"
+              params={{ lang }}
+              onClick={go("menu_rating")}
+              className={linkClass}
+            >
               <Calculator aria-hidden />
               <span className="site-nav-label">{m.nav_rating()}</span>
             </Link>
-            <Link to="/{-$lang}/about" params={{ lang }} onClick={close} className={linkClass}>
+            <Link
+              to="/{-$lang}/about"
+              params={{ lang }}
+              onClick={go("menu_about")}
+              className={linkClass}
+            >
               <Info aria-hidden />
               <span className="site-nav-label">{m.nav_about()}</span>
             </Link>
@@ -132,7 +169,7 @@ export function MobileMenu() {
               <Link
                 to="/{-$lang}/login"
                 params={{ lang }}
-                onClick={close}
+                onClick={go("menu_sign_in")}
                 className={cn(linkClass, "text-foreground")}
               >
                 <CircleUserRound aria-hidden />

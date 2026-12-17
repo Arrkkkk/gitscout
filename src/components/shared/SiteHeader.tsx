@@ -2,6 +2,9 @@ import { Link } from "@tanstack/react-router"
 import { Snowflake } from "lucide-react"
 import { cn } from "cn"
 
+import type { CtaPlacement } from "@/schemas/analytics.schema"
+
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { AccountButton } from "@/components/shared/AccountButton"
@@ -14,6 +17,11 @@ import * as m from "@/paraglide/messages.js"
 
 const navLinkClass =
   "inline-flex min-h-6 items-center rounded-sm font-mono whitespace-nowrap text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground site-nav-link"
+
+/** Counts which header link sent a visitor: a page view alone can't tell the bar from the page's own boxes. */
+function trackHeaderLink(placement: CtaPlacement) {
+  return () => trackEvent({ name: "cta_clicked", placement })
+}
 
 export function SiteHeader() {
   const lang = getLangParam()
@@ -31,6 +39,7 @@ export function SiteHeader() {
           to="/{-$lang}"
           params={{ lang }}
           lang="en"
+          onClick={trackHeaderLink("header_logo")}
           className="relative z-10 inline-flex items-center gap-2 rounded-sm font-mono text-base font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:gap-2.5 sm:text-xl"
         >
           <img src="/logo-flat.svg" alt="" width={28} height={28} className="size-6 sm:size-7" />
@@ -43,17 +52,35 @@ export function SiteHeader() {
           {/* Below md the links move into the bottom sheet; the bar keeps the menu, the logo and the tools. */}
           <div className="hidden items-center gap-4 md:flex lg:gap-5">
             {/* The season leads while it runs, in the same colour as the rest. */}
-            <SeasonNavLink className={cn(navLinkClass, "gap-1.5")}>
+            <SeasonNavLink
+              onClick={trackHeaderLink("header_recap")}
+              className={cn(navLinkClass, "gap-1.5")}
+            >
               <Snowflake aria-hidden className="size-4 shrink-0" />
               {m.nav_season()}
             </SeasonNavLink>
-            <Link to="/{-$lang}/leaderboard" params={{ lang }} className={navLinkClass}>
+            <Link
+              to="/{-$lang}/leaderboard"
+              params={{ lang }}
+              onClick={trackHeaderLink("header_leaderboard")}
+              className={navLinkClass}
+            >
               {m.nav_leaderboard()}
             </Link>
-            <Link to="/{-$lang}/vs" params={{ lang }} className={navLinkClass}>
+            <Link
+              to="/{-$lang}/vs"
+              params={{ lang }}
+              onClick={trackHeaderLink("header_duel")}
+              className={navLinkClass}
+            >
               {m.nav_duel()}
             </Link>
-            <Link to="/{-$lang}/league" params={{ lang }} className={navLinkClass}>
+            <Link
+              to="/{-$lang}/league"
+              params={{ lang }}
+              onClick={trackHeaderLink("header_league")}
+              className={navLinkClass}
+            >
               {m.nav_league()}
             </Link>
           </div>

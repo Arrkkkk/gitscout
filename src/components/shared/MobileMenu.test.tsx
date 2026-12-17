@@ -2,6 +2,8 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { trackEvent } from "@/lib/analytics"
+
 import { useViewer } from "@/hooks/use-viewer"
 
 import { MobileMenu } from "@/components/shared/MobileMenu"
@@ -11,6 +13,8 @@ vi.mock("@/hooks/use-viewer", () => ({
   useViewer: vi.fn(),
   useLogout: () => ({ mutate: vi.fn(), isPending: false })
 }))
+
+vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }))
 
 const mockUseViewer = vi.mocked(useViewer)
 
@@ -24,6 +28,7 @@ function renderMenu() {
 describe("MobileMenu", () => {
   beforeEach(() => {
     mockUseViewer.mockReset()
+    vi.mocked(trackEvent).mockClear()
     mockUseViewer.mockReturnValue({ data: null } as unknown as ReturnType<typeof useViewer>)
   })
 
@@ -52,6 +57,17 @@ describe("MobileMenu", () => {
     // These stay in the footer.
     expect(screen.queryByRole("link", { name: "Hall of Fame" })).toBeNull()
     expect(screen.queryByRole("link", { name: "Privacy" })).toBeNull()
+  })
+
+  it("counts the chosen link apart from the header bar's", async () => {
+    const user = userEvent.setup()
+
+    renderMenu()
+
+    await user.click(await screen.findByRole("button", { name: "Menu" }))
+    await user.click(await screen.findByRole("link", { name: "Duel" }))
+
+    expect(trackEvent).toHaveBeenCalledWith({ name: "cta_clicked", placement: "menu_duel" })
   })
 
   it("closes the sheet once a link is chosen", async () => {

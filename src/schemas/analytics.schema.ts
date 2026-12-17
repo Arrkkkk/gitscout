@@ -269,7 +269,25 @@ export const CTA_PLACEMENTS = [
   "bell_recap",
   "bell_sign_in",
   "bell_league",
-  "bell_duel"
+  "bell_duel",
+  // The header bar's links on wide screens.
+  "header_logo",
+  "header_recap",
+  "header_leaderboard",
+  "header_duel",
+  "header_league",
+  // The same pages from the phone menu's sheet, counted apart from the bar.
+  "menu_home",
+  "menu_recap",
+  "menu_leaderboard",
+  "menu_duel",
+  "menu_league",
+  "menu_top",
+  "menu_risers",
+  "menu_special_cards",
+  "menu_rating",
+  "menu_about",
+  "menu_sign_in"
 ] as const
 
 export type CtaPlacement = (typeof CTA_PLACEMENTS)[number]
