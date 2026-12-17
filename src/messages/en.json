@@ -1484,7 +1484,6 @@
   "settings_email_title": "Email notifications",
   "settings_email_body": "Emails go to your GitHub address. Unsubscribe anytime.",
   "settings_email_saved": "Email preference saved",
-  "home_recap_pill": "Your {year} recap is ready",
   "home_history_pill": "Your {year} card is kept",
   "nav_new": "New",
   "card_recap_title": "The {year} recap is ready",
