@@ -2,6 +2,7 @@ import type { ListPlayer, ScoredPlayer } from "@/types/player.types"
 import { BADGE_SIGNATURE, CODE_BADGE_WIDTHS } from "@/constants/badge.constants"
 import { CODE_DIALECTS, CODE_THEME, DEFAULT_CODE_DIALECT } from "@/constants/code-badge.constants"
 import type { CodeDialect, CodeToken } from "@/constants/code-badge.constants"
+import { GITSCOUT_MARK_SVG } from "@/constants/gitscout-mark.constants"
 import { STAT_ORDER } from "@/constants/scoring.constants"
 import type { BadgeLocale, CodeBadgeSize } from "@/schemas/badge.schema"
 
@@ -35,10 +36,11 @@ const CODE_X = 40
  */
 const LINE_CHARS = Math.floor((WIDTH - CODE_X - 14) / (FONT_SIZE * 0.6))
 
+/** The address and the logo before it (12px and a 4px gap), from the right edge's 12px margin. */
+const SIGNATURE_WIDTH = 12 + BADGE_SIGNATURE.length * 11 * 0.6 + 4 + 12
+
 /** Characters of the title that fit in the status bar beside the icon and the site's name. */
-const BRANCH_CHARS = Math.floor(
-  (WIDTH - 26 - 12 - BADGE_SIGNATURE.length * 11 * 0.6 - 16) / (11 * 0.6)
-)
+const BRANCH_CHARS = Math.floor((WIDTH - 26 - SIGNATURE_WIDTH - 16) / (11 * 0.6))
 
 type Token = CodeToken
 type Line = { tokens: Token[]; current?: boolean }
@@ -77,7 +79,6 @@ export function codeDialect(player: LanguageSource): CodeDialect {
 }
 
 function playerLines(player: CodeBadgePlayer, dialect: CodeDialect, locale: BadgeLocale): Line[] {
-  const options = { locale }
   const { quote } = dialect
   const key = (name: string) => dialect.key(name, locale)
   // A string field keeps the whole line inside `LINE_CHARS`; the empty value measures what surrounds it.
@@ -109,11 +110,8 @@ function playerLines(player: CodeBadgePlayer, dialect: CodeDialect, locale: Badg
     { tokens: text("login", player.login) },
     { tokens: text("role", player.position) },
     {
-      tokens: [
-        ...dialect.field(key("rating"), [num(player.ovr)]),
-        plain(" "),
-        comment(`${dialect.comment} ${TIER_NAMES[player.rarity]({}, options)}`)
-      ],
+      // Highlighted as the current line; no rarity comment, which put people off sharing a low tier.
+      tokens: dialect.field(key("rating"), [num(player.ovr)]),
       current: true
     },
     ...(dialect.statsOpen ? [{ tokens: dialect.statsOpen }] : []),
@@ -173,7 +171,7 @@ function renderCodeSvg({
     )
     .join("")
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${shownHeight}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${safeTitle}"><title>${safeTitle}</title><clipPath id="r"><rect width="${WIDTH}" height="${height}" rx="8"/></clipPath><g clip-path="url(#r)"><rect width="${WIDTH}" height="${height}" fill="${THEME.bg}"/><rect width="${WIDTH}" height="${TAB_HEIGHT}" fill="${THEME.bar}"/>${dots}<rect x="58" y="4" width="${WIDTH - 58}" height="${TAB_HEIGHT - 4}" fill="${THEME.bg}"/><rect x="58" y="4" width="${WIDTH - 58}" height="2" fill="${THEME.pink}"/><g font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="${FONT_SIZE}"><text x="70" y="${TAB_HEIGHT / 2 + 6}" font-size="11"><tspan fill="${dialect.tagColor}" font-weight="700">${escapeXml(dialect.tag)}</tspan><tspan fill="${THEME.fg}" dx="7">${escapeXml(file)}</tspan></text>${body}<rect y="${statusY}" width="${WIDTH}" height="${STATUS_HEIGHT}" fill="${THEME.purple}"/><g transform="translate(10 ${statusY + 5}) scale(0.5)" fill="none" stroke="${THEME.bar}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g><text x="26" y="${statusY + 15}" font-size="11" fill="${THEME.bar}">${escapeXml(branch)}</text><text x="${WIDTH - 12}" y="${statusY + 15}" font-size="11" text-anchor="end" fill="${THEME.bar}">${BADGE_SIGNATURE}</text></g></g><rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${height - 1}" rx="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.14"/></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${shownHeight}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${safeTitle}"><title>${safeTitle}</title><clipPath id="r"><rect width="${WIDTH}" height="${height}" rx="8"/></clipPath><g clip-path="url(#r)"><rect width="${WIDTH}" height="${height}" fill="${THEME.bg}"/><rect width="${WIDTH}" height="${TAB_HEIGHT}" fill="${THEME.bar}"/>${dots}<rect x="58" y="4" width="${WIDTH - 58}" height="${TAB_HEIGHT - 4}" fill="${THEME.bg}"/><rect x="58" y="4" width="${WIDTH - 58}" height="2" fill="${THEME.pink}"/><g font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="${FONT_SIZE}"><text x="70" y="${TAB_HEIGHT / 2 + 6}" font-size="11"><tspan fill="${dialect.tagColor}" font-weight="700">${escapeXml(dialect.tag)}</tspan><tspan fill="${THEME.fg}" dx="7">${escapeXml(file)}</tspan></text>${body}<rect y="${statusY}" width="${WIDTH}" height="${STATUS_HEIGHT}" fill="${THEME.purple}"/><g transform="translate(10 ${statusY + 5}) scale(0.5)" fill="none" stroke="${THEME.bar}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g><text x="26" y="${statusY + 15}" font-size="11" fill="${THEME.bar}">${escapeXml(branch)}</text><svg x="${WIDTH - SIGNATURE_WIDTH}" y="${statusY + (STATUS_HEIGHT - 12) / 2}" width="12" height="12" viewBox="0 0 64 64" color="${THEME.bar}">${GITSCOUT_MARK_SVG}</svg><text x="${WIDTH - 12}" y="${statusY + 15}" font-size="11" text-anchor="end" fill="${THEME.bar}">${BADGE_SIGNATURE}</text></g></g><rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${height - 1}" rx="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.14"/></svg>`
 }
 
 type CodeBadgeOptions = { size?: CodeBadgeSize; locale?: BadgeLocale }

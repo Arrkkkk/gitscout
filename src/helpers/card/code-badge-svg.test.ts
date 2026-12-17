@@ -38,7 +38,9 @@ describe("codeBadgeSvg", () => {
     const svg = codeBadgeSvg(PLAYER, { locale: "tr" })
     expect(svg).toContain(">imp<")
     expect(svg).not.toContain(">ist<")
+    // The rarity is only in the accessible title, never written on the badge.
     expect(svg).toContain("altın")
+    expect(svg).not.toMatch(/\/\/ altın|# altın/u)
   })
 
   it("unvanı alt çubukta dal adının yerine yazar, sağda yalnızca site kalır", () => {
@@ -75,7 +77,7 @@ describe("codeBadgeSvg", () => {
     const ruby = codeBadgeSvg({ ...PLAYER, languages: ["Ruby"] })
     expect(ruby).toContain("octocat.rb")
     expect(ruby).toContain("freeze")
-    expect(ruby).toContain("# gold")
+    expect(ruby).not.toContain("# gold")
 
     const go = codeBadgeSvg({ ...PLAYER, topLanguage: "Go" })
     expect(go).toContain(">Name<")
