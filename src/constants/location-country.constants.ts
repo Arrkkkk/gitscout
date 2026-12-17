@@ -229,6 +229,7 @@ export const LOCATION_ALIASES: Record<CountryCode, readonly string[]> = {
   RU: ["russia", "moscow", "saint petersburg", "st petersburg", "novosibirsk"],
   RW: ["rwanda", "kigali"],
   SA: ["saudi arabia", "ksa", "riyadh", "jeddah"],
+  SD: ["sudan", "khartoum", "omdurman"],
   SE: ["sweden", "sverige", "stockholm", "gothenburg", "goteborg", "malmo"],
   SG: ["singapore"],
   SI: ["slovenia", "slovenija", "ljubljana"],
@@ -305,5 +306,6 @@ export const AMBIGUOUS_ISO_CODES: ReadonlySet<string> = new Set([
   "MN",
   "MT",
   "SA",
+  "SD",
   "TN"
 ])
