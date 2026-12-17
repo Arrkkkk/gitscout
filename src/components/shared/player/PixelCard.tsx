@@ -20,6 +20,7 @@ import { rarityLabel, statShort, titleText } from "@/helpers/player-text"
 import { useAvatarCells } from "@/hooks/use-avatar-cells"
 
 import { FlagImage } from "@/components/shared/FlagImage"
+import { PixelGitscoutMark } from "@/components/shared/icons/PixelGitscoutMark"
 import { BitmapText } from "@/components/shared/player/BitmapText"
 import { PixelScenery } from "@/components/shared/player/PixelScenery"
 import * as m from "@/paraglide/messages.js"
@@ -122,17 +123,14 @@ export function PixelCard({ player, ref }: PixelCardProps) {
             <BitmapText text={player.position} scale={2} color={C.white} locale="en" />
           </div>
         </div>
-        <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
-          <div className="px-2 py-1.5" style={{ background: rarity.tag, clipPath: stepped(2) }}>
-            <BitmapText
-              text={rarityLabel(player.rarity)}
-              scale={2}
-              color={C.white}
-              locale={locale}
-            />
-          </div>
+        {/* The frame's colour shows the rarity, as on the plain card; only screen readers hear its name. */}
+        <span className="sr-only">{rarityLabel(player.rarity)}</span>
+        <div className="absolute top-5.5 right-4 flex flex-col items-end gap-2">
           {/* The only hint, on a downloaded picture, of where the card comes from. */}
-          <BitmapText text="gitscout.io" scale={2} color={C.yellow} locale="en" />
+          <div className="flex items-center gap-1.5">
+            <PixelGitscoutMark scale={2} color={C.yellow} />
+            <BitmapText text="gitscout.io" scale={2} color={C.yellow} locale="en" />
+          </div>
         </div>
 
         <div

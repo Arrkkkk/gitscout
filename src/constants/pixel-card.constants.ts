@@ -36,13 +36,13 @@ export const PIXEL_STAT_COLORS = {
   exp: "#5b8def"
 } as const satisfies Record<StatKey, string>
 
-/** Frame, tag and sky by rarity: the card says how rare it is before anything is read. */
+/** Frame and sky by rarity: the card says how rare it is before anything is read. */
 export const PIXEL_RARITY = {
-  icon: { frame: PIXEL_COLORS.white, tag: "#9b6bff", sky: "#170f2e" },
-  gold: { frame: PIXEL_COLORS.yellow, tag: "#d9534f", sky: PIXEL_COLORS.sky },
-  silver: { frame: "#c3cad4", tag: "#5b8def", sky: "#1b2236" },
-  bronze: { frame: "#e0955a", tag: "#8b5e3c", sky: "#231a2e" }
-} as const satisfies Record<Rarity, { frame: string; tag: string; sky: string }>
+  icon: { frame: PIXEL_COLORS.white, sky: "#170f2e" },
+  gold: { frame: PIXEL_COLORS.yellow, sky: PIXEL_COLORS.sky },
+  silver: { frame: "#c3cad4", sky: "#1b2236" },
+  bronze: { frame: "#e0955a", sky: "#231a2e" }
+} as const satisfies Record<Rarity, { frame: string; sky: string }>
 
 /** Cells across the portrait, and each cell's size in px. */
 export const PIXEL_GRID = 20

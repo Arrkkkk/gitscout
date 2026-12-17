@@ -2,6 +2,11 @@ import type { ListPlayer } from "@/types/player.types"
 import { STYLE_BADGE_SIZE } from "@/constants/badge.constants"
 import { SMALL_ROWS } from "@/constants/bitmap-font.constants"
 import {
+  GITSCOUT_MARK_CELLS,
+  GITSCOUT_MARK_PIXELS,
+  GITSCOUT_MARK_SVG
+} from "@/constants/gitscout-mark.constants"
+import {
   LEGO_COLORS,
   LEGO_GRID,
   LEGO_PALETTE,
@@ -33,7 +38,7 @@ import {
   nameLocale,
   pixelPortrait
 } from "@/helpers/card/style-card"
-import { rarityLabel, statShort, titleText } from "@/helpers/player-text"
+import { statShort, titleText } from "@/helpers/player-text"
 
 /**
  * The pixel and LEGO cards as README badges: the same drawing as the profile, as one SVG the server sends. An SVG
@@ -218,18 +223,21 @@ export function pixelBadgeSvg(input: StyleBadgeInput): string {
     }).svg
   )
 
-  // Rarity tag and the address under it, right-aligned.
-  const label = rarityLabel(player.rarity, locale)
-  const labelSize = bitmapSize(label, 2, locale)
-  const tagW = labelSize.width + 16
-  const tagH = labelSize.height + 12
-  parts.push(steppedBox(288 - tagW, 16, tagW, tagH, 2, rarity.tag))
-  parts.push(bitmapText(label, { x: 288 - tagW + 8, y: 22, scale: 2, color: C.white, locale }).svg)
+  // The address, right-aligned in the top corner; the frame's colour shows the rarity, as on the plain card.
+  const siteY = 22
   const site = bitmapSize("gitscout.io", 2, "en")
+  // The logo in blocks before the address, centred on the text's height, as on the site's pixel card.
+  const markX = 288 - site.width - 6 - GITSCOUT_MARK_PIXELS[0].length * 2
+  const markY = siteY + (site.height - GITSCOUT_MARK_PIXELS.length * 2) / 2
+  parts.push(
+    `<g fill="${C.yellow}" shape-rendering="crispEdges">${GITSCOUT_MARK_CELLS.map(
+      ([x, y]) => `<rect x="${n(markX + x * 2)}" y="${n(markY + y * 2)}" width="2" height="2"/>`
+    ).join("")}</g>`
+  )
   parts.push(
     bitmapText("gitscout.io", {
       x: 288 - site.width,
-      y: 16 + tagH + 8,
+      y: siteY,
       scale: 2,
       color: C.yellow,
       locale: "en"
@@ -442,11 +450,6 @@ export function legoBadgeSvg(input: StyleBadgeInput): string {
     )
   }
 
-  const label = rarityLabel(player.rarity, locale).toLocaleUpperCase(locale)
-  const labelW = textWidth(label, 12, 0.74) + 24
-  parts.push(tileRect(296 - labelW, 24, labelW, 28, colors.frame, 8))
-  parts.push(legoText(label, 296 - labelW / 2, 38, 12, { anchor: "middle", spacing: 0.6 }))
-
   // The round mosaic, a run of same-coloured cells drawn as one strip of studs.
   const cells = legoPortrait(avatar, {
     grid: LEGO_GRID,
@@ -525,9 +528,13 @@ export function legoBadgeSvg(input: StyleBadgeInput): string {
   const title = fitText(titleText(player.title, locale), 11, 170)
   parts.push(tileRect(24, 428, textWidth(title, 11) + 16, 25, colors.tile))
   parts.push(legoText(title, 32, 440.5, 11))
-  const siteW = textWidth("gitscout.io", 11) + 16
+  // The line logo (12px) and a 4px gap before the address, as on the site's LEGO card.
+  const siteW = textWidth("gitscout.io", 11) + 16 + 16
   parts.push(tileRect(296 - siteW, 428, siteW, 25, colors.tile))
-  parts.push(legoText("gitscout.io", 296 - siteW / 2, 440.5, 11, { anchor: "middle" }))
+  parts.push(
+    `<svg x="${n(296 - siteW + 8)}" y="434.5" width="12" height="12" viewBox="0 0 64 64" color="${C.ink}">${GITSCOUT_MARK_SVG}</svg>`
+  )
+  parts.push(legoText("gitscout.io", 296 - siteW + 24, 440.5, 11))
 
   return svgDocument(parts.join(""), defs.join(""), cardLabel(input))
 }

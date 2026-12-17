@@ -21,6 +21,7 @@ import { rarityLabel, statShort, titleText } from "@/helpers/player-text"
 import { useAvatarCells } from "@/hooks/use-avatar-cells"
 
 import { FlagImage } from "@/components/shared/FlagImage"
+import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
 import { VerifiedMark } from "@/components/shared/icons/VerifiedMark"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -226,16 +227,8 @@ export function LegoCard({ player, ref }: LegoCardProps) {
           </span>
         ) : null}
 
-        <span
-          lang={locale}
-          className="absolute top-6 right-6 rounded-lg px-3 py-1.5 text-xs font-black tracking-wider uppercase"
-          style={{
-            ...tile(colors.frame),
-            boxShadow: `${tile(colors.frame).boxShadow}, inset 0 0 0 1px rgb(0 0 0 / 0.08)`
-          }}
-        >
-          {rarityLabel(player.rarity)}
-        </span>
+        {/* The frame's colour shows the rarity, as on the plain card; only screen readers hear its name. */}
+        <span className="sr-only">{rarityLabel(player.rarity)}</span>
 
         {/* The portrait: one stud per cell, bricks seen from above. */}
         <div
@@ -306,7 +299,8 @@ export function LegoCard({ player, ref }: LegoCardProps) {
           <span lang={locale} className="min-w-0 truncate px-2 py-1" style={tile(colors.tile)}>
             {title}
           </span>
-          <span className="shrink-0 px-2 py-1" style={tile(colors.tile)}>
+          <span className="flex shrink-0 items-center gap-1 px-2 py-1" style={tile(colors.tile)}>
+            <GitscoutMark className="size-3" />
             gitscout.io
           </span>
         </div>

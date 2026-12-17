@@ -1,9 +1,11 @@
 import type { ReactNode } from "react"
 
 import latin400 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff?inline"
+import latin600 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff?inline"
 import latin700 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff?inline"
 import latin800 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff?inline"
 import latinExt400 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-ext-400-normal.woff?inline"
+import latinExt600 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-ext-600-normal.woff?inline"
 import latinExt700 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-ext-700-normal.woff?inline"
 import latinExt800 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-ext-800-normal.woff?inline"
 import { Resvg } from "@resvg/resvg-js"
@@ -31,15 +33,19 @@ export const OG_DISPLAY_FONT_FAMILY = "Bricolage Grotesque, JetBrains Mono Ext"
 
 const FONTS = [
   { name: "JetBrains Mono", data: latin400, weight: 400 },
+  // 600 for the address on the cards, so it matches the site card's semibold.
+  { name: "JetBrains Mono", data: latin600, weight: 600 },
   { name: "JetBrains Mono", data: latin700, weight: 700 },
   { name: "JetBrains Mono", data: latin800, weight: 800 },
   { name: "JetBrains Mono Ext", data: latinExt400, weight: 400 },
+  { name: "JetBrains Mono Ext", data: latinExt600, weight: 600 },
   { name: "JetBrains Mono Ext", data: latinExt700, weight: 700 },
   { name: "JetBrains Mono Ext", data: latinExt800, weight: 800 },
   { name: "Bricolage Grotesque", data: bricolage700, weight: 700 }
 ] as const
 
-let fonts: { name: string; data: Buffer; weight: 400 | 700 | 800; style: "normal" }[] | null = null
+let fonts: { name: string; data: Buffer; weight: 400 | 600 | 700 | 800; style: "normal" }[] | null =
+  null
 
 type RenderOptions = { width: number; height: number; scale?: number }
 
