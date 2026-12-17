@@ -35,8 +35,8 @@ type ReadmeBadgeSectionProps = {
  * sizes (mini strip, medium and full card), each previewed on the spot without waiting for the server.
  */
 export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadgeSectionProps) {
-  // The generator is the longest block on a phone and mostly serves the card's owner, so visitors open it on demand.
-  const collapsible = viewer.kind !== "owner"
+  // The generator is the longest block on a phone and pushes the cards below it out of sight, so phones open it on demand.
+  const hint = viewer.kind === "owner" ? m.readme_badge_hint() : m.readme_badge_hint_neutral()
   return (
     <section
       id={id}
@@ -47,9 +47,7 @@ export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadg
         <h2 id="readme-heading" className="text-lg font-semibold text-balance">
           {m.readme_badge()}
         </h2>
-        <p className="text-sm text-balance text-muted-foreground">
-          {viewer.kind === "owner" ? m.readme_badge_hint() : m.readme_badge_hint_neutral()}
-        </p>
+        <p className="text-sm text-balance text-muted-foreground">{hint}</p>
         {/* Anyone can look at the badge; a signed-in visitor also gets a way to their own. */}
         {viewer.kind === "other" ? (
           <Link
@@ -63,26 +61,31 @@ export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadg
           </Link>
         ) : null}
       </div>
-      <div className={cn(collapsible && "max-md:hidden")}>
+      <div className="max-md:hidden">
         <ReadmeBadgeContent player={player} />
       </div>
-      {collapsible ? (
-        <Dialog>
-          <DialogTrigger
-            render={<Button variant="outline" size="sm" className="self-start md:hidden" />}
-          >
-            <FileText aria-hidden />
-            {m.readme_badge_open()}
-          </DialogTrigger>
-          <DialogContent className="max-h-[90dvh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{m.readme_badge()}</DialogTitle>
-              <DialogDescription>{m.readme_badge_hint_neutral()}</DialogDescription>
-            </DialogHeader>
-            <ReadmeBadgeContent player={player} />
-          </DialogContent>
-        </Dialog>
-      ) : null}
+      <Dialog>
+        {/* The share menu's README item opens it by this id on phones, where the generator is folded away. */}
+        <DialogTrigger
+          id={id ? readmeBadgeOpenId(id) : undefined}
+          render={<Button variant="outline" size="sm" className="self-start md:hidden" />}
+        >
+          <FileText aria-hidden />
+          {m.readme_badge_open()}
+        </DialogTrigger>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{m.readme_badge()}</DialogTitle>
+            <DialogDescription>{hint}</DialogDescription>
+          </DialogHeader>
+          <ReadmeBadgeContent player={player} />
+        </DialogContent>
+      </Dialog>
     </section>
   )
+}
+
+/** The id of the button that opens the README badge on phones, from the section's own id. */
+export function readmeBadgeOpenId(sectionId: string) {
+  return `${sectionId}-open`
 }

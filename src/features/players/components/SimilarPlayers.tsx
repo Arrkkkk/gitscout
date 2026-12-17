@@ -54,12 +54,7 @@ export function SimilarPlayers({ login, players }: SimilarPlayersProps) {
                   params={{ lang, left: login, right: player.login }}
                   aria-label={m.similar_duel({ name: player.name })}
                   onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_similar" })}
-                  className={cn(
-                    SUGGESTION_BUTTON,
-                    "duel-trigger",
-                    match !== null && "min-w-0 flex-1",
-                    SUGGESTION_FOCUS_RING
-                  )}
+                  className={cn(SUGGESTION_BUTTON, "duel-trigger", SUGGESTION_FOCUS_RING)}
                 >
                   <DuelSwordsIcon />
                   {m.similar_duel_short()}

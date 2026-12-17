@@ -11,6 +11,7 @@ import {
   Users
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+import { cn } from "cn"
 
 import type { BenchmarkKey, PlayerDetail } from "@/types/player.types"
 
@@ -69,10 +70,11 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
 
       {/* A profile with nothing public yet would get four cards of zeros; the note's first steps say enough. */}
       {quiet ? null : (
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-          {/* Paired by height in two columns: the two tall cards side by side, then the two short ones. */}
-          <ActivityCard player={player} commitsTop={share("commits")} />
-          <TeamCard player={player} />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          {/* Paired by height in two columns: the two tall cards side by side, then the two short ones. Where
+              the column is narrow the tall ones take a row each and only the short ones stay paired. */}
+          <ActivityCard player={player} commitsTop={share("commits")} className={WIDE_ON_NARROW} />
+          <TeamCard player={player} className={WIDE_ON_NARROW} />
           <ConsistencyCard
             player={player}
             daysTop={share("activeDays")}
@@ -99,17 +101,22 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
   )
 }
 
+/** The tall cards take a whole row on phones and in the narrow middle widths beside the card column. */
+const WIDE_ON_NARROW = "max-sm:col-span-2 md:max-lg:col-span-2"
+
 function TraitCard({
   icon: Icon,
   title,
+  className,
   children
 }: {
   icon: LucideIcon
   title: string
+  className?: string
   children: ReactNode
 }) {
   return (
-    <article className="surface flex flex-col gap-3 p-4">
+    <article className={cn("surface flex min-w-0 flex-col gap-3 p-4 max-sm:p-3", className)}>
       <header className="flex items-center gap-2">
         <span className="grid size-7 shrink-0 place-items-center rounded-md bg-chart-home/10 text-chart-home">
           <Icon aria-hidden className="size-4" />
@@ -168,7 +175,15 @@ function Row({ label, value, top }: { label: string; value: ReactNode; top?: num
   )
 }
 
-function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop: number | null }) {
+function ActivityCard({
+  player,
+  commitsTop,
+  className
+}: {
+  player: PlayerDetail
+  commitsTop: number | null
+  className?: string
+}) {
   const { summary } = player.stats.act
   const contributions = summary.key === "act" ? summary.contributions : 0
   const weekly = player.year.weeklyTotals
@@ -178,7 +193,7 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
   // Without a clear change of pace, the line still says what the recent weeks look like.
   const pace = weeklyPace(weekly)
   return (
-    <TraitCard icon={Activity} title={m.trait_activity()}>
+    <TraitCard icon={Activity} title={m.trait_activity()} className={className}>
       <Figure value={number(contributions)} label={m.trait_activity_value()} />
       {weekly ? (
         <div className="flex min-h-16 flex-1 [&_svg]:absolute [&_svg]:inset-0">
@@ -249,7 +264,7 @@ const LEAN_TEXT = {
   mixed: m.trait_team_mixed
 } as const
 
-function TeamCard({ player }: { player: PlayerDetail }) {
+function TeamCard({ player, className }: { player: PlayerDetail; className?: string }) {
   const split = teamSplit(player.workStyle)
   const { summary } = player.stats.rep
   const year = [
@@ -262,7 +277,7 @@ function TeamCard({ player }: { player: PlayerDetail }) {
     (note) => note.kind === "focus" || note.kind === "spread"
   )
   return (
-    <TraitCard icon={Users} title={m.trait_team()}>
+    <TraitCard icon={Users} title={m.trait_team()} className={className}>
       {/* Same shape on every card: with too few public commits the bar stays empty and says why. */}
       {split ? (
         <div className="flex flex-col gap-1.5">
