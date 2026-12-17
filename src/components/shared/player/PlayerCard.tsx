@@ -22,6 +22,7 @@ import { FlagImage } from "@/components/shared/FlagImage"
 import { BirthdayDecorations } from "@/components/shared/icons/BirthdayDecorations"
 import { CreatorDecorations } from "@/components/shared/icons/CreatorDecorations"
 import { GithubStarDecorations } from "@/components/shared/icons/GithubStarDecorations"
+import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
 import { HalloweenDecorations } from "@/components/shared/icons/HalloweenDecorations"
 import { NewYearDecorations } from "@/components/shared/icons/NewYearDecorations"
 import { ProgrammersDayDecorations } from "@/components/shared/icons/ProgrammersDayDecorations"
@@ -171,9 +172,8 @@ export function PlayerCard({ player, ref, occasion, plain, statsHidden }: Player
               {special.chip()}
             </span>
           ) : (
-            <span className="scout-card-chip rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase">
-              {rarityLabel(player.rarity)}
-            </span>
+            // The frame's colour shows the rarity; a printed "Bronze" or "Silver" put people off sharing.
+            <span className="sr-only">{rarityLabel(player.rarity)}</span>
           )}
         </div>
 
@@ -242,7 +242,8 @@ export function PlayerCard({ player, ref, occasion, plain, statsHidden }: Player
         {/* At 11px the longest title (27 characters in English) still fits next to the address. */}
         <div className="relative mt-auto flex items-center justify-between gap-3 pt-3 text-[11px]">
           <span className="truncate font-medium">{titleText(player.title)}</span>
-          <span className="scout-card-muted shrink-0 font-semibold tracking-wide">
+          <span className="scout-card-muted inline-flex shrink-0 items-center gap-1 font-semibold tracking-wide">
+            <GitscoutMark className="size-3" />
             {BADGE_SIGNATURE}
           </span>
         </div>

@@ -5,9 +5,10 @@ import { STAT_ORDER } from "@/constants/scoring.constants"
 
 import { drawableName, fitCardName } from "@/helpers/card/card-name"
 import { creatorHonorWish, creatorSpecFor } from "@/helpers/card/creator-card"
-import { rarityLabel, statShort, titleText } from "@/helpers/player-text"
+import { statShort, titleText } from "@/helpers/player-text"
 
 import { CreatorIcon } from "@/components/shared/icons/CreatorIcon"
+import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
 import { VERIFIED_ON_CARD, VerifiedMark } from "@/components/shared/icons/VerifiedMark"
 import type { Locale } from "@/paraglide/runtime.js"
 
@@ -121,24 +122,27 @@ export function OgPlayerCard({
               />
             ) : null}
           </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: 1,
-              padding: "4px 10px",
-              borderRadius: 99,
-              // Same tinted pill as the site's chip: a light wash of the ink with a thin ring.
-              backgroundColor: creator ? `${creator.theme.line}2e` : `${colors.ink}29`,
-              border: creator ? `1px solid ${creator.theme.line}66` : `1px solid ${colors.ink}59`
-            }}
-          >
-            {creator ? <CreatorIcon creator={creator.id} size={11} /> : null}
-            {(creator ? creator.chip : rarityLabel(player.rarity, locale)).toUpperCase()}
-          </div>
+          {/* Only the Hall of Fame label: the frame's colour shows the rarity, as on the site card. */}
+          {creator ? (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 5,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: 1,
+                padding: "4px 10px",
+                borderRadius: 99,
+                // Same tinted pill as the site's chip: a light wash of the line colour with a thin ring.
+                backgroundColor: `${creator.theme.line}2e`,
+                border: `1px solid ${creator.theme.line}66`
+              }}
+            >
+              <CreatorIcon creator={creator.id} size={11} />
+              {creator.chip.toUpperCase()}
+            </div>
+          ) : null}
         </div>
 
         {/* Same portrait as the site card: a 144px photo inside a 154px ring. */}
@@ -276,7 +280,18 @@ export function OgPlayerCard({
           >
             {titleText(player.title, locale)}
           </div>
-          <div style={{ display: "flex" }}>{signature ?? BADGE_SIGNATURE}</div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 4,
+              fontWeight: 600,
+              color: colors.muted
+            }}
+          >
+            <GitscoutMark width={12} height={12} />
+            {signature ?? BADGE_SIGNATURE}
+          </div>
         </div>
       </div>
     </div>

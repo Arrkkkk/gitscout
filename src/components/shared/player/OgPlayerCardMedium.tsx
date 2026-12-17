@@ -7,6 +7,7 @@ import { drawableName, fitCardName } from "@/helpers/card/card-name"
 import { creatorSpecFor } from "@/helpers/card/creator-card"
 import { statShort, titleText } from "@/helpers/player-text"
 
+import { GitscoutMark } from "@/components/shared/icons/GitscoutMark"
 import { VERIFIED_ON_CARD, VerifiedMark } from "@/components/shared/icons/VerifiedMark"
 import type { Locale } from "@/paraglide/runtime.js"
 
@@ -193,11 +194,14 @@ export function OgPlayerCardMedium({ player, avatar, locale, flag }: OgPlayerCar
             justifyContent: "center",
             marginTop: 6,
             fontSize: 10,
-            fontWeight: 700,
+            alignItems: "center",
+            gap: 4,
+            fontWeight: 600,
             letterSpacing: 1,
             color: colors.muted
           }}
         >
+          <GitscoutMark width={12} height={12} />
           {BADGE_SIGNATURE}
         </div>
       </div>

@@ -6,7 +6,7 @@
 const CARD_NAME_BUDGET = {
   full: 19,
   medium: 18,
-  mini: 12
+  mini: 16
 } as const
 
 export type CardNameSize = keyof typeof CARD_NAME_BUDGET

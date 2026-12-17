@@ -3,7 +3,7 @@
  * them. Drawn images are kept for a week, also across deployments, so without a bump the old design stays.
  * Preview images are also cached by their address (on the CDN and by X, LinkedIn and others).
  */
-export const OG_DESIGN_VERSION = 6
+export const OG_DESIGN_VERSION = 7
 
 /**
  * The `v` value of a preview image's address: the design version, then what changes the picture

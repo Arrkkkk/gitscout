@@ -23,7 +23,7 @@ describe("fitCardName", () => {
   })
 
   it("cuts a single long word", () => {
-    expect(fitCardName("Mollahüseyinoğlugillerden", "mini")).toBe("Mollahüseyi…")
+    expect(fitCardName("Mollahüseyinoğlugillerden", "mini")).toBe("Mollahüseyinoğl…")
   })
 })
 
