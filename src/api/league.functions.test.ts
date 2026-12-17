@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { refreshFriendLeagues } from "@/server/friend-leagues.server"
 import {
   insertLeague,
   insertLeagueMember,
@@ -14,6 +15,7 @@ vi.mock("@tanstack/react-start", () => startStub)
 vi.mock("@tanstack/react-start/server", () => ({ setResponseHeader: vi.fn() }))
 vi.mock("@/api/auth.functions", () => ({ getCurrentViewer: vi.fn() }))
 vi.mock("@/server/viewer-guard.server", () => ({ requireViewer: vi.fn() }))
+vi.mock("@/server/friend-leagues.server", () => ({ refreshFriendLeagues: vi.fn() }))
 vi.mock("@/server/league-store.server", () => ({
   areMonthPointsFinal: vi.fn(),
   claimStaleMonths: vi.fn(),
@@ -70,6 +72,23 @@ describe("league server functions", () => {
     expect(insertLeagueMember).toHaveBeenCalledWith(1, code)
     expect(removeLeagueMember).toHaveBeenCalledWith(1, code)
     expect(removeLeague).toHaveBeenCalledWith(1, code)
+  })
+
+  it("refreshes the board after a join, a leave or a delete", async () => {
+    await joinLeague({ data: { code } })
+    await leaveLeague({ data: { code } })
+    await deleteLeague({ data: { code } })
+
+    expect(refreshFriendLeagues).toHaveBeenCalledTimes(3)
+  })
+
+  it("leaves the board alone when a league is created or a change is refused", async () => {
+    vi.mocked(insertLeagueMember).mockResolvedValue("full")
+
+    await createLeague({ data: { name: "Friends" } })
+    await expect(joinLeague({ data: { code } })).rejects.toThrow("league:full")
+
+    expect(refreshFriendLeagues).not.toHaveBeenCalled()
   })
 
   it("passes on a refusal from the store", async () => {
