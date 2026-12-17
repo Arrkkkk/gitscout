@@ -385,6 +385,8 @@ export type ScoredPlayer = {
   company?: string
   /** The last year's public commits per repo, boiled down; only on profile reads, never stored. */
   workStyle?: WorkStyle
+  /** What reached the rating beyond public personal repos; only on profile reads, never stored. */
+  scoreSources?: ScoreSources
   /** AI tools seen in the sampled commits; only on profile reads, never stored in the score summary. */
   aiTools?: AiToolUsage
 }
@@ -403,6 +405,14 @@ export type WorkStyle = {
   private: number
   /** GitHub listed as many repos as it ever does, so `repos` is a floor. */
   capped: boolean
+}
+
+/** Whether work outside public personal repos reached the rating; sent even without a year of public commits. */
+export type ScoreSources = {
+  /** GitHub reported private contributions, which it does only with the Private contributions setting on. */
+  private: boolean
+  /** Organization repos whose stars count toward the rating, by the player's share of commits. */
+  orgRepos: number
 }
 
 /** In lists, only a stat's score as shown on the card; the raw score and parts are on the detail page. */

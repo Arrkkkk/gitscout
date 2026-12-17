@@ -263,11 +263,11 @@ describe("cachedProfile on special days", () => {
     await cachedProfile("ada", list())
 
     expect(readShared).toHaveBeenCalledWith(
-      expect.stringMatching(/^profiles:.+\.4:\d+$/),
+      expect.stringMatching(/^profiles:.+\.6:\d+$/),
       expect.anything()
     )
     expect(writeShared).toHaveBeenCalledWith(
-      expect.stringMatching(/^profiles:.+\.4:\d+$/),
+      expect.stringMatching(/^profiles:.+\.6:\d+$/),
       expect.anything(),
       expect.any(Number)
     )
