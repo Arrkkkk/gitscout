@@ -146,7 +146,7 @@ function PresetCard({ player, className }: { player: ListPlayer; className: stri
         className
       )}
     >
-      <span className="scout-card-inner flex w-full min-w-0 flex-col items-center gap-1.5 rounded-lg px-2 py-3">
+      <span className="scout-card-inner flex w-full min-w-0 flex-col items-center gap-1 rounded-lg px-2 pt-4 pb-2">
         <img
           src={avatarSrc(player.avatarUrl, 48)}
           alt=""
@@ -155,10 +155,16 @@ function PresetCard({ player, className }: { player: ListPlayer; className: stri
           loading="lazy"
           className="size-12 rounded-full bg-muted"
         />
-        <span className="w-full truncate text-center text-xs font-semibold">
-          {fitCardName(player.name, "mini")}
+        {/* Name and score read as one block under the avatar; 11px fits most names whole on one line. */}
+        <span className="flex w-full min-w-0 flex-col items-center">
+          <span className="w-full truncate text-center text-[11px] leading-tight font-semibold">
+            {fitCardName(player.name, "mini")}
+          </span>
+          {/* The rarity's own colour, as the score on the big card. */}
+          <span className="scout-card-accent font-mono text-lg leading-tight font-bold tabular-nums">
+            {player.ovr}
+          </span>
         </span>
-        <span className="font-mono text-lg leading-none font-bold tabular-nums">{player.ovr}</span>
       </span>
     </span>
   )
