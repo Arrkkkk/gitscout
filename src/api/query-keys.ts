@@ -11,6 +11,7 @@ export const leagueKeys = {
 export const playerKeys = {
   all: ["players"] as const,
   home: () => [...playerKeys.all, "home"] as const,
+  recentAdditions: () => [...playerKeys.all, "recent-additions"] as const,
   risers: (week?: string) => [...playerKeys.all, "risers", week ?? "latest"] as const,
   topHub: () => [...playerKeys.all, "top-hub"] as const,
   top: (slug: string) => [...playerKeys.all, "top", slug.toLowerCase()] as const,

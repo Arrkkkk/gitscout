@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 
 import type { LeaderboardSearch } from "@/schemas/leaderboard-search.schema"
 
-import { getHome, getRisers, getTop, getTopHub } from "@/api/home-top.functions"
+import { getHome, getRecentAdditions, getRisers, getTop, getTopHub } from "@/api/home-top.functions"
 import {
   getDuelPresets,
   getLeaderboardSlice,
@@ -31,6 +31,14 @@ export const homeQueryOptions = () =>
     queryFn: ({ signal }) => getHome({ signal }),
     // The featured card turns over every hour; shorter than the list's day so it isn't stuck.
     staleTime: 5 * 60 * 1000
+  })
+
+/** A new card should show within minutes, so the strip goes stale as soon as its CDN answer does. */
+export const recentAdditionsQueryOptions = () =>
+  queryOptions({
+    queryKey: playerKeys.recentAdditions(),
+    queryFn: ({ signal }) => getRecentAdditions({ signal }),
+    staleTime: 60 * 1000
   })
 
 /** The risers change once a week; an hour keeps an open tab from missing a new snapshot for long. */

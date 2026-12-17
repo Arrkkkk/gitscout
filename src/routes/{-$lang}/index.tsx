@@ -7,6 +7,7 @@ import { hreflangLinks } from "@/helpers/localized-url"
 import { websiteJsonLd } from "@/helpers/seo-json-ld"
 
 import { useHome } from "@/hooks/use-home"
+import { useRecentAdditions } from "@/hooks/use-recent-additions"
 
 import { ExamplePlayers } from "@/components/shared/ExamplePlayers"
 import { GithubStarLink } from "@/components/shared/GithubStarLink"
@@ -25,14 +26,19 @@ import { FeaturedCard } from "@/features/players/components/FeaturedCard"
 import { HeroCardEntry } from "@/features/players/components/HeroCardEntry"
 import { HomeSpecialCards } from "@/features/players/components/HomeSpecialCards"
 import { HeroRecapPill } from "@/features/recaps/components/HeroRecapPill"
-import { homeQueryOptions } from "@/api/players.queries"
+import { homeQueryOptions, recentAdditionsQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 export const Route = createFileRoute("/{-$lang}/")({
   validateSearch: homeSearchSchema,
   search: { middlewares: [stripSearchParams(leaderboardSearchDefaults)] },
-  loader: ({ context }) => context.queryClient.ensureQueryData(homeQueryOptions()),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(homeQueryOptions()),
+      context.queryClient.ensureQueryData(recentAdditionsQueryOptions())
+    ])
+  },
   head: () => ({
     meta: pageMeta(m.meta_home()),
     links: hreflangLinks("/"),
@@ -45,6 +51,7 @@ export const Route = createFileRoute("/{-$lang}/")({
 // The home page puts several features side by side: the hero, the top ten, then each feature's panel.
 function HomePage() {
   const { data } = useHome()
+  const { data: recent } = useRecentAdditions()
   const { top } = Route.useSearch()
   // A profile's "get your card" box sends visitors here, so the card they make counts as the profile's.
   const cardSource = useLocation({ select: (location) => location.state.cardFrom ?? "home" })
@@ -79,7 +86,7 @@ function HomePage() {
           <HeroProof
             countries={data.countries}
             total={data.totals.world}
-            lastDayCount={data.lastDayCount}
+            lastDayCount={recent.lastDayCount}
           />
           <GithubStarLink placement="hero" className="self-start" />
         </section>
@@ -89,9 +96,9 @@ function HomePage() {
       </div>
 
       <RecentlyAdded
-        entries={data.recent}
-        lastDayCount={data.lastDayCount}
-        generatedAt={data.generatedAt}
+        entries={recent.recent}
+        lastDayCount={recent.lastDayCount}
+        generatedAt={recent.generatedAt}
       />
 
       <HomeTopList
