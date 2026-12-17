@@ -12,13 +12,11 @@ import sansLatinExt from "@fontsource-variable/geist/files/geist-latin-ext-wght-
 import sansLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 import sansCss from "@fontsource-variable/geist/index.css?url"
 import monoCss from "@fontsource-variable/jetbrains-mono/index.css?url"
-import { Analytics } from "@vercel/analytics/react"
 
 import { seoHeadMeta } from "@/config/seo.config"
 import { siteConfig } from "@/config/site.config"
 
 import appCss from "@/styles/tailwind.css?url"
-import { hideLeagueCode } from "@/helpers/hide-league-code"
 import { signedInHintScript } from "@/helpers/signed-in-hint"
 
 import { Providers } from "@/providers/Providers"
@@ -127,8 +125,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         suppressHydrationWarning
       >
         {children}
-        {/* Page views: cookie-free, sends data only when deployed on Vercel. */}
-        <Analytics beforeSend={hideLeagueCode} />
         <Scripts />
       </body>
     </html>

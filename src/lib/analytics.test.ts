@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest"
 
 import { firstTimeThisSession } from "@/lib/analytics"
 
-vi.mock("@vercel/analytics", () => ({ track: vi.fn() }))
 vi.mock("@/api/site-analytics.functions", () => ({
   recordEvent: vi.fn(() => Promise.resolve())
 }))
@@ -50,14 +49,16 @@ describe("firstTimeThisSession", () => {
 
 describe("trackRecapEventOnce", () => {
   it("sends nothing for a past year's recap", async () => {
-    const { track } = await import("@vercel/analytics")
+    const { recordEvent } = await import("@/api/site-analytics.functions")
     const { trackRecapEventOnce } = await import("@/lib/analytics")
-    vi.mocked(track).mockClear()
+    vi.mocked(recordEvent).mockClear()
     trackRecapEventOnce(2025, { name: "recap_finale_reached", login: "octocat" })
-    expect(track).not.toHaveBeenCalled()
+    expect(recordEvent).not.toHaveBeenCalled()
     trackRecapEventOnce(2026, { name: "recap_finale_reached", login: "octocat" })
     trackRecapEventOnce(2026, { name: "recap_finale_reached", login: "octocat" })
-    expect(track).toHaveBeenCalledOnce()
-    expect(track).toHaveBeenCalledWith("recap_finale_reached", { login: "octocat", year: 2026 })
+    expect(recordEvent).toHaveBeenCalledOnce()
+    expect(recordEvent).toHaveBeenCalledWith({
+      data: { name: "recap_finale_reached", login: "octocat", year: 2026 }
+    })
   })
 })
