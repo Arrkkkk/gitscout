@@ -250,6 +250,18 @@ export const CTA_PLACEMENTS = [
   "profile_birthday",
   "profile_email",
   "profile_risers",
+  // The rank cells under the card, each counted apart.
+  "profile_rank_overall",
+  "profile_rank_position",
+  "profile_rank_country",
+  "profile_position",
+  "profile_country",
+  "profile_hall_of_fame",
+  "profile_github_stars",
+  "profile_weekly_rise",
+  "profile_season",
+  "profile_dream_team_card",
+  "profile_remove_card",
   "duel_recap",
   "duel_leaderboard",
   "duel_league",
@@ -289,7 +301,14 @@ export const FEATURES = [
   "recap_music",
   "announcements_open",
   "level_up",
-  "score_includes_open"
+  "score_includes_open",
+  "ai_tools_open",
+  "refresh_note_open",
+  "level_up_replay",
+  "reveal_replay",
+  "readme_style_switch",
+  "readme_locale_switch",
+  "readme_code_open"
 ] as const
 
 export type Feature = (typeof FEATURES)[number]

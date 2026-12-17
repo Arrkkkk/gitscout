@@ -5,6 +5,7 @@ import { cn } from "cn"
 import type { AiToolUsage } from "@/types/player.types"
 import { AI_MIN_SAMPLE } from "@/constants/ai-tools.constants"
 
+import { trackFeatureOnce } from "@/lib/analytics"
 import { toolShares } from "@/helpers/ai-tools"
 import { getLangParam } from "@/helpers/localized-url"
 import { parseInline } from "@/helpers/rich-text"
@@ -51,7 +52,7 @@ export function AiTools({ usage }: AiToolsProps) {
           <h2 id="ai-tools-heading" className="text-sm font-medium">
             {m.ai_tools_heading()}
           </h2>
-          <Popover>
+          <Popover onOpenChange={(open) => open && trackFeatureOnce("ai_tools_open")}>
             <PopoverTrigger
               type="button"
               aria-label={m.ai_tools_info()}

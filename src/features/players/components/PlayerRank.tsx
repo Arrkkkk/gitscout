@@ -5,8 +5,10 @@ import { cn } from "cn"
 
 import type { PlayerRanking, ScoredPlayer } from "@/types/player.types"
 import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/constants/country-flag.constants"
+import type { CtaPlacement } from "@/schemas/analytics.schema"
 import { POSITION_SLUGS } from "@/schemas/leaderboard-search.schema"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 import { countryName } from "@/helpers/player-country"
 
@@ -52,12 +54,14 @@ export function PlayerRank({ ranking, position }: PlayerRankProps) {
         rank={format.format(ranking.overall)}
         total={format.format(ranking.total)}
         linkLabel={m.rank_open_overall()}
+        placement="profile_rank_overall"
       />
       <RankCell
         label={<span lang="en">{position}</span>}
         rank={format.format(ranking.inPosition)}
         total={format.format(ranking.positionTotal)}
         linkLabel={m.rank_open_position({ position })}
+        placement="profile_rank_position"
         search={{ pos: POSITION_SLUGS[position] }}
       />
       {inCountry && country ? (
@@ -72,6 +76,7 @@ export function PlayerRank({ ranking, position }: PlayerRankProps) {
           rank={format.format(inCountry.rank)}
           total={format.format(inCountry.total)}
           linkLabel={m.country_leaderboard({ country })}
+          placement="profile_rank_country"
           search={{ country: inCountry.country.toLowerCase() }}
         />
       ) : null}
@@ -87,15 +92,18 @@ type RankCellProps = {
   linkLabel: string
   /** The leaderboard's filter for this rank; none opens the full table. */
   search?: { pos?: string; country?: string }
+  /** Which of the three cells was opened, counted apart. */
+  placement: CtaPlacement
 }
 
 /** Each cell opens the leaderboard it counts in: the full table, or the one filtered to the position or country. */
-function RankCell({ label, rank, total, linkLabel, search }: RankCellProps) {
+function RankCell({ label, rank, total, linkLabel, search, placement }: RankCellProps) {
   return (
     <Link
       to="/{-$lang}/leaderboard"
       params={{ lang: getLangParam() }}
       search={search ?? {}}
+      onClick={() => trackEvent({ name: "cta_clicked", placement })}
       aria-label={linkLabel}
       className="flex min-w-0 flex-col items-center gap-1 px-1.5 py-2 transition-colors outline-none first:rounded-s-xl last:rounded-e-xl hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring"
     >

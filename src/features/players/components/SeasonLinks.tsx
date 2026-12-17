@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import * as m from "@/paraglide/messages.js"
@@ -30,6 +31,7 @@ export function SeasonLinks({ login, seasons }: SeasonLinksProps) {
           to="/{-$lang}/u/$username/recap"
           params={{ lang, username: login }}
           search={{ year }}
+          onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_season" })}
           className="rounded-sm font-mono underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           {year}

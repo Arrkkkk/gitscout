@@ -9,6 +9,7 @@ import type { ListPlayer } from "@/types/player.types"
 import { CREATOR_CARD_BY_ID } from "@/constants/creator-cards.constants"
 import { DREAM_TEAM_SIZE } from "@/constants/profile.constants"
 
+import { trackEvent } from "@/lib/analytics"
 import { reportError } from "@/lib/report-error"
 import { toFallbackCreatorPlayer } from "@/helpers/card/creator-card"
 import { getLangParam } from "@/helpers/localized-url"
@@ -108,6 +109,9 @@ export function DreamTeamSection({ owner, players }: DreamTeamSectionProps) {
                   to="/{-$lang}/u/$username"
                   params={{ lang: getLangParam(), username: player.login }}
                   aria-label={m.duel_open_card({ name: player.name })}
+                  onClick={() =>
+                    trackEvent({ name: "cta_clicked", placement: "profile_dream_team_card" })
+                  }
                   className="card-lift block h-full rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                   {/* Cards differ in height with their titles; each one fills the row, so the row's cards and its empty

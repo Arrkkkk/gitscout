@@ -1,6 +1,8 @@
 import { useNavigate } from "@tanstack/react-router"
 import { RefreshCw } from "lucide-react"
 
+import { trackFeatureOnce } from "@/lib/analytics"
+
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import * as m from "@/paraglide/messages.js"
@@ -14,7 +16,13 @@ export function RevealReplayButton() {
       to: ".",
       replace: true,
       resetScroll: false,
-      state: (previous) => ({ ...previous, cardReveal: true, revealReplay: Date.now() })
+      // Clears the level-up preview, or it would play under the reveal and fire the confetti early.
+      state: (previous) => ({
+        ...previous,
+        cardReveal: true,
+        levelUpPreview: undefined,
+        revealReplay: Date.now()
+      })
     })
 
   return (
@@ -25,7 +33,10 @@ export function RevealReplayButton() {
             variant="outline"
             size="icon"
             className="size-8"
-            onClick={replay}
+            onClick={() => {
+              trackFeatureOnce("reveal_replay")
+              replay()
+            }}
             aria-label={m.reveal_replay()}
           />
         }

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router"
 import type { ListPlayer } from "@/types/player.types"
 import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/constants/country-flag.constants"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 import { countryName, playerCountry } from "@/helpers/player-country"
 
@@ -24,6 +25,7 @@ export function CountryLink({
       to="/{-$lang}/leaderboard"
       params={{ lang: getLangParam() }}
       search={{ country: country.toLowerCase() }}
+      onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_country" })}
       aria-label={m.country_leaderboard({ country: name })}
       className="inline-flex min-h-6 items-center gap-1.5 rounded-sm text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
     >

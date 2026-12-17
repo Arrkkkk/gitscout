@@ -1,6 +1,8 @@
 import { useNavigate } from "@tanstack/react-router"
 import { TrendingUp } from "lucide-react"
 
+import { trackFeatureOnce } from "@/lib/analytics"
+
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import * as m from "@/paraglide/messages.js"
@@ -14,7 +16,13 @@ export function LevelUpReplayButton() {
       to: ".",
       replace: true,
       resetScroll: false,
-      state: (previous) => ({ ...previous, levelUpPreview: true, revealReplay: Date.now() })
+      // Clears a reveal left in the history entry, so only the level-up plays.
+      state: (previous) => ({
+        ...previous,
+        levelUpPreview: true,
+        cardReveal: undefined,
+        revealReplay: Date.now()
+      })
     })
 
   return (
@@ -25,7 +33,10 @@ export function LevelUpReplayButton() {
             variant="outline"
             size="icon"
             className="size-8"
-            onClick={replay}
+            onClick={() => {
+              trackFeatureOnce("level_up_replay")
+              replay()
+            }}
             aria-label={m.level_up_replay()}
           />
         }
