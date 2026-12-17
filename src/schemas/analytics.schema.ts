@@ -243,6 +243,10 @@ export const CTA_PLACEMENTS = [
   "profile_company_league",
   "profile_company_link",
   "profile_duel",
+  // The duel button in the row under the card, apart from the duel card further down.
+  "profile_card_duel",
+  "profile_readme",
+  "profile_share_readme",
   "profile_birthday",
   "profile_email",
   "profile_risers",
@@ -284,7 +288,8 @@ export const FEATURES = [
   "snow_toggle",
   "recap_music",
   "announcements_open",
-  "level_up"
+  "level_up",
+  "score_includes_open"
 ] as const
 
 export type Feature = (typeof FEATURES)[number]
