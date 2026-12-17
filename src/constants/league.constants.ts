@@ -4,7 +4,7 @@ export const LEAGUE_CODE_LENGTH = 10
 export const LEAGUE_CODE_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz"
 export const LEAGUE_CODE_PATTERN = /^[2-9a-hjkmnp-z]{10}$/
 
-export const LEAGUE_LIMITS = { members: 20, perAccount: 3 } as const
+export const LEAGUE_LIMITS = { members: 20, perAccount: 5 } as const
 
 /** Members whose avatars stand next to a league in the person's own list. */
 export const LEAGUE_FACES = 5

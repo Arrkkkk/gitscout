@@ -1314,7 +1314,7 @@
   "error_signed_out": "You're signed out. Sign in and try again.",
   "error_league_not_found": "This league no longer exists.",
   "error_league_full": "This league is full.",
-  "error_league_too_many": "You can be in up to 3 leagues. Leave one to join another.",
+  "error_league_too_many": "You can be in up to 5 leagues. Leave one to join another.",
   "login_benefit_league": "Compete with your team monthly",
   "league_create_hint": "Name it after your company, your team or your friends.",
   "league_draft_cancel": "Discard the new league",

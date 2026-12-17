@@ -1286,7 +1286,7 @@
   "error_signed_out": "Oturumun kapanmış. Giriş yapıp tekrar dene.",
   "error_league_not_found": "Bu lig artık yok.",
   "error_league_full": "Bu lig dolu.",
-  "error_league_too_many": "En çok 3 ligde olabilirsin. Yenisi için birinden ayrıl.",
+  "error_league_too_many": "En çok 5 ligde olabilirsin. Yenisi için birinden ayrıl.",
   "login_benefit_league": "Ekibinle her ay yarış",
   "league_create_hint": "Şirketinin, ekibinin ya da arkadaş grubunun adını ver.",
   "league_draft_cancel": "Yeni ligden vazgeç",
