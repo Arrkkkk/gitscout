@@ -519,11 +519,15 @@ export type HomeData = {
   topCountries?: TopEntry[]
   /** Languages with their own top page, biggest first; optional for the same reason. */
   topLanguages?: TopEntry[]
-  recent: RecentEntry[]
   /** The week's biggest risers for the home strip; optional for the same reason as above. */
   risers?: WeeklyRisers
   /** The most common countries (most players first) and how many countries the leaderboard spans. */
   countries: { top: CountryCode[]; total: number }
+}
+
+/** The home page's newest cards and the last day's count, kept apart from `HomeData` to stay fresh. */
+export type RecentAdditions = {
+  recent: RecentEntry[]
   lastDayCount: number
   /** When the data was built; relative times are written against it so server and browser agree. */
   generatedAt: string

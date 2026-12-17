@@ -5,6 +5,7 @@ import { z } from "zod"
 import type {
   HomeData,
   ListPlayer,
+  RecentAdditions,
   RisersPageData,
   Top,
   TopHub,
@@ -38,6 +39,12 @@ import type { TopGroup } from "@/server/top-pages.server"
 
 const HOUR_MS = 60 * 60_000
 
+/**
+ * How long the CDN keeps the "recently added" answer. The rest of the home page is kept an hour; a new card
+ * should show within minutes, and one answer a minute per region still costs next to nothing.
+ */
+const RECENT_ANSWER_SECONDS = 60
+
 /** Rows in each home page top list. */
 const HOME_TOP_LIMIT = 10
 /** Cards in the "recently added" strip; the wide grid fits eight in one row. */
@@ -60,7 +67,7 @@ const ranked = (players: readonly ListPlayer[], trends: Record<string, number[]>
 
 /** The home page's data: a few dozen players instead of the whole list. */
 export const getHome = createServerFn({ method: "GET" }).handler(async (): Promise<HomeData> => {
-  const { at, players, recentLogins, latest, lastDayCount } = await cachedList()
+  const { players, recentLogins } = await cachedList()
   // Read after the list: queries share one connection.
   const trends = await cachedTrends()
   const rises = await cachedRises()
@@ -87,21 +94,32 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
     duelSample: { tr: TR_DUEL_SAMPLE_LOGINS.flatMap((login) => byLogin.get(login) ?? []) },
     topCountries: topEntries(countryGroups(players)).slice(0, HOME_TOP_ENTRIES),
     topLanguages: topEntries(languageGroups(players)).slice(0, HOME_TOP_ENTRIES),
-    recent: latest
-      .flatMap((entry) => {
-        const player = byLogin.get(entry.login.toLowerCase())
-        return player ? [{ player, addedAt: entry.addedAt }] : []
-      })
-      .slice(0, HOME_RECENT_LIMIT),
     risers: weeklyRisers(rises, players, HOME_RISERS_LIMIT),
     countries: {
       top: countries.slice(0, HOME_COUNTRY_FLAGS).map((entry) => entry.country),
       total: countries.length
-    },
-    lastDayCount,
-    generatedAt: new Date(at).toISOString()
+    }
   }
 })
+
+/** The home page's newest cards and the last day's count, on a much shorter CDN time than `getHome`. */
+export const getRecentAdditions = createServerFn({ method: "GET" }).handler(
+  async (): Promise<RecentAdditions> => {
+    const { at, players, latest, lastDayCount } = await cachedList()
+    const byLogin = new Map(players.map((player) => [player.login.toLowerCase(), player]))
+    cacheServerFnAnswer({ maxAgeSeconds: RECENT_ANSWER_SECONDS })
+    return {
+      recent: latest
+        .flatMap((entry) => {
+          const player = byLogin.get(entry.login.toLowerCase())
+          return player ? [{ player, addedAt: entry.addedAt }] : []
+        })
+        .slice(0, HOME_RECENT_LIMIT),
+      lastDayCount,
+      generatedAt: new Date(at).toISOString()
+    }
+  }
+)
 
 /** Weeks looked back through for one where someone rose, when nobody did in the newest. */
 const RISERS_FALLBACK_WEEKS = 8
