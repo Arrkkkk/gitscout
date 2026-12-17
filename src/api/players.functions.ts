@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { z } from "zod"
 
 import type { PlayerDetail } from "@/types/player.types"
+import { THANKS_LOGINS } from "@/constants/thanks.constants"
 import { usernameSchema } from "@/schemas/player.schema"
 
 import { pageCachePolicy } from "@/helpers/cacheable-page"
@@ -89,5 +90,15 @@ export const getVerifiedProof = createServerFn({ method: "GET" }).handler(
       count: verified.length,
       avatars: verified.slice(0, 5).map(({ login, avatarUrl }) => ({ login, avatarUrl }))
     }
+  }
+)
+
+/** Lowercase logins of the people on the thanks page whose accounts are verified, from the cached list. */
+export const getThanksVerified = createServerFn({ method: "GET" }).handler(
+  async (): Promise<string[]> => {
+    const thanked = new Set(THANKS_LOGINS.map((login) => login.toLowerCase()))
+    return (await cachedPlayers())
+      .filter((player) => player.verified && thanked.has(player.login.toLowerCase()))
+      .map((player) => player.login.toLowerCase())
   }
 )
