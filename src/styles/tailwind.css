@@ -2962,6 +2962,10 @@
     --tone: #4ea4f5;
   }
 
+  .prompt-card[data-tone="readme"] {
+    --tone: #c4a5ff;
+  }
+
   /* Buy Me a Coffee's yellow, with an edge that shows at rest: it is the one ask on the page. */
   .prompt-card[data-tone="support"] {
     --tone: #ffdd00;

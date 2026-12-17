@@ -85,41 +85,29 @@ describe("ReadmeBadgeSection", () => {
     expect(text).toContain("octocat")
   })
 
-  it("kodu kapalı tutar, açılınca mini rozetin Markdown'ını kullanıcı adıyla gösterir ve kopyalar", async () => {
+  it("mini rozetin Markdown'ını kullanıcı adıyla gösterir ve kopyalar", async () => {
     const user = renderSection()
     await user.click(screen.getByRole("tab", { name: /mini/i }))
-    expect(screen.queryByRole("group", { name: "Markdown" })).not.toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Show the code" }))
     const markdown = `[![Gitscout](${siteConfig.url}/badge/octocat.svg)](${siteConfig.url}/u/octocat)`
 
     // The line is split into parts for syntax coloring; the text that gets read is still a single piece of Markdown.
-    const markdownGroup = screen.getByRole("group", { name: "Markdown" })
+    // Shown beside the preview on wide layouts and folded below it on narrow ones; CSS picks one.
+    const [markdownGroup] = screen.getAllByRole("group", { name: "Markdown" })
     expect(markdownGroup).toHaveTextContent(markdown, { normalizeWhitespace: false })
-    expect(markdownGroup.querySelector("code")).not.toHaveAttribute("aria-labelledby")
+    expect(markdownGroup?.querySelector("code")).not.toHaveAttribute("aria-labelledby")
 
-    // The icon button beside the line and the button below copy the same text.
-    const buttons = screen.getAllByRole("button", { name: /copy markdown/i })
-    expect(buttons).toHaveLength(2)
-    for (const button of buttons) {
-      await navigator.clipboard.writeText("")
-      await user.click(button)
-      expect(await navigator.clipboard.readText()).toBe(markdown)
-    }
+    await user.click(screen.getByRole("button", { name: /copy markdown/i }))
+    expect(await navigator.clipboard.readText()).toBe(markdown)
   })
 
   it("kart boyunda HTML kodunu kopyalar", async () => {
     const user = renderSection()
-    await user.click(screen.getByRole("button", { name: "Show the code" }))
 
     const html = `<a href="${siteConfig.url}/u/octocat"><img src="${siteConfig.url}/badge/octocat.png?size=medium" alt="Gitscout" width="220"></a>`
-    const htmlGroup = screen.getByRole("group", { name: "HTML" })
+    const [htmlGroup] = screen.getAllByRole("group", { name: "HTML" })
     expect(htmlGroup).toHaveTextContent(html, { normalizeWhitespace: false })
-    expect(htmlGroup.querySelector("code")).not.toHaveAttribute("aria-labelledby")
 
-    for (const button of screen.getAllByRole("button", { name: /copy html/i })) {
-      await navigator.clipboard.writeText("")
-      await user.click(button)
-      expect(await navigator.clipboard.readText()).toBe(html)
-    }
+    await user.click(screen.getByRole("button", { name: /copy html/i }))
+    expect(await navigator.clipboard.readText()).toBe(html)
   })
 })

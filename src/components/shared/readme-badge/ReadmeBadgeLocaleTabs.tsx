@@ -1,6 +1,8 @@
 import { badgeLocaleSchema } from "@/schemas/badge.schema"
 import type { BadgeLocale } from "@/schemas/badge.schema"
 
+import { trackFeatureOnce } from "@/lib/analytics"
+
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import * as m from "@/paraglide/messages.js"
 import { locales } from "@/paraglide/runtime.js"
@@ -16,6 +18,7 @@ export function ReadmeBadgeLocaleTabs({ value, onChange }: ReadmeBadgeLocaleTabs
     <Tabs
       value={value}
       onValueChange={(next) => {
+        trackFeatureOnce("readme_locale_switch")
         const parsed = badgeLocaleSchema.safeParse(next)
         if (parsed.success) onChange(parsed.data)
       }}

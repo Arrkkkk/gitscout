@@ -5,6 +5,7 @@ import { cn } from "cn"
 import type { ListPlayer } from "@/types/player.types"
 
 import { getLangParam } from "@/helpers/localized-url"
+import { prefersReducedMotion } from "@/helpers/prefers-reduced-motion"
 
 import { ReadmeBadgeContent } from "@/components/shared/readme-badge/ReadmeBadgeContent"
 import { Button } from "@/components/ui/button"
@@ -78,7 +79,7 @@ export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadg
             <DialogTitle>{m.readme_badge()}</DialogTitle>
             <DialogDescription>{hint}</DialogDescription>
           </DialogHeader>
-          <ReadmeBadgeContent player={player} />
+          <ReadmeBadgeContent player={player} stickyActions />
         </DialogContent>
       </Dialog>
     </section>
@@ -88,4 +89,19 @@ export function ReadmeBadgeSection({ player, id, viewer, className }: ReadmeBadg
 /** The id of the button that opens the README badge on phones, from the section's own id. */
 export function readmeBadgeOpenId(sectionId: string) {
   return `${sectionId}-open`
+}
+
+/**
+ * Brings the README badge into view: on phones, where the generator is folded away, it opens its dialog;
+ * elsewhere it scrolls to the section.
+ */
+export function showReadmeBadge(sectionId: string) {
+  const open = document.getElementById(readmeBadgeOpenId(sectionId))
+  if (open && open.getClientRects().length > 0) {
+    open.click()
+    return
+  }
+  document
+    .getElementById(sectionId)
+    ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" })
 }
