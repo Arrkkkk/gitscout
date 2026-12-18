@@ -95,6 +95,7 @@ export const COUNTRIES = [
   "RU",
   "RW",
   "SA",
+  "SD",
   "SE",
   "SG",
   "SI",
