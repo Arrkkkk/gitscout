@@ -1,0 +1,25 @@
+# Checks every hour that the site answers. Cron health only runs once a day and only asks about the jobs, so a
+# site-wide outage (like the 503s when the Vercel budget ran out) could go unnoticed for hours. A failed run
+# makes GitHub email the repository owner, which is the whole alert: no paid monitoring service needed.
+name: Site uptime
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask the site
+        # Retries absorb a single slow cold start, so only a real outage fails the run.
+        run: |
+          for page in / /tr; do
+            curl --fail --silent --show-error --output /dev/null --max-time 30 \
+              --retry 2 --retry-delay 20 --retry-all-errors \
+              "https://gitscout.io$page"
+          done
