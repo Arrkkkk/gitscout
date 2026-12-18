@@ -5,9 +5,9 @@ import { sameLogin } from "@/helpers/same-login"
  * A visitor, an unverified account or anyone from elsewhere gets only the public list.
  */
 export function canSeeCompanyRace(
-  viewer: { login: string; eligible: boolean } | null,
+  viewer: { playerLogin: string | null; eligible: boolean } | null,
   members: readonly { login: string }[]
 ): boolean {
   if (!viewer?.eligible) return false
-  return members.some((member) => sameLogin(member.login, viewer.login))
+  return members.some((member) => sameLogin(member.login, viewer.playerLogin))
 }

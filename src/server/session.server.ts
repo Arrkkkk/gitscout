@@ -45,6 +45,11 @@ export type Viewer = {
    * usually means the GitHub setting that counts them is off. Only shown to the person themselves.
    */
   privateContributions: number | null
+  /**
+   * The login of the card whose GitHub id is this account's; `null` without a card. Owner-only reads match on
+   * this, not on `login`: `login` is saved at sign-in, so after a rename someone else may hold that name.
+   */
+  playerLogin: string | null
 }
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
@@ -97,7 +102,8 @@ const viewerRowSchema = z.object({
   favorite_team: z.enum(TEAMS).nullable().catch(null),
   card_face: z.enum(CARD_FACES).nullable().catch(null),
   profile_setup_dismissed: z.boolean(),
-  private_contributions: z.number().nullable()
+  private_contributions: z.number().nullable(),
+  player_login: z.string().nullable()
 })
 
 /** Returns the person if the key's session is valid. If the username has moved to another account, the session does not count. */
@@ -113,6 +119,7 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
         -- A small column, not facts: this runs on every signed-in request.
         (select p.private_contributions from players p where p.github_id = a.github_id limit 1)
           as private_contributions,
+        (select p.login from players p where p.github_id = a.github_id limit 1) as player_login,
         coalesce(
           (select jsonb_agg(d.player_login order by d.slot) from dream_team_picks d where d.github_id = a.github_id),
           '[]'
@@ -137,7 +144,8 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
     favoriteTeam: row.favorite_team,
     cardFace: row.card_face,
     profileSetupDismissed: row.profile_setup_dismissed,
-    privateContributions: row.private_contributions
+    privateContributions: row.private_contributions,
+    playerLogin: row.player_login
   }
 }
 

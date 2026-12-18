@@ -22,8 +22,8 @@ export const getOwnerProgress = createServerFn({ method: "GET" }).handler(
   async (): Promise<OwnerProgress | null> => {
     setResponseHeader("Cache-Control", "private, no-store")
     const viewer = await getCurrentViewer()
-    if (!viewer) return null
-    const activity = await getOwnerActivity(viewer.login)
+    if (!viewer?.playerLogin) return null
+    const activity = await getOwnerActivity(viewer.playerLogin)
     const { snapshot, views } = activity
     return {
       since: snapshot?.takenAt.toISOString() ?? null,

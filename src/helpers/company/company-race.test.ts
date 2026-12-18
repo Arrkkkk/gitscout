@@ -6,7 +6,7 @@ const members = [{ login: "Ada" }, { login: "linus" }]
 
 describe("canSeeCompanyRace", () => {
   it("lets a verified member in, whatever the login's case", () => {
-    expect(canSeeCompanyRace({ login: "ada", eligible: true }, members)).toBe(true)
+    expect(canSeeCompanyRace({ playerLogin: "ada", eligible: true }, members)).toBe(true)
   })
 
   it("keeps out a visitor", () => {
@@ -14,10 +14,14 @@ describe("canSeeCompanyRace", () => {
   })
 
   it("keeps out a member whose account isn't verified", () => {
-    expect(canSeeCompanyRace({ login: "ada", eligible: false }, members)).toBe(false)
+    expect(canSeeCompanyRace({ playerLogin: "ada", eligible: false }, members)).toBe(false)
+  })
+
+  it("keeps out an account without a card", () => {
+    expect(canSeeCompanyRace({ playerLogin: null, eligible: true }, members)).toBe(false)
   })
 
   it("keeps out a verified person from another company", () => {
-    expect(canSeeCompanyRace({ login: "grace", eligible: true }, members)).toBe(false)
+    expect(canSeeCompanyRace({ playerLogin: "grace", eligible: true }, members)).toBe(false)
   })
 })

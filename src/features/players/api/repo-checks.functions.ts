@@ -15,10 +15,11 @@ export const getRepoChecks = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<RepoReport> => {
     setResponseHeader("Cache-Control", "private, no-store")
     const viewer = await getCurrentViewer()
-    if (!viewer || !sameLogin(viewer.login, data.login)) return { repos: [], documenterNeed: null }
-    const repos = await getOwnedRepoFields(viewer.login)
+    const own = viewer?.playerLogin
+    if (!own || !sameLogin(own, data.login)) return { repos: [], documenterNeed: null }
+    const repos = await getOwnedRepoFields(own)
     return {
-      repos: repoChecks(viewer.login, repos, new Date()),
+      repos: repoChecks(own, repos, new Date()),
       documenterNeed: documenterNeed(repos)
     }
   })
