@@ -1,4 +1,3 @@
-import { track } from "@vercel/analytics"
 import { z } from "zod"
 
 import { RECAP_YEAR } from "@/constants/recap.constants"
@@ -7,13 +6,11 @@ import type { AnalyticsEvent, Feature } from "@/schemas/analytics.schema"
 import { recordEvent } from "@/api/site-analytics.functions"
 
 /**
- * Sends a custom event to both Vercel Web Analytics and Supabase. No cookies are used and no personal data
+ * Records a custom event in Supabase. No cookies are used and no personal data
  * is sent; only GitHub usernames, which are already public, and error codes go out.
  * It is sent in the background; if it fails the user is not affected and the error is written to the console.
  */
 export function trackEvent(event: AnalyticsEvent) {
-  const { name, ...properties } = event
-  track(name, properties)
   recordEvent({ data: event }).catch((error: unknown) => {
     console.error("Could not record analytics event", error)
   })
