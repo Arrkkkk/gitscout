@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ListPlayer } from "@/types/player.types"
 import type { SeasonReport } from "@/types/season.types"
@@ -350,6 +350,58 @@ describe("SeasonStory", () => {
     expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
       name: "recap_finale_reached",
       login: "octocat"
+    })
+  })
+
+  describe("where people stop", () => {
+    const leftCalls = () =>
+      vi
+        .mocked(trackRecapEventOnce)
+        .mock.calls.filter(([, event]) => event.name === "recap_story_left")
+
+    beforeEach(async () => {
+      // A story unmounted by the previous test reports its close a tick later.
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      vi.mocked(trackRecapEventOnce).mockClear()
+    })
+
+    it("records the furthest screen reached when the story closes early, even after going back", async () => {
+      const user = userEvent.setup()
+      const onScreenChange = vi.fn()
+      const { unmount } = renderStory(undefined, { onScreenChange })
+      await user.keyboard("{ArrowRight}{ArrowRight}")
+      const furthest = onScreenChange.mock.lastCall?.[0]
+      await user.keyboard("{ArrowLeft}")
+      expect(leftCalls()).toHaveLength(0)
+
+      unmount()
+
+      await vi.waitFor(() => {
+        expect(leftCalls()).toEqual([
+          [2026, { name: "recap_story_left", login: "octocat", screen: furthest }]
+        ])
+      })
+    })
+
+    it("records it when the tab is hidden", async () => {
+      const user = userEvent.setup()
+      renderStory()
+      await user.keyboard("{ArrowRight}")
+      const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden")
+      document.dispatchEvent(new Event("visibilitychange"))
+      visibility.mockRestore()
+      expect(leftCalls()).toHaveLength(1)
+    })
+
+    it("records nothing once the last screen was reached", async () => {
+      const user = userEvent.setup()
+      const { unmount } = renderStory()
+      await user.keyboard(
+        "{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}"
+      )
+      unmount()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(leftCalls()).toHaveLength(0)
     })
   })
 

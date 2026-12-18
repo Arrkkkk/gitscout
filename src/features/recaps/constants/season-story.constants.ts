@@ -1,3 +1,5 @@
+import type { RecapStoryScreen } from "@/schemas/analytics.schema"
+
 import type { SeasonStoryKind } from "@/helpers/season/season-story"
 
 export type SeasonStoryTone =
@@ -46,7 +48,7 @@ export const SEASON_STORY_SCREEN_IDS = {
   scout: "scout-note",
   support: "support",
   finale: "summary"
-} as const satisfies Record<SeasonStoryKind, string>
+} as const satisfies Record<SeasonStoryKind, RecapStoryScreen>
 
 export type SeasonStoryScreenId = (typeof SEASON_STORY_SCREEN_IDS)[SeasonStoryKind]
 
