@@ -17,7 +17,9 @@ export const useSnowStore = create<SnowState>()(
     }),
     {
       name: "gitscout-snow",
-      storage: createJSONStorage(() => localStorage),
+      // `window.` throws on the server, so zustand skips storage there instead of touching Node 25+'s own
+      // localStorage, which logs an ExperimentalWarning on every cold start.
+      storage: createJSONStorage(() => window.localStorage),
       skipHydration: true
     }
   )
