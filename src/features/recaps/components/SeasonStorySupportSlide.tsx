@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query"
 import { ArrowRight, Star } from "lucide-react"
 import { cn } from "cn"
 
@@ -8,6 +7,8 @@ import { siteConfig } from "@/config/site.config"
 import { trackEvent } from "@/lib/analytics"
 import { avatarSrc } from "@/helpers/avatar-src"
 
+import { useRepoStars } from "@/hooks/use-repo-stars"
+
 import { Bmc } from "@/components/ui/svgs/bmc"
 import { SeasonHeadline } from "@/features/recaps/components/SeasonHeadline"
 import { SeasonStoryEyebrow as Eyebrow } from "@/features/recaps/components/SeasonStoryEyebrow"
@@ -15,7 +16,6 @@ import { SeasonStoryPart as Part } from "@/features/recaps/components/SeasonStor
 import { SeasonStoryScreen as Screen } from "@/features/recaps/components/SeasonStoryScreen"
 import { SeasonStoryTiltCard as TiltCard } from "@/features/recaps/components/SeasonStoryTiltCard"
 import { step } from "@/features/recaps/helpers/season-story-step"
-import { repoStarsQueryOptions } from "@/api/repo-stars.queries"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -31,7 +31,7 @@ export function SeasonStorySupportSlide({
   report: SeasonReport
   still: boolean
 }) {
-  const { data: stars } = useQuery(repoStarsQueryOptions())
+  const stars = useRepoStars()
   const count = typeof stars === "number" ? stars.toLocaleString(getLocale()) : null
 
   return (
