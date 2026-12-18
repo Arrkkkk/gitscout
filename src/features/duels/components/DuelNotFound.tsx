@@ -72,7 +72,7 @@ export function DuelNotFound({ left, right }: DuelNotFoundProps) {
             <Button onClick={() => void create()} disabled={addPlayer.isPending}>
               {addPlayer.isPending ? (
                 <>
-                  <LoaderCircle aria-hidden className="animate-spin" />
+                  <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />
                   {m.duel_not_found_creating()}
                 </>
               ) : both ? (

@@ -119,7 +119,7 @@ export function DreamTeamSection({ owner, players }: DreamTeamSectionProps) {
                   <div aria-hidden className="invisible col-start-1 row-start-1">
                     <PlayerCardMedium player={GHOST_PLAYER} />
                   </div>
-                  <div className="col-start-1 row-start-1 animate-pulse rounded-2xl bg-muted" />
+                  <div className="col-start-1 row-start-1 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />
                 </div>
               )}
             </li>
