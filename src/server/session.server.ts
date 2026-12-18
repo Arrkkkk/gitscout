@@ -119,7 +119,9 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
         -- A small column, not facts: this runs on every signed-in request.
         (select p.private_contributions from players p where p.github_id = a.github_id limit 1)
           as private_contributions,
-        (select p.login from players p where p.github_id = a.github_id limit 1) as player_login,
+        -- After a rename an old row may share the id until its refresh: the newest one is the person's card.
+        (select p.login from players p where p.github_id = a.github_id order by p.updated_at desc limit 1)
+          as player_login,
         coalesce(
           (select jsonb_agg(d.player_login order by d.slot) from dream_team_picks d where d.github_id = a.github_id),
           '[]'
