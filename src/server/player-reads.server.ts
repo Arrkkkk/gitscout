@@ -18,7 +18,7 @@ import { seasonRepos } from "@/helpers/season/season-story"
 import { cachedLanguageMixes, cachedList, cachedPlayers } from "@/server/list-cache.server"
 import { cachedProfile } from "@/server/profile-cache.server"
 import { cachedFrozenSeason, cachedSeasonFacts } from "@/server/season-cache.server"
-import { freezeSeason } from "@/server/season-freeze.server"
+import { freezeSeasonOnView } from "@/server/season-freeze.server"
 import { getSeasonFacts } from "@/server/season-store.server"
 
 /**
@@ -72,7 +72,7 @@ export const loadSeasonReport = createServerOnlyFn(
     let frozen = stored
     if (closed && !frozen) {
       try {
-        frozen = await freezeSeason(player.login, year, { now, db: "app" })
+        frozen = await freezeSeasonOnView(player.login, year, now)
       } catch (error) {
         // The page still opens from the rolling calendar; the hourly job freezes the season later.
         console.error("[season] freeze on view failed", player.login, error)
