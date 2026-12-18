@@ -24,8 +24,8 @@ import type { TopView } from "@/features/leaderboard/components/TopViewSwitch"
 import { HomeLeague } from "@/features/leagues/components/HomeLeague"
 import { FeaturedCard } from "@/features/players/components/FeaturedCard"
 import { HeroCardEntry } from "@/features/players/components/HeroCardEntry"
+import { HeroHistoryPill } from "@/features/players/components/HeroHistoryPill"
 import { HomeSpecialCards } from "@/features/players/components/HomeSpecialCards"
-import { HeroRecapPill } from "@/features/recaps/components/HeroRecapPill"
 import { homeQueryOptions, recentAdditionsQueryOptions } from "@/api/players.queries"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -74,7 +74,7 @@ function HomePage() {
           <HeroDotField />
         </div>
         <section className="flex max-w-2xl flex-col gap-5 pt-2 sm:pt-4">
-          <HeroRecapPill />
+          <HeroHistoryPill />
           <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
             {m.home_title()}
           </h1>
