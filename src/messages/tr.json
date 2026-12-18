@@ -322,7 +322,7 @@
   "scout_note_repo_row": "{item} ekle",
   "scout_note_repos_documenter": "**{count}** repoya açıklama ve en az 1 KB README eklersen Dokümantasyon Ustası rozetini kazanırsın.",
   "scout_note_repos_title": "Repolarında eksik olanlar",
-  "scout_note_repos_caption": "Yalnızca sana görünür. Puanı değiştirmez; repolarına gelenlerin ilk gördüğü şeydir. En çok yıldızlı 10 repon kontrol edilir.",
+  "scout_note_repos_caption": "Yalnızca sana görünür. Puanı değiştirmez; repolarına gelenlerin ilk gördüğü şeydir. Son bir yılda güncellenen en çok yıldızlı 10 repon kontrol edilir.",
   "repo_check_description": "açıklama",
   "repo_check_readme": "en az 1 KB'lık README",
   "repo_check_license": "lisans",

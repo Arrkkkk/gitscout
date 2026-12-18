@@ -17,5 +17,8 @@ export const getRepoChecks = createServerFn({ method: "GET" })
     const viewer = await getCurrentViewer()
     if (!viewer || !sameLogin(viewer.login, data.login)) return { repos: [], documenterNeed: null }
     const repos = await getOwnedRepoFields(viewer.login)
-    return { repos: repoChecks(viewer.login, repos), documenterNeed: documenterNeed(repos) }
+    return {
+      repos: repoChecks(viewer.login, repos, new Date()),
+      documenterNeed: documenterNeed(repos)
+    }
   })
