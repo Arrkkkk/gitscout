@@ -92,7 +92,7 @@ type ViewFreezerOptions = {
 
 /**
  * Guards the season page's freeze so visits can't spend the GitHub quota: a freeze in flight for the same
- * season is shared, a season that didn't freeze isn't asked about again for a while, a rate limit pauses
+ * season is shared, a season isn't asked about again for a while after a try, a rate limit pauses
  * every page's freeze, and nothing freezes before the year's last refresh is done (the job waits for it
  * too). State lives in the server instance's memory, so it is per instance.
  */
@@ -104,12 +104,14 @@ export function createViewFreezer({
   const inFlight = new Map<string, Promise<FrozenSeason | null>>()
   const retryAfter = new Map<string, number>()
   let pausedUntil = 0
-  let catchUp: { checkedAt: number; waiting: boolean } | null = null
+  let catchUp: { checkedAt: number; waiting: Promise<boolean> } | null = null
 
-  const refreshPending = async (now: Date) => {
+  // The check itself is shared too, and a failed one is kept as long as an answer: either way visits
+  // don't run the count each time.
+  const refreshPending = (now: Date): Promise<boolean> => {
     const at = clock()
     if (!catchUp || at - catchUp.checkedAt >= CATCH_UP_CHECK_MS) {
-      catchUp = { checkedAt: at, waiting: (await pending(now)) > 0 }
+      catchUp = { checkedAt: at, waiting: pending(now).then((count) => count > 0) }
     }
     return catchUp.waiting
   }
@@ -118,7 +120,8 @@ export function createViewFreezer({
     if (await refreshPending(now)) return null
     try {
       const row = await freeze(login, year, { now, db: "app" })
-      if (!row) retryAfter.set(key, clock() + VIEW_RETRY_MS)
+      // Also after a freeze: if the stored row can't be read back for this card, visits mustn't keep asking.
+      retryAfter.set(key, clock() + VIEW_RETRY_MS)
       return row
     } catch (error) {
       retryAfter.set(key, clock() + VIEW_RETRY_MS)

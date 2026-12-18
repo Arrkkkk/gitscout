@@ -238,6 +238,22 @@ describe("createViewFreezer", () => {
     expect(freeze).toHaveBeenCalledTimes(2)
   })
 
+  it("doesn't ask again soon after a freeze, even if the row isn't read back", async () => {
+    const { freeze, onView } = setup()
+    expect(await onView("me", 2026, CLOSED)).toBe(row)
+    expect(await onView("me", 2026, CLOSED)).toBeNull()
+    expect(freeze).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps a failed refresh check for a few minutes", async () => {
+    const { freeze, pending, onView } = setup()
+    pending.mockRejectedValueOnce(new Error("db down"))
+    await expect(onView("me", 2026, CLOSED)).rejects.toThrow("db down")
+    await expect(onView("other", 2026, CLOSED)).rejects.toThrow("db down")
+    expect(pending).toHaveBeenCalledTimes(1)
+    expect(freeze).not.toHaveBeenCalled()
+  })
+
   it("pauses every page's freeze after a rate limit", async () => {
     const { freeze, onView, advance } = setup()
     freeze.mockRejectedValueOnce(new GithubError("limit", "rate-limit"))
