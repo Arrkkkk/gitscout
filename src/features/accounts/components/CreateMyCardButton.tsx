@@ -15,7 +15,7 @@ export function CreateMyCardButton({ login }: { login: string }) {
       <Button size="sm" onClick={() => addPlayer.mutate(login)} disabled={addPlayer.isPending}>
         {addPlayer.isPending ? (
           <>
-            <LoaderCircle aria-hidden className="animate-spin" />
+            <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />
             {m.settings_create_card_pending()}
           </>
         ) : (

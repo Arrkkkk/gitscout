@@ -59,7 +59,7 @@ export function DreamTeamSquadPreview({ logins, added }: DreamTeamSquadPreviewPr
                 <span
                   role="img"
                   aria-label={login}
-                  className="block size-7 animate-pulse rounded-full bg-current/20"
+                  className="block size-7 animate-pulse rounded-full bg-current/20 motion-reduce:animate-none"
                 />
               )}
             </li>
