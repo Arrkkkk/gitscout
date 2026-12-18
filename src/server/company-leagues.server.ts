@@ -150,7 +150,8 @@ export const findPlayerLeague = createServerOnlyFn(
       name: company.name,
       logo: companyLogo(company.org),
       rank: race.find((member) => member.login.toLowerCase() === login)?.rank ?? null,
-      members: found.members.length
+      members: found.members.length,
+      racers: race.length
     }
   }
 )

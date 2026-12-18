@@ -2,6 +2,7 @@ import { BadgeCheck, Info } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
+import { trackFeatureOnce } from "@/lib/analytics"
 import { errorText } from "@/helpers/error-text"
 
 import { useStartGithubLogin } from "@/hooks/use-viewer"
@@ -26,7 +27,7 @@ type RefreshNoteProps = {
 export function RefreshNote({ date, verified, canVerify, className }: RefreshNoteProps) {
   const signIn = useStartGithubLogin("updated_date")
   return (
-    <Popover>
+    <Popover onOpenChange={(open) => open && trackFeatureOnce("refresh_note_open")}>
       <PopoverTrigger
         type="button"
         className={cn(

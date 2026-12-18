@@ -19,6 +19,7 @@ export type PromptTone =
   | "recap"
   | "leaderboard"
   | "risers"
+  | "readme"
 
 type PromptCardProps = {
   tone: PromptTone
@@ -26,6 +27,8 @@ type PromptCardProps = {
   title: string
   text: string
   className?: string
+  /** For a narrow row of cards: no large corner icon, so the copy can use the card's full width. */
+  compact?: boolean
   /** The call-to-action link; it stretches over the card, so it must be the card's only interactive element. */
   children: ReactNode
 }
@@ -37,23 +40,27 @@ export function PromptCard({
   title,
   text,
   className,
+  compact = false,
   children
 }: PromptCardProps) {
   return (
     <section
       data-tone={tone}
       className={cn(
-        "prompt-card prompt-lift surface group relative isolate flex flex-col gap-2 overflow-hidden py-4 ps-5 pe-22 outline-offset-2 outline-ring has-[a:focus-visible]:outline-2",
+        "prompt-card prompt-lift surface group relative isolate flex flex-col gap-2 overflow-hidden py-4 outline-offset-2 outline-ring has-[a:focus-visible]:outline-2",
+        compact ? "px-4" : "ps-5 pe-22",
         className
       )}
     >
       {/* The card's icon again, large in the bottom-right corner. The card's wide end padding keeps every line
           of copy out of that corner, and only the icon's outer edge is clipped, so the glyph stays recognisable. */}
-      <Icon
-        aria-hidden
-        strokeWidth={1.75}
-        className="prompt-card-icon pointer-events-none absolute -end-2 -bottom-2 -z-10 size-20 fill-[color-mix(in_oklab,var(--tone)_8%,transparent)] text-[color-mix(in_oklab,var(--tone)_22%,transparent)]"
-      />
+      {compact ? null : (
+        <Icon
+          aria-hidden
+          strokeWidth={1.75}
+          className="prompt-card-icon pointer-events-none absolute -end-2 -bottom-2 -z-10 size-20 fill-[color-mix(in_oklab,var(--tone)_8%,transparent)] text-[color-mix(in_oklab,var(--tone)_22%,transparent)]"
+        />
+      )}
       <div className="flex flex-col gap-2">
         <h2 className="flex items-center gap-2.5 text-sm font-semibold">
           <span className="grid size-7 shrink-0 place-items-center rounded-md bg-[color-mix(in_oklab,var(--tone)_14%,transparent)] text-(--tone) ring-1 ring-[color-mix(in_oklab,var(--tone)_22%,transparent)] ring-inset">

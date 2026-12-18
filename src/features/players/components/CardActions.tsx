@@ -12,7 +12,6 @@ import { isImageSaved } from "@/helpers/card/save-image"
 import type { SaveImageResult } from "@/helpers/card/save-image"
 import { shareOnLinkedIn } from "@/helpers/linkedin-share-url"
 import { getLangParam, localizedUrl } from "@/helpers/localized-url"
-import { prefersReducedMotion } from "@/helpers/prefers-reduced-motion"
 import { whatsappShareUrl } from "@/helpers/share-urls"
 
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -31,9 +30,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { ChallengeButton } from "@/features/players/components/ChallengeButton"
 import { DreamTeamButton } from "@/features/players/components/DreamTeamButton"
 import { DuelSwordsIcon } from "@/features/players/components/DuelSwordsIcon"
-import { LevelUpReplayButton } from "@/features/players/components/LevelUpReplayButton"
-import { readmeBadgeOpenId } from "@/features/players/components/ReadmeBadgeSection"
-import { RevealReplayButton } from "@/features/players/components/RevealReplayButton"
+import { showReadmeBadge } from "@/features/players/components/ReadmeBadgeSection"
 import { shareText } from "@/features/players/helpers/share-text"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -48,6 +45,8 @@ type CardActionsProps = {
   readmeBadgeId: string
   /** The viewer owns this card (signed in as it, or just created it): a challenge replaces the duel link. */
   isOwner: boolean
+  /** The signed-in visitor's login: their duel with this card opens at once, with no pick left to make. */
+  viewerLogin?: string
 }
 
 export function CardActions({
@@ -56,8 +55,10 @@ export function CardActions({
   isDownloading,
   isSaveReady,
   readmeBadgeId,
-  isOwner
+  isOwner,
+  viewerLogin
 }: CardActionsProps) {
+  const trackDuel = () => trackEvent({ name: "cta_clicked", placement: "profile_card_duel" })
   const track = (target: (typeof CARD_SHARE_TARGETS)[number]) =>
     trackEvent({ name: "card_shared", login: player.login, target })
 
@@ -108,16 +109,10 @@ export function CardActions({
       )
   }
 
-  const showReadmeBadge = () => {
-    // On phones the generator sits behind a button (shown only there), so the item opens it instead of scrolling.
-    const open = document.getElementById(readmeBadgeOpenId(readmeBadgeId))
-    if (open && open.getClientRects().length > 0) {
-      open.click()
-      return
-    }
-    document
-      .getElementById(readmeBadgeId)
-      ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" })
+  // Its own placement beside the profile's README card, so the two can be compared.
+  const openReadmeBadge = () => {
+    trackEvent({ name: "cta_clicked", placement: "profile_share_readme" })
+    showReadmeBadge(readmeBadgeId)
   }
 
   return (
@@ -174,7 +169,7 @@ export function CardActions({
             <Link2 aria-hidden />
             {m.duel_copy_link()}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={showReadmeBadge}>
+          <DropdownMenuItem onClick={openReadmeBadge}>
             <FileText aria-hidden />
             {m.readme_badge()}
           </DropdownMenuItem>
@@ -182,11 +177,24 @@ export function CardActions({
       </DropdownMenu>
       {isOwner ? (
         <ChallengeButton player={player} />
+      ) : viewerLogin ? (
+        // The same side order as the duel card further down, so both open the same page.
+        <Link
+          to="/{-$lang}/vs/$left/$right"
+          params={{ lang: getLangParam(), left: viewerLogin, right: player.login }}
+          onClick={trackDuel}
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "duel-trigger")}
+        >
+          <DuelSwordsIcon />
+          {m.duel_button()}
+        </Link>
       ) : (
+        // Signed out, this card waits on the left and the picker offers matched rivals for the other side.
         <Link
           to="/{-$lang}/vs"
           params={{ lang: getLangParam() }}
           search={{ left: player.login }}
+          onClick={trackDuel}
           className={cn(buttonVariants({ variant: "outline", size: "sm" }), "duel-trigger")}
         >
           <DuelSwordsIcon />
@@ -196,9 +204,6 @@ export function CardActions({
       {/* Both read "Duel" and share one width, so they draw at once and swap in place when the session says
           whose card this is. Nobody picks themselves, so the owner's row then ends at the challenge. */}
       {isOwner ? null : <DreamTeamButton player={player} />}
-      {/* For testing the reveal; never part of a production build. */}
-      {import.meta.env.DEV ? <RevealReplayButton /> : null}
-      {import.meta.env.DEV ? <LevelUpReplayButton /> : null}
     </div>
   )
 }

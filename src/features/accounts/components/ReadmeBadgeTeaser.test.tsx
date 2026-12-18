@@ -34,7 +34,12 @@ describe("ReadmeBadgeTeaser", () => {
   it("README örneğinde kişinin kendi kartını gösterir", async () => {
     renderWithProviders(<ReadmeBadgeTeaser player={player} />, { route: { path: "/" } })
 
-    expect(await screen.findByText("octocat / README.md")).toBeInTheDocument()
+    // The path is split for GitHub's colours: the login and extension muted, the file name not.
+    expect(
+      await screen.findByText(
+        (_, element) => element?.tagName === "SPAN" && element.textContent === "octocat/README.md"
+      )
+    ).toBeInTheDocument()
     expect(screen.getByRole("img", { name: /octocat/ })).toBeInTheDocument()
   })
 

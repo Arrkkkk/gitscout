@@ -123,4 +123,6 @@ export type PlayerCompanyLeague = {
   /** Their place among the company's verified members; only the person themselves gets it. */
   rank: number | null
   members: number
+  /** How many verified members race this month; counted only for the person themselves, else 0. */
+  racers: number
 }

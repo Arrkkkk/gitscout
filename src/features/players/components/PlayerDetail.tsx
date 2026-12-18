@@ -26,7 +26,6 @@ import { usePlayerCompanyLeague } from "@/hooks/use-league"
 import { usePlayer } from "@/hooks/use-player"
 import { useViewer } from "@/hooks/use-viewer"
 
-import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { CardTilt } from "@/components/shared/player/CardTilt"
 import { PlayerCard } from "@/components/shared/player/PlayerCard"
 import { SocialLinks } from "@/components/shared/SocialLinks"
@@ -41,11 +40,13 @@ import { DreamTeamSection } from "@/features/players/components/DreamTeamSection
 import { GithubStarBadge } from "@/features/players/components/GithubStarBadge"
 import { HallOfFameBadge } from "@/features/players/components/HallOfFameBadge"
 import { LevelUpDialog } from "@/features/players/components/LevelUpDialog"
+import { LevelUpReplayButton } from "@/features/players/components/LevelUpReplayButton"
 import { NextRarityProgress } from "@/features/players/components/NextRarityProgress"
 import { OwnerNudge } from "@/features/players/components/OwnerNudge"
 import { OwnerProgress } from "@/features/players/components/OwnerProgress"
 import { PlayerRank } from "@/features/players/components/PlayerRank"
 import { PositionBreakdown } from "@/features/players/components/PositionBreakdown"
+import { ProfileCta } from "@/features/players/components/ProfileCta"
 import { ProfileMentors } from "@/features/players/components/ProfileMentors"
 import { ProfilePrompts } from "@/features/players/components/ProfilePrompts"
 import { ReadmeBadgeSection } from "@/features/players/components/ReadmeBadgeSection"
@@ -53,6 +54,8 @@ import { RecapPreviewPanel } from "@/features/players/components/RecapPreviewPan
 import { RefreshNote } from "@/features/players/components/RefreshNote"
 import { RemoveCardLink } from "@/features/players/components/RemoveCardLink"
 import { RevealConfetti } from "@/features/players/components/RevealConfetti"
+import { RevealReplayButton } from "@/features/players/components/RevealReplayButton"
+import { ScoreIncludes } from "@/features/players/components/ScoreIncludes"
 import { ScoutReport } from "@/features/players/components/ScoutReport"
 import { SeasonLinks } from "@/features/players/components/SeasonLinks"
 import { SimilarPlayers } from "@/features/players/components/SimilarPlayers"
@@ -147,7 +150,11 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
     if (ownVisit) trackFeatureOnce("own_profile_view")
   }, [ownVisit])
   // Only the signed-in owner: anyone else opening the page first would otherwise see their moment.
-  const levelUp = useLevelUp(player.login, player.ovr, ownVisit && !birthday)
+  const levelUpState = useLevelUp(player.login, player.ovr, ownVisit && !birthday)
+  // A reveal owns the card while it plays: a level-up under it would count, celebrate and open its dialog early.
+  const levelUp = revealing
+    ? { ...levelUpState, levelUp: null, ovr: player.ovr, done: false }
+    : levelUpState
   const levelingUp = levelUp.levelUp !== null || (levelUp.ovr !== player.ovr && !birthday)
   const levelUpDone = levelUp.levelUp !== null && levelUp.done
   useEffect(() => {
@@ -206,6 +213,14 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
           <ArrowLeft aria-hidden />
           {m.back_to_leaderboard()}
         </Link>
+        {/* For testing the reveal and the level-up; never part of a production build, and kept out of the
+            row under the card so that row looks as visitors see it. */}
+        {import.meta.env.DEV ? (
+          <div className="me-auto flex gap-1">
+            <RevealReplayButton />
+            <LevelUpReplayButton />
+          </div>
+        ) : null}
         <RefreshNote
           date={updatedDate}
           verified={player.verified === true}
@@ -306,13 +321,14 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             isSaveReady={isSaveReady}
             readmeBadgeId={README_BADGE_ID}
             isOwner={isOwner}
+            viewerLogin={viewer?.login}
           />
+          <ScoreIncludes player={player} />
           {renderPrivateTip(player.login)}
-          {/* On phones these move to the end of the page, so the stats come right after the card. */}
+          {/* On phones these move to the end of the page, so the stats come right after the card. The project's
+              star link left this column: 9 clicks in 17 days against 64 from the header's. */}
           <div className="flex w-full flex-col items-center gap-4 max-md:hidden">
             <SeasonLinks login={player.login} seasons={player.seasons} />
-            {/* Most visits land on a profile, and none of them saw a way to star the project before. */}
-            <GithubStarLink placement="profile" className="self-center" />
           </div>
           {/* Loads after the page, so it sits last: nothing above it moves when it arrives. */}
           {isOwner && !revealing ? (
@@ -357,6 +373,10 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             </div>
           </section>
 
+          {/* Right under the stats, where visits still reach: the old spot at the foot of the page got few clicks. */}
+          <ProfilePrompts player={player} readmeBadgeId={README_BADGE_ID} />
+          {/* One percentage, read at a glance, so it comes before the longer scouting report. */}
+          <AiTools usage={player.aiTools} />
           {/* The scouting report leads the analysis; badges back it up, the role breakdown closes it. */}
           <ScoutReport
             player={player}
@@ -364,7 +384,6 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             strong={showScoreNotes ? strongStat(player.stats, player.rarity) : null}
             isOwner={isOwner && !revealing}
           />
-          <AiTools usage={player.aiTools} />
           <BadgeList badges={player.badges} />
           <PositionBreakdown position={player.position} breakdown={player.positionBreakdown} />
         </div>
@@ -382,9 +401,14 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
         />
         <ProfileMentors stats={player.stats} mentors={player.mentors} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />
-        {/* The badge serves the profile's owner; the side column changes with who is viewing. */}
-        {/* The same gap as between the side column's cards, so the badge reads as one more of them. */}
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-3">
+        {/* The badge serves the profile's owner; a visitor known to be signed out also gets the box for their own
+            card. Only once the session has answered, so the owner never sees it come and go. */}
+        <div
+          className={cn(
+            "grid gap-4 lg:gap-3",
+            canVerify ? "lg:grid-cols-[minmax(0,1fr)_20rem]" : undefined
+          )}
+        >
           <ReadmeBadgeSection
             id={README_BADGE_ID}
             player={player}
@@ -397,11 +421,14 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
             }
             className="w-full scroll-mt-6 sm:p-5"
           />
-          <ProfilePrompts player={player} />
+          {canVerify ? (
+            <div className="flex flex-col">
+              <ProfileCta player={player} />
+            </div>
+          ) : null}
         </div>
         <div className="flex flex-col items-center gap-4 md:hidden">
           <SeasonLinks login={player.login} seasons={player.seasons} />
-          <GithubStarLink placement="profile" className="self-center" />
         </div>
         <RemoveCardLink />
       </div>

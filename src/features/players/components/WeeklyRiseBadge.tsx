@@ -3,6 +3,7 @@ import { ArrowUp } from "lucide-react"
 
 import type { PlayerDetail } from "@/types/player.types"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import * as m from "@/paraglide/messages.js"
@@ -19,6 +20,7 @@ export function WeeklyRiseBadge({ rise: { before, after } }: WeeklyRiseBadgeProp
     <Link
       to="/{-$lang}/risers"
       params={{ lang: getLangParam() }}
+      onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_weekly_rise" })}
       aria-label={m.profile_rise_label({ gain, before, after })}
       className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 py-1 ps-1 pe-3 text-xs text-emerald-800 ring-1 ring-emerald-500/30 transition-colors outline-none hover:bg-emerald-500/20 focus-visible:ring-[3px] focus-visible:ring-ring dark:text-emerald-300"
     >

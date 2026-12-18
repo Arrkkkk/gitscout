@@ -243,9 +243,25 @@ export const CTA_PLACEMENTS = [
   "profile_company_league",
   "profile_company_link",
   "profile_duel",
+  // The duel button in the row under the card, apart from the duel card further down.
+  "profile_card_duel",
+  "profile_readme",
+  "profile_share_readme",
   "profile_birthday",
   "profile_email",
   "profile_risers",
+  // The rank cells under the card, each counted apart.
+  "profile_rank_overall",
+  "profile_rank_position",
+  "profile_rank_country",
+  "profile_position",
+  "profile_country",
+  "profile_hall_of_fame",
+  "profile_github_stars",
+  "profile_weekly_rise",
+  "profile_season",
+  "profile_dream_team_card",
+  "profile_remove_card",
   "duel_recap",
   "duel_leaderboard",
   "duel_league",
@@ -253,7 +269,25 @@ export const CTA_PLACEMENTS = [
   "bell_recap",
   "bell_sign_in",
   "bell_league",
-  "bell_duel"
+  "bell_duel",
+  // The header bar's links on wide screens.
+  "header_logo",
+  "header_recap",
+  "header_leaderboard",
+  "header_duel",
+  "header_league",
+  // The same pages from the phone menu's sheet, counted apart from the bar.
+  "menu_home",
+  "menu_recap",
+  "menu_leaderboard",
+  "menu_duel",
+  "menu_league",
+  "menu_top",
+  "menu_risers",
+  "menu_special_cards",
+  "menu_rating",
+  "menu_about",
+  "menu_sign_in"
 ] as const
 
 export type CtaPlacement = (typeof CTA_PLACEMENTS)[number]
@@ -284,7 +318,15 @@ export const FEATURES = [
   "snow_toggle",
   "recap_music",
   "announcements_open",
-  "level_up"
+  "level_up",
+  "score_includes_open",
+  "ai_tools_open",
+  "refresh_note_open",
+  "level_up_replay",
+  "reveal_replay",
+  "readme_style_switch",
+  "readme_locale_switch",
+  "readme_code_open"
 ] as const
 
 export type Feature = (typeof FEATURES)[number]

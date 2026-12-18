@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import type { ListPlayer, ScoredPlayer } from "@/types/player.types"
+import type { ListPlayer, ScoredPlayer, WorkStyle } from "@/types/player.types"
 import { CARD_FACES } from "@/constants/account.constants"
 import type { CardFace } from "@/constants/account.constants"
 import { LANGUAGE_MIN_SHARE } from "@/constants/language.constants"
@@ -182,7 +182,8 @@ const workStyleSchema = z.object({
   top: z.string().nullable(),
   topCommits: z.number(),
   private: z.number(),
-  capped: z.boolean()
+  capped: z.boolean(),
+  orgRepos: z.number()
 })
 
 const profileRowSchema = summaryRowSchema.extend(accountColumnsSchema.shape).extend({
@@ -233,7 +234,15 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
             'topCommits', coalesce(max(c.commits), 0),
             'private', coalesce(p.private_contributions, 0),
             -- GitHub lists at most 50 repos (maxRepositories in the GitHub query): a full list means "at least".
-            'capped', jsonb_array_length(coalesce(p.repo_commits, '[]')) >= 50
+            'capped', jsonb_array_length(coalesce(p.repo_commits, '[]')) >= 50,
+            -- The organization repos whose stars reach the rating: the same filter as orgCredits in compute-stats.
+            'orgRepos', (
+              select count(*)
+              from jsonb_array_elements(coalesce(p.facts -> 'activeRepos', '[]')) as o
+              where (o ->> 'isOrg')::boolean
+                and (o ->> 'yearCommits')::int > 0
+                and (o ->> 'userYearCommits')::int > 0
+            )
           )
           from (
             select r ->> 'repo' as repo, split_part(r ->> 'repo', '/', 1) as owner,
@@ -273,6 +282,10 @@ function dayInputsOf(row: ProfileRow): DayInputs {
   }
 }
 
+function workStyleOf({ orgRepos: _, ...style }: z.infer<typeof workStyleSchema>): WorkStyle {
+  return style
+}
+
 /** A profile without the flags that depend on the day, so it can be kept across days. */
 function toStableProfile(row: ProfileRow, scored: ScoredPlayer): Profile {
   const cardFace = resolveCardFace(row.login, row.card_face, row.favorite_team)
@@ -283,7 +296,16 @@ function toStableProfile(row: ProfileRow, scored: ScoredPlayer): Profile {
       ...(row.social_links ? { socialLinks: row.social_links } : {}),
       ...(row.company ? { company: row.company } : {}),
       ...(row.work_style && (row.work_style.commits > 0 || row.work_style.private > 0)
-        ? { workStyle: row.work_style }
+        ? { workStyle: workStyleOf(row.work_style) }
+        : {}),
+      // Also for a year without public commits: those are the profiles where a cross explains the most.
+      ...(row.work_style
+        ? {
+            scoreSources: {
+              private: row.work_style.private > 0,
+              orgRepos: row.work_style.orgRepos
+            }
+          }
         : {}),
       ...(row.ai_tools ? { aiTools: row.ai_tools } : {})
     },

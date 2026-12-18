@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router"
 import type { ScoredPlayer } from "@/types/player.types"
 import { POSITION_SLUGS } from "@/schemas/leaderboard-search.schema"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 import { number, percent } from "@/helpers/player-text"
 
@@ -34,6 +35,7 @@ export function PositionBreakdown({ position, breakdown }: PositionBreakdownProp
             to="/{-$lang}/leaderboard"
             params={{ lang: getLangParam() }}
             search={{ pos: POSITION_SLUGS[position] }}
+            onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_position" })}
             lang="en"
             data-role={position}
             aria-label={m.rank_open_position({ position })}
