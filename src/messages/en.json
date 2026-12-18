@@ -343,7 +343,7 @@
   "scout_note_repo_row": "Add {item}",
   "scout_note_repos_documenter": "Add a description and a README of at least 1 KB to **{count}** repos to earn the Documentation Master badge.",
   "scout_note_repos_title": "Missing from your repos",
-  "scout_note_repos_caption": "Only you can see this. It doesn't change the rating; it's the first thing visitors to your repos see. Your 10 most starred repos are checked.",
+  "scout_note_repos_caption": "Only you can see this. It doesn't change the rating; it's the first thing visitors to your repos see. Your 10 most starred repos with a push in the last year are checked.",
   "repo_check_description": "description",
   "repo_check_readme": "a README of at least 1 KB",
   "repo_check_license": "license",

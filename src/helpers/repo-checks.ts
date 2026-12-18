@@ -7,6 +7,7 @@ export type RepoCheckInput = {
   name: string
   stars: number
   isArchived: boolean
+  pushedAt: string
   hasDescription: boolean
   hasHomepage: boolean
   topicCount: number
@@ -19,14 +20,20 @@ export type RepoCheck = { name: string; stars: number; missing: RepoCheckId[] }
 /** How many of the owner's repos the checklist looks at, most starred first. */
 const CHECKED_REPOS = 10
 
+/** A repo with no push for longer than this is left alone: a README or license there helps nobody. */
+const MAX_IDLE_MS = 365 * 24 * 60 * 60 * 1000
+
 /**
- * What the owner's most starred live repos lack, as plain facts read from GitHub. Tests and CI stay out:
- * their detection reads only the repo root, so a "missing" there could be wrong.
+ * What the owner's most starred live repos lack, as plain facts read from GitHub. Repos without a push in
+ * the last year drop out before the ten are picked, so they don't take the place of repos still worked on.
+ * Tests and CI stay out: their detection reads only the repo root, so a "missing" there could be wrong.
  */
-export function repoChecks(login: string, repos: RepoCheckInput[]): RepoCheck[] {
+export function repoChecks(login: string, repos: RepoCheckInput[], now: Date): RepoCheck[] {
   const special = new Set([login.toLowerCase(), ".github"])
+  const pushedSince = now.getTime() - MAX_IDLE_MS
   return repos
     .filter((repo) => !repo.isArchived && !special.has(repo.name.toLowerCase()))
+    .filter((repo) => new Date(repo.pushedAt).getTime() >= pushedSince)
     .sort((a, b) => b.stars - a.stars)
     .slice(0, CHECKED_REPOS)
     .map((repo) => ({
@@ -49,7 +56,7 @@ const DOCUMENTER = { minRepos: 5, share: 0.8 }
 /**
  * How many more live repos need a description and a README of at least 1 KB for the documenter badge; null
  * when the badge is already earned or out of reach (fewer than five live repos). Counts every owned repo, as
- * the badge does, not only the checklist's ten.
+ * the badge does, not only the checklist's ten, and whatever their last push.
  */
 export function documenterNeed(repos: RepoCheckInput[]): number | null {
   const live = repos.filter((repo) => !repo.isArchived)
