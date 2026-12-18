@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query"
 import { Star } from "lucide-react"
 import { cn } from "cn"
 
@@ -6,13 +5,14 @@ import { siteConfig } from "@/config/site.config"
 
 import { trackEvent } from "@/lib/analytics"
 
-import { repoStarsQueryOptions } from "@/api/repo-stars.queries"
+import { useRepoStars } from "@/hooks/use-repo-stars"
+
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 /** The GitHub button in the header: just the star, with the count appearing beside it once loaded. */
 export function GithubStarButton() {
-  const { data: stars } = useQuery(repoStarsQueryOptions())
+  const stars = useRepoStars()
   const hasStars = typeof stars === "number"
 
   return (
