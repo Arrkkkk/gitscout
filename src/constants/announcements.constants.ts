@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react"
 import { CircleUserRound, Shield, Snowflake, Swords } from "lucide-react"
 
+import { RECAP_NAV_UNTIL } from "@/constants/recap.constants"
 import type { CtaPlacement } from "@/schemas/analytics.schema"
 
 import * as m from "@/paraglide/messages.js"
@@ -25,7 +26,7 @@ export const ANNOUNCEMENTS: readonly Announcement[] = [
   {
     id: "recap-2026",
     audience: "all",
-    until: "2027-01-31",
+    until: RECAP_NAV_UNTIL,
     to: "/{-$lang}/recap",
     placement: "bell_recap",
     icon: Snowflake,

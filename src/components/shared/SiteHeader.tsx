@@ -51,7 +51,7 @@ export function SiteHeader() {
         >
           {/* Below md the links move into the bottom sheet; the bar keeps the menu, the logo and the tools. */}
           <div className="hidden items-center gap-4 md:flex lg:gap-5">
-            {/* The season leads while it runs, in the same colour as the rest. */}
+            {/* The season leads while it runs (through RECAP_NAV_UNTIL), in the same colour as the rest. */}
             <SeasonNavLink
               onClick={trackHeaderLink("header_recap")}
               className={cn(navLinkClass, "gap-1.5")}

@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { trackEvent } from "@/lib/analytics"
 
@@ -27,10 +27,13 @@ function renderMenu() {
 
 describe("MobileMenu", () => {
   beforeEach(() => {
+    // The season's link shows only through January.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-18T12:00:00Z") })
     mockUseViewer.mockReset()
     vi.mocked(trackEvent).mockClear()
     mockUseViewer.mockReturnValue({ data: null } as unknown as ReturnType<typeof useViewer>)
   })
+  afterEach(() => vi.useRealTimers())
 
   it("opens a sheet with the main, explore and project pages", async () => {
     const user = userEvent.setup()
