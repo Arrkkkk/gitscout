@@ -135,6 +135,27 @@ export const RECAP_STORY_SOURCES = [
 
 export type RecapStorySource = (typeof RECAP_STORY_SOURCES)[number]
 
+/** The recap story's screens as they appear in its address (`?s=`), in story order. */
+export const RECAP_STORY_SCREENS = [
+  "intro",
+  "contributions",
+  "month",
+  "day",
+  "streak",
+  "career",
+  "languages",
+  "repos",
+  "rank",
+  "rival",
+  "mentors",
+  "start",
+  "scout-note",
+  "support",
+  "summary"
+] as const
+
+export type RecapStoryScreen = (typeof RECAP_STORY_SCREENS)[number]
+
 /** Where a profile's "get your card" box sends a visitor: the home page counts the card it makes as theirs. */
 export type CardFromState = Extract<CardRequestSource, "profile">
 
@@ -357,6 +378,13 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
   }),
   // The story reached its last screen; skipping ahead with the arrows counts.
   z.object({ name: z.literal("recap_finale_reached"), login, year: recapYear }),
+  // The story closed or the tab was left before the last screen; `screen` is the furthest one reached.
+  z.object({
+    name: z.literal("recap_story_left"),
+    login,
+    year: recapYear,
+    screen: z.enum(RECAP_STORY_SCREENS)
+  }),
   z.object({
     name: z.literal("recap_image_downloaded"),
     login,

@@ -237,6 +237,37 @@ export function SeasonStory({
     })
   }, [atEnd, report.card.login, report.season.year])
 
+  // The furthest screen reached, read when the viewer leaves; a ref, so leaving does not re-run on every screen.
+  const furthest = useRef<{ index: number; screen: SeasonStoryScreenId } | null>(null)
+  useEffect(() => {
+    if (!screenKind || (furthest.current && furthest.current.index >= index)) return
+    furthest.current = { index, screen: SEASON_STORY_SCREEN_IDS[screenKind] }
+  }, [index, screenKind])
+
+  // Where people stop: sent once per session, when the story closes or the tab is hidden before the last
+  // screen. Hidden covers closing the tab, where a request started on unload may never leave the browser.
+  // Closing is sent a tick later and cancelled if the effect runs again at once, so a remount that is not a
+  // close (React's development double run) does not count as leaving on the first screen.
+  const login = report.card.login
+  const year = report.season.year
+  const pendingLeave = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => {
+    clearTimeout(pendingLeave.current)
+    const leave = () => {
+      const reached = furthest.current
+      if (!reached || reached.screen === SEASON_STORY_SCREEN_IDS.finale) return
+      trackRecapEventOnce(year, { name: "recap_story_left", login, screen: reached.screen })
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") leave()
+    }
+    document.addEventListener("visibilitychange", onVisibility)
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility)
+      pendingLeave.current = setTimeout(leave, 0)
+    }
+  }, [login, year])
+
   // The page under the story stays still. Where focus goes once it closes is the page's call.
   useEffect(() => {
     const root = document.documentElement

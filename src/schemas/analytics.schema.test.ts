@@ -139,6 +139,8 @@ describe("recap events", () => {
       { name: "recap_story_opened", ...base, from: "header" },
       { name: "recap_story_opened", ...base, from: "hero" },
       { name: "recap_finale_reached", ...base },
+      { name: "recap_story_left", ...base, screen: "languages" },
+      { name: "recap_story_left", ...base, screen: "support" },
       { name: "recap_image_downloaded", ...base, image: "place" },
       { name: "recap_image_downloaded", ...base, image: "languages" },
       { name: "recap_shared", ...base, target: "whatsapp" }
@@ -158,6 +160,8 @@ describe("recap events", () => {
       { name: "recap_shared", ...base, target: "copy" },
       { name: "recap_story_opened", ...base },
       { name: "recap_story_opened", ...base, from: "button" },
+      { name: "recap_story_left", ...base },
+      { name: "recap_story_left", ...base, screen: "anything" },
       { name: "recap_video_downloaded", ...base }
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(false)
