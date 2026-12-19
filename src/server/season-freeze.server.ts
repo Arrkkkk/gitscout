@@ -77,6 +77,82 @@ export async function freezeSeason(
   return row
 }
 
+/** A season that couldn't be frozen on view is left to the hourly job for this long. */
+const VIEW_RETRY_MS = 30 * 60_000
+/** After GitHub's rate limit no page freezes anything for this long; the job's batches need the quota. */
+const VIEW_PAUSE_MS = 15 * 60_000
+/** How long the answer to "is the year's last refresh done?" is reused. */
+const CATCH_UP_CHECK_MS = 5 * 60_000
+
+type ViewFreezerOptions = {
+  freeze?: typeof freezeSeason
+  pending?: typeof pendingCatchUp
+  clock?: () => number
+}
+
+/**
+ * Guards the season page's freeze so visits can't spend the GitHub quota: a freeze in flight for the same
+ * season is shared, a season isn't asked about again for a while after a try, a rate limit pauses
+ * every page's freeze, and nothing freezes before the year's last refresh is done (the job waits for it
+ * too). State lives in the server instance's memory, so it is per instance.
+ */
+export function createViewFreezer({
+  freeze = freezeSeason,
+  pending = pendingCatchUp,
+  clock = Date.now
+}: ViewFreezerOptions = {}) {
+  const inFlight = new Map<string, Promise<FrozenSeason | null>>()
+  const retryAfter = new Map<string, number>()
+  let pausedUntil = 0
+  let catchUp: { checkedAt: number; waiting: Promise<boolean> } | null = null
+
+  // The check itself is shared too, and a failed one is kept as long as an answer: either way visits
+  // don't run the count each time.
+  const refreshPending = (now: Date): Promise<boolean> => {
+    const at = clock()
+    if (!catchUp || at - catchUp.checkedAt >= CATCH_UP_CHECK_MS) {
+      catchUp = { checkedAt: at, waiting: pending(now).then((count) => count > 0) }
+    }
+    return catchUp.waiting
+  }
+
+  const attempt = async (key: string, login: string, year: number, now: Date) => {
+    if (await refreshPending(now)) return null
+    try {
+      const row = await freeze(login, year, { now, db: "app" })
+      // Also after a freeze: if the stored row can't be read back for this card, visits mustn't keep asking.
+      retryAfter.set(key, clock() + VIEW_RETRY_MS)
+      return row
+    } catch (error) {
+      retryAfter.set(key, clock() + VIEW_RETRY_MS)
+      if (isFatal(error)) pausedUntil = clock() + VIEW_PAUSE_MS
+      throw error
+    }
+  }
+
+  /** The frozen season, or null when it isn't frozen on this view; the page then shows the rolling calendar. */
+  return async (login: string, year: number, now: Date): Promise<FrozenSeason | null> => {
+    if (!isFreezeWindow(year, now)) return null
+    const at = clock()
+    if (at < pausedUntil) return null
+    const key = `${login.toLowerCase()}:${year}`
+    const pendingRun = inFlight.get(key)
+    if (pendingRun) return pendingRun
+    const until = retryAfter.get(key)
+    if (until !== undefined) {
+      if (at < until) return null
+      retryAfter.delete(key)
+    }
+    // Registered before the first await, so a visit arriving meanwhile joins this run.
+    const run = attempt(key, login, year, now).finally(() => inFlight.delete(key))
+    inFlight.set(key, run)
+    return run
+  }
+}
+
+/** The season page's freeze, guarded by `createViewFreezer`. */
+export const freezeSeasonOnView = createViewFreezer()
+
 type FreezeRunResult = {
   frozen: string[]
   failed: string[]

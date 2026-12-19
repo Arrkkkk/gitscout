@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ScoredPlayer } from "@/types/player.types"
+import type { FrozenSeason } from "@/types/season.types"
 
 import { pendingCatchUp } from "@/server/catch-up.server"
 import {
@@ -8,7 +9,7 @@ import {
   fetchSeasonCalendars,
   GithubError
 } from "@/server/get-github-data.server"
-import { freezeClosedSeasons, freezeSeason } from "@/server/season-freeze.server"
+import { createViewFreezer, freezeClosedSeasons, freezeSeason } from "@/server/season-freeze.server"
 import {
   getFreezeInputs,
   getUnfrozenLogins,
@@ -197,5 +198,88 @@ describe("freezeClosedSeasons", () => {
     expect(result.frozen).toHaveLength(10)
     expect(result.failed).toHaveLength(10)
     expect(result.skipped).toBe(5)
+  })
+})
+
+describe("createViewFreezer", () => {
+  const row = { login: "me", year: 2026 } as unknown as FrozenSeason
+
+  function setup({ waiting = 0 } = {}) {
+    let now = CLOSED.getTime()
+    const freeze = vi.fn<typeof freezeSeason>(async () => row)
+    const pending = vi.fn(async () => waiting)
+    const onView = createViewFreezer({ freeze, pending, clock: () => now })
+    return {
+      freeze,
+      pending,
+      onView,
+      advance: (ms: number) => {
+        now += ms
+      }
+    }
+  }
+
+  it("shares one GitHub lookup between simultaneous visits", async () => {
+    const { freeze, onView } = setup()
+    const results = await Promise.all([1, 2, 3].map(() => onView("Me", 2026, CLOSED)))
+    expect(results).toEqual([row, row, row])
+    expect(freeze).toHaveBeenCalledTimes(1)
+  })
+
+  it("leaves a season that didn't freeze to the job for half an hour", async () => {
+    const { freeze, onView, advance } = setup()
+    freeze.mockResolvedValue(null)
+    expect(await onView("me", 2026, CLOSED)).toBeNull()
+    advance(29 * 60_000)
+    expect(await onView("me", 2026, CLOSED)).toBeNull()
+    expect(freeze).toHaveBeenCalledTimes(1)
+    advance(2 * 60_000)
+    await onView("me", 2026, CLOSED)
+    expect(freeze).toHaveBeenCalledTimes(2)
+  })
+
+  it("doesn't ask again soon after a freeze, even if the row isn't read back", async () => {
+    const { freeze, onView } = setup()
+    expect(await onView("me", 2026, CLOSED)).toBe(row)
+    expect(await onView("me", 2026, CLOSED)).toBeNull()
+    expect(freeze).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps a failed refresh check for a few minutes", async () => {
+    const { freeze, pending, onView } = setup()
+    pending.mockRejectedValueOnce(new Error("db down"))
+    await expect(onView("me", 2026, CLOSED)).rejects.toThrow("db down")
+    await expect(onView("other", 2026, CLOSED)).rejects.toThrow("db down")
+    expect(pending).toHaveBeenCalledTimes(1)
+    expect(freeze).not.toHaveBeenCalled()
+  })
+
+  it("pauses every page's freeze after a rate limit", async () => {
+    const { freeze, onView, advance } = setup()
+    freeze.mockRejectedValueOnce(new GithubError("limit", "rate-limit"))
+    await expect(onView("me", 2026, CLOSED)).rejects.toThrow("limit")
+    expect(await onView("other", 2026, CLOSED)).toBeNull()
+    expect(freeze).toHaveBeenCalledTimes(1)
+    advance(16 * 60_000)
+    expect(await onView("other", 2026, CLOSED)).toBe(row)
+  })
+
+  it("freezes nothing before the year's last refresh is done", async () => {
+    const { freeze, pending, onView, advance } = setup({ waiting: 3 })
+    expect(await onView("me", 2026, CLOSED)).toBeNull()
+    expect(await onView("other", 2026, CLOSED)).toBeNull()
+    // The answer is reused for a few minutes, so visits don't count stale cards each time.
+    expect(pending).toHaveBeenCalledTimes(1)
+    pending.mockResolvedValue(0)
+    advance(6 * 60_000)
+    expect(await onView("me", 2026, CLOSED)).toBe(row)
+    expect(freeze).toHaveBeenCalledTimes(1)
+  })
+
+  it("does nothing outside January", async () => {
+    const { freeze, pending, onView } = setup()
+    expect(await onView("me", 2026, new Date("2027-02-02T00:00:00Z"))).toBeNull()
+    expect(freeze).not.toHaveBeenCalled()
+    expect(pending).not.toHaveBeenCalled()
   })
 })
