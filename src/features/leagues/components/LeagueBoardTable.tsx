@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { BadgeCheck, ChevronRight, Lock, Plus, Users } from "lucide-react"
+import { ChevronRight, Lock, Plus, Users } from "lucide-react"
 import { cn } from "cn"
 
 import type { LeagueBoard, LeagueBoardEntry, MyLeague } from "@/types/league.types"
@@ -11,6 +11,7 @@ import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { CompanyLogo } from "@/components/shared/CompanyLogo"
+import { VerifiedMark } from "@/components/shared/icons/VerifiedMark"
 import { leagueHue } from "@/features/leagues/helpers/league-hue"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -313,8 +314,14 @@ function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | und
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-medium">{entry.name}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {entry.kind === "company" ? m.league_board_company() : m.league_board_friend()} ·{" "}
-              <MemberCount entry={entry} />
+              {/* Only verified people join a friend league, so its size is already the verified column. */}
+              {entry.kind === "company" ? (
+                <>
+                  {m.league_board_company()} · <MemberCount entry={entry} />
+                </>
+              ) : (
+                m.league_board_friend()
+              )}
             </span>
           </span>
           <Faces entry={entry} className={FACES_CLASS} />
@@ -393,7 +400,7 @@ function Standing({ entry }: { entry: LeagueBoardEntry }) {
 function VerifiedCount({ count }: { count: number }) {
   return (
     <span className="inline-flex items-center gap-1 text-xs font-medium text-verified">
-      <BadgeCheck aria-hidden className="size-3.5" />
+      <VerifiedMark size={14} color="var(--verified)" />
       <CountLabel count={count} />
     </span>
   )
@@ -435,7 +442,7 @@ function Legend() {
     {
       term: (
         <span className="inline-flex items-center gap-1 font-medium text-verified">
-          <BadgeCheck aria-hidden className="size-3.5" />
+          <VerifiedMark size={14} color="var(--verified)" />
           {m.league_board_legend_verified_term()}
         </span>
       ),
