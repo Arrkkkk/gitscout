@@ -44,52 +44,51 @@ export function SiteHeader() {
           <img src="/logo-flat.svg" alt="" width={28} height={28} className="size-6 sm:size-7" />
           <span className="max-sm:sr-only">Gitscout</span>
         </Link>
+        {/* Below md the links move into the bottom sheet, so the landmark goes with them: a screen reader never
+            meets a "main menu" that holds only the tools. */}
         <nav
           aria-label={m.nav_label()}
-          className="relative z-10 flex flex-1 items-center md:ml-4 lg:ml-6"
+          className="relative z-10 hidden items-center gap-4 md:ml-4 md:flex lg:ml-6 lg:gap-5"
         >
-          {/* Below md the links move into the bottom sheet; the bar keeps the menu, the logo and the tools. */}
-          <div className="hidden items-center gap-4 md:flex lg:gap-5">
-            {/* The season leads while it runs (through RECAP_NAV_UNTIL), in the same colour as the rest. */}
-            <SeasonNavLink
-              onClick={trackHeaderLink("header_recap")}
-              className={cn(navLinkClass, "gap-1.5")}
-            >
-              <Snowflake aria-hidden className="size-4 shrink-0" />
-              {m.nav_season()}
-            </SeasonNavLink>
-            <Link
-              to="/{-$lang}/leaderboard"
-              params={{ lang }}
-              onClick={trackHeaderLink("header_leaderboard")}
-              className={navLinkClass}
-            >
-              {m.nav_leaderboard()}
-            </Link>
-            <Link
-              to="/{-$lang}/vs"
-              params={{ lang }}
-              onClick={trackHeaderLink("header_duel")}
-              className={navLinkClass}
-            >
-              {m.nav_duel()}
-            </Link>
-            <Link
-              to="/{-$lang}/league"
-              params={{ lang }}
-              onClick={trackHeaderLink("header_league")}
-              className={navLinkClass}
-            >
-              {m.nav_league()}
-            </Link>
-          </div>
-          {/* Content links sit by the logo; the tools are pushed to the right edge. */}
-          <div className="ml-auto flex items-center gap-2 md:gap-3">
-            <LanguageSwitcher />
-            <GithubStarButton />
-            <AccountButton />
-          </div>
+          {/* The season leads while it runs (through RECAP_NAV_UNTIL), in the same colour as the rest. */}
+          <SeasonNavLink
+            onClick={trackHeaderLink("header_recap")}
+            className={cn(navLinkClass, "gap-1.5")}
+          >
+            <Snowflake aria-hidden className="size-4 shrink-0" />
+            {m.nav_season()}
+          </SeasonNavLink>
+          <Link
+            to="/{-$lang}/leaderboard"
+            params={{ lang }}
+            onClick={trackHeaderLink("header_leaderboard")}
+            className={navLinkClass}
+          >
+            {m.nav_leaderboard()}
+          </Link>
+          <Link
+            to="/{-$lang}/vs"
+            params={{ lang }}
+            onClick={trackHeaderLink("header_duel")}
+            className={navLinkClass}
+          >
+            {m.nav_duel()}
+          </Link>
+          <Link
+            to="/{-$lang}/league"
+            params={{ lang }}
+            onClick={trackHeaderLink("header_league")}
+            className={navLinkClass}
+          >
+            {m.nav_league()}
+          </Link>
         </nav>
+        {/* Content links sit by the logo; the tools are pushed to the right edge. */}
+        <div className="relative z-10 ml-auto flex items-center gap-2 md:gap-3">
+          <LanguageSwitcher />
+          <GithubStarButton />
+          <AccountButton />
+        </div>
       </div>
     </header>
   )
