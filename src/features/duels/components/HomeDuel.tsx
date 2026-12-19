@@ -13,6 +13,8 @@ import { getLangParam } from "@/helpers/localized-url"
 import { statLabel, statShort } from "@/helpers/player-text"
 import { statTier } from "@/helpers/scoring/stat-tier"
 
+import { usePauseOffscreen } from "@/hooks/use-pause-offscreen"
+
 import { RarityChip } from "@/components/shared/player/RarityChip"
 import { buttonVariants } from "@/components/ui/button"
 import * as m from "@/paraglide/messages.js"
@@ -70,8 +72,12 @@ type SampleDuelProps = { left: ListPlayer; right: ListPlayer; duel: Duel }
  * opens this duel.
  */
 function SampleDuel({ left, right, duel }: SampleDuelProps) {
+  const ref = usePauseOffscreen<HTMLAnchorElement>()
   return (
     <Link
+      ref={ref}
+      // Paused from the server render on: the clock starts once it is seen, not while the page is still hydrating.
+      data-paused=""
       to="/{-$lang}/vs/$left/$right"
       params={{ lang: getLangParam(), left: left.login, right: right.login }}
       onClick={() => trackEvent({ name: "cta_clicked", placement: "home_duel_preset" })}

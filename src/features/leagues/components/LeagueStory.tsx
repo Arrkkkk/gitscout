@@ -105,6 +105,8 @@ export function LeagueStory({ className, fill = false }: LeagueStoryProps) {
   return (
     <div
       ref={ref}
+      // Paused from the server render on: the loop starts once it is seen, not while the page is still hydrating.
+      data-paused=""
       aria-hidden
       className={cn("league-story flex w-full max-w-sm flex-col items-center gap-3", className)}
     >
