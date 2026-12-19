@@ -18,7 +18,9 @@ import {
   LANGUAGE_GROUPS,
   RARITY_THRESHOLDS,
   STAT_ORDER,
-  STAT_WEIGHTS
+  STAT_WEIGHTS,
+  TITLE_BANDS,
+  TITLE_MIN_SENIORITY_YEARS
 } from "@/constants/scoring.constants"
 
 import { weeklyTotals } from "@/helpers/leaderboard/weekly-totals"
@@ -218,19 +220,47 @@ function hash(text: string): number {
   return value
 }
 
+/** The strongest stats among `keys`, within the tie margin of the best. */
+function strongestStats(stats: Record<StatKey, Stat>, keys: StatKey[]): StatKey[] {
+  const top = Math.max(...keys.map((key) => stats[key].raw))
+  return keys.filter((key) => stats[key].raw >= top - TITLE_TIE_MARGIN)
+}
+
+function seniorityYears(stats: Record<StatKey, Stat>): number {
+  const { summary } = stats.exp
+  return summary.key === "exp" ? summary.years : 0
+}
+
+/** The title's strength inside its rarity: icon titles by username, the others by the overall score. */
+function titleVariant(rarity: Rarity, ovr: number, seed: number): number {
+  if (rarity === "icon") return (seed >>> 4) % TITLE_VARIANTS
+  const [middle, high] = TITLE_BANDS[rarity]
+  return ovr >= high ? 2 : ovr >= middle ? 1 : 0
+}
+
 /**
  * The title comes from the strongest stat. For top players several stats hit the cap, so
  * ties are broken stably by username; that way legends don't pile up on the same title.
+ * A young account whose stats all sit near the floor can still have Seniority on top; it gets
+ * a Seniority title only once it has the years to back it.
  */
-function computeTitle(login: string, stats: Record<StatKey, Stat>, rarity: Rarity): TitleRef {
-  const top = Math.max(...STAT_ORDER.map((key) => stats[key].raw))
-  const tied = STAT_ORDER.filter((key) => stats[key].raw >= top - TITLE_TIE_MARGIN)
+export function computeTitle(
+  login: string,
+  stats: Record<StatKey, Stat>,
+  rarity: Rarity,
+  ovr: number
+): TitleRef {
   const seed = hash(login)
-  return {
-    stat: tied[seed % tied.length] ?? "act",
-    rarity,
-    variant: (seed >>> 4) % TITLE_VARIANTS
+  let tied = strongestStats(stats, STAT_ORDER)
+  let stat = tied[seed % tied.length] ?? "act"
+  if (stat === "exp" && seniorityYears(stats) < TITLE_MIN_SENIORITY_YEARS) {
+    tied = strongestStats(
+      stats,
+      STAT_ORDER.filter((key) => key !== "exp")
+    )
+    stat = tied[seed % tied.length] ?? "act"
   }
+  return { stat, rarity, variant: titleVariant(rarity, ovr, seed) }
 }
 
 /**
@@ -281,7 +311,7 @@ export function scorePlayer(player: StoredPlayer, now = new Date()): ScoredPlaye
     ovr,
     ovrExact,
     rarity,
-    title: computeTitle(facts.login, stats, rarity),
+    title: computeTitle(facts.login, stats, rarity, ovr),
     archetype: computeArchetype(stats, rarity),
     stats,
     year: {

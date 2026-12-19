@@ -224,7 +224,7 @@ export const CREATOR_CARD_BY_ID = {
     work: "TanStack",
     position: "Frontend",
     ovr: 89,
-    title: { stat: "exp", rarity: "gold", variant: 0 },
+    title: { stat: "exp", rarity: "gold", variant: 2 },
     stats: { act: 89, imp: 89, com: 89, rep: 89, con: 89, exp: 89 },
     theme: {
       frame: ["#fde9b8", "#a8741c"],
@@ -334,7 +334,7 @@ export const CREATOR_CARD_BY_ID = {
     work: "ESLint",
     position: "Frontend",
     ovr: 87,
-    title: { stat: "exp", rarity: "gold", variant: 0 },
+    title: { stat: "exp", rarity: "gold", variant: 2 },
     stats: { act: 87, imp: 87, com: 87, rep: 87, con: 87, exp: 87 },
     theme: {
       frame: ["#ddd6fe", "#4b32c3"],
@@ -356,7 +356,7 @@ export const CREATOR_CARD_BY_ID = {
     work: "Tailwind CSS",
     position: "Frontend",
     ovr: 87,
-    title: { stat: "exp", rarity: "gold", variant: 0 },
+    title: { stat: "exp", rarity: "gold", variant: 2 },
     stats: { act: 87, imp: 87, com: 87, rep: 87, con: 87, exp: 87 },
     theme: {
       frame: ["#a5f3fc", "#0e7490"],
@@ -400,7 +400,7 @@ export const CREATOR_CARD_BY_ID = {
     work: "React Router & Remix",
     position: "Full Stack",
     ovr: 86,
-    title: { stat: "exp", rarity: "gold", variant: 0 },
+    title: { stat: "exp", rarity: "gold", variant: 2 },
     stats: { act: 86, imp: 86, com: 86, rep: 86, con: 86, exp: 86 },
     theme: {
       frame: ["#bfdbfe", "#1d4ed8"],

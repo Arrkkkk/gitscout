@@ -6,7 +6,7 @@ import type { Position, Rarity, StatKey } from "@/types/player.types"
  * Version of the score summaries in the database. Bump it when a formula or threshold in this file changes;
  * older summaries are rescored from raw data by the refresh job, and a profile's own when it is opened.
  */
-export const SCORE_VERSION = 7
+export const SCORE_VERSION = 8
 
 /**
  * At most this many new players are added per hour: protects the GitHub token limit and the database.
@@ -222,6 +222,20 @@ export const RARITY_THRESHOLDS: { rarity: Rarity; min: number }[] = [
   { rarity: "silver", min: 65 },
   { rarity: "bronze", min: 0 }
 ]
+
+/**
+ * Where a rarity's three title variants start: the higher the overall score inside the tier, the stronger the
+ * title, so a lower card never wears a louder title than a higher one. Icon titles are equal in weight and
+ * stay picked by username.
+ */
+export const TITLE_BANDS: Record<Exclude<Rarity, "icon">, readonly [number, number]> = {
+  bronze: [55, 60],
+  silver: [69, 72],
+  gold: [80, 85]
+}
+
+/** A Seniority title needs this many years on GitHub; younger accounts get their next strongest stat's title. */
+export const TITLE_MIN_SENIORITY_YEARS = 5
 
 /** Language → position group. Languages not in the list don't count toward the position. */
 export const LANGUAGE_GROUPS: Record<string, Exclude<Position, "Full Stack">> = {
