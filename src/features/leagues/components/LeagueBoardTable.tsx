@@ -11,6 +11,7 @@ import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { CompanyLogo } from "@/components/shared/CompanyLogo"
+import { leagueHue } from "@/features/leagues/helpers/league-hue"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -292,9 +293,10 @@ function LeagueMark({ entry }: { entry: LeagueBoardEntry }) {
   return (
     <span
       aria-hidden
-      className="flex size-8 shrink-0 items-center justify-center rounded-[22%] bg-muted ring-1 ring-border ring-inset"
+      style={{ "--league-hue": leagueHue(entry.id) }}
+      className="league-tone flex size-8 shrink-0 items-center justify-center rounded-[22%]"
     >
-      <Users className="size-4 text-muted-foreground" />
+      <Users className="size-4" />
     </span>
   )
 }

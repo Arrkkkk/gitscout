@@ -29,3 +29,11 @@ export const LEAGUE_SCORE_TOP = 5
 
 /** From this many verified members a league counts as active: people chose to be in it. */
 export const LEAGUE_ACTIVE_MIN = 3
+
+/**
+ * Hues a friend league's mark is tinted with, spread around the wheel so neighbouring rows stay apart. Picked by
+ * the league's ranking key, so a league keeps its colour whatever its place.
+ */
+export const FRIEND_LEAGUE_HUES: readonly number[] = [
+  25, 55, 85, 125, 155, 185, 210, 240, 270, 300, 330, 355
+]
