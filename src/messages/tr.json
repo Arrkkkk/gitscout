@@ -1474,8 +1474,6 @@
   "profile_mentors_view": "{login} profilini incele",
   "suggestion_languages": "Ortak diller",
   "suggestion_match": "eşleşme",
-  "prompt_your_card_lead": "Ana sayfada GitHub kullanıcı adını yaz, liderlik tablosunda kaçıncı olduğunu gör.",
-  "prompt_your_card_cta": "Kartını oluştur",
   "prompt_duel_owner_lead": "Bir rakip seç, kimin kartı kazanıyor gör.",
   "prompt_duel_visitor_lead": "Kartını bu kartla kapıştır, kim kazanıyor gör.",
   "prompt_birthday_lead": "Doğum tarihini ekle, o gün kartın bir günlüğüne 100 puan olsun.",

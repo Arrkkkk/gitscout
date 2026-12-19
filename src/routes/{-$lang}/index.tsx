@@ -1,4 +1,4 @@
-import { createFileRoute, stripSearchParams, useLocation } from "@tanstack/react-router"
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 
 import { homeSearchSchema, leaderboardSearchDefaults } from "@/schemas/leaderboard-search.schema"
 import { pageMeta } from "@/config/seo.config"
@@ -53,8 +53,6 @@ function HomePage() {
   const { data } = useHome()
   const { data: recent } = useRecentAdditions()
   const { top } = Route.useSearch()
-  // A profile's "get your card" box sends visitors here, so the card they make counts as the profile's.
-  const cardSource = useLocation({ select: (location) => location.state.cardFrom ?? "home" })
 
   // Only the Turkish page has the Türkiye list, and it's the default there; English always shows everyone.
   const canSwitch = getLocale() === "tr" && data.totals.tr > 0
@@ -81,7 +79,7 @@ function HomePage() {
           <p className="max-w-xl font-mono text-balance text-muted-foreground sm:text-lg">
             {m.home_lead()}
           </p>
-          <HeroCardEntry source={cardSource} />
+          <HeroCardEntry source="home" />
           <ExamplePlayers players={data.examples} />
           <HeroProof
             countries={data.countries}
