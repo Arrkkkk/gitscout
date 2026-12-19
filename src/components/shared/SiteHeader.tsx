@@ -8,7 +8,6 @@ import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { AccountButton } from "@/components/shared/AccountButton"
-import { AnnouncementsButton } from "@/components/shared/AnnouncementsButton"
 import { GithubStarButton } from "@/components/shared/GithubStarButton"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { MobileMenu } from "@/components/shared/MobileMenu"
@@ -88,7 +87,6 @@ export function SiteHeader() {
           <div className="ml-auto flex items-center gap-2 md:gap-3">
             <LanguageSwitcher />
             <GithubStarButton />
-            <AnnouncementsButton />
             <AccountButton />
           </div>
         </nav>

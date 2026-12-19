@@ -289,10 +289,6 @@ export const CTA_PLACEMENTS = [
   "duel_leaderboard",
   "duel_league",
   "duel_risers",
-  "bell_recap",
-  "bell_sign_in",
-  "bell_league",
-  "bell_duel",
   // The header bar's links on wide screens.
   "header_logo",
   "header_recap",
@@ -340,7 +336,6 @@ export const FEATURES = [
   "team_card_pick",
   "snow_toggle",
   "recap_music",
-  "announcements_open",
   "level_up",
   "score_includes_open",
   "ai_tools_open",
