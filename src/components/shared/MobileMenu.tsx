@@ -8,6 +8,7 @@ import {
   Globe,
   House,
   Info,
+  LoaderCircle,
   Menu,
   Shield,
   Snowflake,
@@ -22,6 +23,7 @@ import type { CtaPlacement } from "@/schemas/analytics.schema"
 import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { useDirectSignIn } from "@/hooks/use-direct-sign-in"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
@@ -42,6 +44,7 @@ export function MobileMenu() {
   const lang = getLangParam()
   const [open, setOpen] = useState(false)
   const { data: viewer, isPending } = useViewer()
+  const directSignIn = useDirectSignIn("menu")
   // A link keeps the page behind the sheet, so the sheet closes itself once one is chosen; the click is counted
   // apart from the wide header's, so the two bars can be compared.
   const go = (placement: CtaPlacement) => () => {
@@ -169,12 +172,29 @@ export function MobileMenu() {
               <Link
                 to="/{-$lang}/login"
                 params={{ lang }}
-                onClick={go("menu_sign_in")}
-                className={cn(linkClass, "text-foreground")}
+                onClick={(event) => {
+                  // Going straight to GitHub keeps the sheet open, so the waiting state stays in view.
+                  directSignIn.onClick(event)
+                  if (event.defaultPrevented) {
+                    trackEvent({ name: "cta_clicked", placement: "menu_sign_in" })
+                  } else {
+                    go("menu_sign_in")()
+                  }
+                }}
+                aria-busy={directSignIn.busy || undefined}
+                className={cn(linkClass, "text-foreground", directSignIn.busy && "cursor-progress")}
               >
-                <CircleUserRound aria-hidden />
-                <span className="site-nav-label">{m.account_login()}</span>
-                <span className="text-muted-foreground">· {m.nav_sign_in_hint()}</span>
+                {directSignIn.busy ? (
+                  <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
+                ) : (
+                  <CircleUserRound aria-hidden />
+                )}
+                <span className="site-nav-label">
+                  {directSignIn.busy ? m.account_signing_in() : m.account_login()}
+                </span>
+                {directSignIn.busy ? null : (
+                  <span className="text-muted-foreground">· {m.nav_sign_in_hint()}</span>
+                )}
               </Link>
             </div>
           ) : null}

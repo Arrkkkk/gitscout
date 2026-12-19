@@ -758,6 +758,7 @@
   "duel_more_risers_lead": "The cards whose rating rose the most this month.",
   "duel_more_risers_cta": "See the risers",
   "account_login": "Sign in",
+  "account_signing_in": "Signing in…",
   "account_menu": "Account menu: @{login}",
   "account_logout": "Sign out",
   "meta_login": "Sign in · Gitscout",

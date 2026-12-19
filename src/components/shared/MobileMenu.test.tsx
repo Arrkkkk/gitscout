@@ -11,7 +11,13 @@ import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/hooks/use-viewer", () => ({
   useViewer: vi.fn(),
-  useLogout: () => ({ mutate: vi.fn(), isPending: false })
+  useLogout: () => ({ mutate: vi.fn(), isPending: false }),
+  useStartGithubLogin: () => ({
+    mutate: vi.fn(),
+    reset: vi.fn(),
+    isPending: false,
+    isSuccess: false
+  })
 }))
 
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }))
