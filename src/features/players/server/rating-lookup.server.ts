@@ -1,5 +1,6 @@
-import { getRequestHeader } from "@tanstack/react-start/server"
+import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server"
 
+import { ipBucket, UNKNOWN_IP_BUCKET } from "@/helpers/ip-bucket"
 import { isBot } from "@/helpers/is-bot"
 
 import { usesSampleData } from "@/env.server"
@@ -18,8 +19,11 @@ export async function saveRatingLookup(login: string): Promise<void> {
   try {
     // Without a session cookie this doesn't touch the database.
     const viewer = await getCurrentViewer()
+    // The address is only hashed in the database, to count a player once per address a day; an unreadable one
+    // isn't sent, so unknown addresses don't share one daily cap.
+    const ip = ipBucket(getRequestIP({ xForwardedFor: true }))
     const sql = getDb()
-    await sql`select gitscout.record_rating_lookup(${login}, ${viewer?.githubId ?? null})`
+    await sql`select gitscout.record_rating_lookup(${login}, ${viewer?.githubId ?? null}, ${ip === UNKNOWN_IP_BUCKET ? null : ip})`
   } catch (error) {
     console.error("[rating] could not record a lookup", error)
   }

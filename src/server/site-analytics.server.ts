@@ -1,5 +1,8 @@
 import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server"
 
+import { CARD_OCCASIONS } from "@/constants/card-occasion.constants"
+import { CREATOR_IDS } from "@/constants/creator-cards.constants"
+import { TEAMS } from "@/constants/team.constants"
 import type {
   AnalyticsEvent,
   ReferrerChannel,
@@ -19,6 +22,16 @@ import { getDb } from "@/server/db.server"
 const PERSIST = !import.meta.env.DEV
 
 type Visitor = { ip: string; userAgent: string }
+
+/**
+ * The special cards that exist. The browser's schema takes any slug so it stays free of the card constants;
+ * here an unknown id is dropped, so made-up ids can't open event rows.
+ */
+const SPECIAL_CARD_IDS: ReadonlySet<string> = new Set([
+  ...Object.keys(CARD_OCCASIONS),
+  ...TEAMS,
+  ...CREATOR_IDS
+])
 
 /**
  * IP and user agent used to recognise a visitor. Their raw forms are never written anywhere: the database
@@ -52,12 +65,13 @@ export async function savePageView(path: string, referrer?: ReferrerChannel): Pr
  * Writes a custom event to Supabase; the same person's same event with the same data is counted once a day.
  * Server-only events, such as how a sign-in ended, go through here too, so the browser can't send them itself.
  */
-export async function saveEvent({
-  name,
-  ...properties
-}: AnalyticsEvent | SignInOutcomeEvent | SiteReferredEvent): Promise<void> {
+export async function saveEvent(
+  event: AnalyticsEvent | SignInOutcomeEvent | SiteReferredEvent
+): Promise<void> {
+  if (event.name === "special_card_saved" && !SPECIAL_CARD_IDS.has(event.occasion)) return
   const visitor = countableVisitor()
   if (!visitor) return
+  const { name, ...properties } = event
   const sql = getDb()
   await sql`select gitscout.record_event(${name}, ${sql.json(properties)}, ${visitor.ip}, ${visitor.userAgent})`
 }
