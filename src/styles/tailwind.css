@@ -3441,6 +3441,12 @@
   }
 }
 
+/* The clock is an inherited registered property, so every frame restyles the whole box: off screen it pauses
+   (see usePauseOffscreen). */
+.home-duel-clock[data-paused] {
+  animation-play-state: paused;
+}
+
 @keyframes home-duel-clock {
   from {
     --duel-t: 0;
