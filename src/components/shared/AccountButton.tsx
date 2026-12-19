@@ -17,8 +17,10 @@ import {
 } from "@/components/ui/dropdown-menu"
 import * as m from "@/paraglide/messages.js"
 
+// The same framed box as the GitHub star beside it, in the brighter text colour: signing in is what the site grows
+// on, so it should not be the faintest thing in the bar.
 const linkClass =
-  "relative after:absolute after:-inset-x-1.5 after:-inset-y-2.5 inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground"
+  "relative after:absolute after:-inset-x-1.5 after:-inset-y-2.5 inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-1.5 font-mono text-sm whitespace-nowrap text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring lg:px-2"
 
 /**
  * The sign-in button in the header. Signing in is optional: a signed-out person goes to the info page, unless
@@ -44,14 +46,15 @@ export function AccountButton() {
           className={cn(
             linkClass,
             isPending && "in-data-signed-in:hidden",
-            directSignIn.busy && "cursor-progress text-foreground"
+            directSignIn.busy && "cursor-progress"
           )}
         >
           <SignInIcon
             aria-hidden
             className={cn("size-4", directSignIn.busy && "motion-safe:animate-spin")}
           />
-          <span className="max-md:sr-only">
+          {/* Icon only until lg: between md and lg the page links and the tools would otherwise touch. */}
+          <span className="max-lg:sr-only">
             {directSignIn.busy ? m.account_signing_in() : m.account_login()}
           </span>
         </Link>
