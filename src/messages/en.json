@@ -1517,8 +1517,6 @@
   "profile_mentors_view": "View {login}'s profile",
   "suggestion_languages": "Shared languages",
   "suggestion_match": "match",
-  "prompt_your_card_lead": "Type your GitHub username on the home page and see where you land on the leaderboard.",
-  "prompt_your_card_cta": "Create your card",
   "prompt_duel_owner_lead": "Pick a rival and see whose card wins.",
   "prompt_duel_visitor_lead": "Pit your card against this one and see who wins.",
   "prompt_birthday_lead": "Add your birth date and your card hits a 100 rating for the day.",

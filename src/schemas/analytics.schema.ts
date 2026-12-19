@@ -156,9 +156,6 @@ export const RECAP_STORY_SCREENS = [
 
 export type RecapStoryScreen = (typeof RECAP_STORY_SCREENS)[number]
 
-/** Where a profile's "get your card" box sends a visitor: the home page counts the card it makes as theirs. */
-export type CardFromState = Extract<CardRequestSource, "profile">
-
 /**
  * How a duel was set up: on the picker, how the pick that completed the pair was made; `preset` is a ready-made
  * duel opened from its list, `swap` a side changed on a duel's own page.

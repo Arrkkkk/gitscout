@@ -46,7 +46,6 @@ import { OwnerNudge } from "@/features/players/components/OwnerNudge"
 import { OwnerProgress } from "@/features/players/components/OwnerProgress"
 import { PlayerRank } from "@/features/players/components/PlayerRank"
 import { PositionBreakdown } from "@/features/players/components/PositionBreakdown"
-import { ProfileCta } from "@/features/players/components/ProfileCta"
 import { ProfileMentors } from "@/features/players/components/ProfileMentors"
 import { ProfilePrompts } from "@/features/players/components/ProfilePrompts"
 import { ReadmeBadgeSection } from "@/features/players/components/ReadmeBadgeSection"
@@ -401,32 +400,18 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
         />
         <ProfileMentors stats={player.stats} mentors={player.mentors} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />
-        {/* The badge serves the profile's owner; a visitor known to be signed out also gets the box for their own
-            card. Only once the session has answered, so the owner never sees it come and go. */}
-        <div
-          className={cn(
-            "grid gap-4 lg:gap-3",
-            canVerify ? "lg:grid-cols-[minmax(0,1fr)_20rem]" : undefined
-          )}
-        >
-          <ReadmeBadgeSection
-            id={README_BADGE_ID}
-            player={player}
-            viewer={
-              isOwner
-                ? { kind: "owner" }
-                : viewer
-                  ? { kind: "other", login: viewer.login }
-                  : { kind: "unknown" }
-            }
-            className="w-full scroll-mt-6 sm:p-5"
-          />
-          {canVerify ? (
-            <div className="flex flex-col">
-              <ProfileCta player={player} />
-            </div>
-          ) : null}
-        </div>
+        <ReadmeBadgeSection
+          id={README_BADGE_ID}
+          player={player}
+          viewer={
+            isOwner
+              ? { kind: "owner" }
+              : viewer
+                ? { kind: "other", login: viewer.login }
+                : { kind: "unknown" }
+          }
+          className="w-full scroll-mt-6 sm:p-5"
+        />
         <div className="flex flex-col items-center gap-4 md:hidden">
           <SeasonLinks login={player.login} seasons={player.seasons} />
         </div>
