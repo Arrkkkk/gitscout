@@ -32,7 +32,7 @@ import { createGithubAuthorizeUrl, isGithubLoginConfigured } from "@/server/supa
 import { getCurrentViewer } from "@/server/viewer.server"
 
 /** The only info sent to the browser: just what the header and profile show. No id number or key goes out. */
-export type PublicViewer = Omit<Viewer, "githubId">
+export type PublicViewer = Omit<Viewer, "githubId" | "playerLogin">
 
 /** For the account button in the header. Without a cookie the database is not queried. */
 export const getViewer = createServerFn({ method: "GET" }).handler(
@@ -42,7 +42,7 @@ export const getViewer = createServerFn({ method: "GET" }).handler(
     const viewer = await getCurrentViewer()
     if (!viewer) return null
     await recordActiveDay(viewer.githubId)
-    const { githubId: _githubId, ...publicViewer } = viewer
+    const { githubId: _githubId, playerLogin: _playerLogin, ...publicViewer } = viewer
     return publicViewer
   }
 )

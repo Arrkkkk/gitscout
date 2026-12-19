@@ -25,6 +25,7 @@ import { isListedCompany } from "@/helpers/company/company-listing"
 import { companyLogo, companyNames, pickCompanyLabel } from "@/helpers/company/company-name"
 import { canSeeCompanyRace } from "@/helpers/company/company-race"
 import { daysLeft } from "@/helpers/league-month"
+import { sameLogin } from "@/helpers/same-login"
 
 import {
   byLogin,
@@ -207,7 +208,7 @@ export const getPlayerCompanyLeague = createServerFn({ method: "GET" })
     const data = await cachedData()
     const login = input.login.toLowerCase()
     const viewer = await getCurrentViewer()
-    const ownRace = viewer?.eligible === true && viewer.login.toLowerCase() === login
+    const ownRace = viewer?.eligible === true && sameLogin(viewer.playerLogin, login)
     const league = await findPlayerLeague(data, login, ownRace)
     const companies = companyNames(data.people[login]).map((company): ProfileCompany => {
       const row = data.companies.find(
