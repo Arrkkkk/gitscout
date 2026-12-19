@@ -198,6 +198,19 @@ describe("LeaguesPage", () => {
     expect(screen.getByText(/invite only/i)).toBeInTheDocument()
   })
 
+  it("shows the person's place and faces in their own league's row, letters in the others", async () => {
+    signedIn()
+    vi.mocked(getMyLeagues).mockResolvedValue([league])
+    renderPage()
+
+    const ranked = await screen.findByRole("region", { name: /this month's ranking/i })
+    const own = await within(ranked).findByRole("link", { name: /kod sevenler/i })
+    expect(own).toHaveTextContent("#2/8 · 94 pts")
+    expect(own.querySelectorAll("img[src*='ada']")).toHaveLength(1)
+    expect(own).not.toHaveTextContent("Friend league")
+    expect(screen.queryByRole("heading", { name: /your leagues/i })).not.toBeInTheDocument()
+  })
+
   it("names a new league in a row under the person's own and closes it once created", async () => {
     signedIn()
     vi.mocked(getMyLeagues).mockResolvedValue([league])

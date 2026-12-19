@@ -9,6 +9,7 @@ import { FRIEND_LEAGUE_PUBLIC_MIN, LEAGUE_ACTIVE_MIN } from "@/constants/league.
 
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
+import { number } from "@/helpers/player-text"
 
 import { CompanyLogo } from "@/components/shared/CompanyLogo"
 import { VerifiedMark } from "@/components/shared/icons/VerifiedMark"
@@ -23,15 +24,24 @@ const LINK_CLASS =
 const STANDING_CLASS = "flex w-12 shrink-0 justify-end sm:w-24"
 const SCORE_CLASS = "w-10 shrink-0 text-end"
 const FACES_CLASS = "w-14 max-sm:hidden"
+/** Faces on a friend league's row: as many as the letters outsiders see. */
+const FRIEND_FACES = 3
 /** While the ranking is this short, the next place shows as open. */
 const OPEN_PLACE_UNTIL = 3
 
 type LeagueBoardTableProps = {
   board: LeagueBoard
-  /** The person's own friend leagues by their ranking key, so only their rows link to the league. */
-  codes: ReadonlyMap<string, string>
-  /** The person's own leagues below the public size, shown to them alone under the ranking. */
+  /**
+   * The person's own friend leagues by their ranking key: only their rows link to the league, show its members'
+   * faces and the person's place in it.
+   */
+  mine: ReadonlyMap<string, MyLeague>
+  /** The person's own leagues not in the ranking yet, shown to them alone under it. */
   forming?: readonly MyLeague[]
+  /** The row naming a new league, opened at the end of the person's leagues outside the ranking. */
+  draft?: ReactNode
+  /** What the person can do next under the ranking: create a league, or sign in first. */
+  actions?: ReactNode
   /** Starts a new league for the person, or their sign-in first; without it the open place isn't offered. */
   onStartLeague?: () => void
 }
@@ -42,8 +52,10 @@ type LeagueBoardTableProps = {
  */
 export function LeagueBoardTable({
   board,
-  codes,
+  mine,
   forming = [],
+  draft,
+  actions,
   onStartLeague
 }: LeagueBoardTableProps) {
   const ranked = board.entries.filter((entry) => entry.rank !== null)
@@ -77,7 +89,7 @@ export function LeagueBoardTable({
             <ol className="flex flex-col divide-y border-t">
               {ranked.map((entry) => (
                 <li key={`${entry.kind}:${entry.id}`}>
-                  <BoardRow entry={entry} code={codes.get(entry.id)} />
+                  <BoardRow entry={entry} own={ownLeague(mine, entry)} />
                 </li>
               ))}
               {onStartLeague && ranked.length < OPEN_PLACE_UNTIL ? (
@@ -88,7 +100,8 @@ export function LeagueBoardTable({
             </ol>
           </div>
         )}
-        {forming.length > 0 ? <FormingRows leagues={forming} /> : null}
+        {forming.length > 0 || draft ? <FormingRows leagues={forming} draft={draft} /> : null}
+        {actions}
         <Legend />
       </section>
 
@@ -105,7 +118,7 @@ export function LeagueBoardTable({
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {closest.map((entry) => (
               <li key={`${entry.kind}:${entry.id}`}>
-                <WaitingCard entry={entry} code={codes.get(entry.id)} />
+                <WaitingCard entry={entry} own={ownLeague(mine, entry)} />
               </li>
             ))}
           </ul>
@@ -132,7 +145,7 @@ export function LeagueBoardTable({
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {waiting.map((entry) => (
               <li key={`${entry.kind}:${entry.id}`}>
-                <WaitingCard entry={entry} code={codes.get(entry.id)} />
+                <WaitingCard entry={entry} own={ownLeague(mine, entry)} />
               </li>
             ))}
           </ul>
@@ -146,7 +159,7 @@ export function LeagueBoardTable({
  * The person's own leagues still below the public size, under the ranking and dashed: they see where the league
  * will stand and how many people it needs. Nobody else gets these rows.
  */
-function FormingRows({ leagues }: { leagues: readonly MyLeague[] }) {
+function FormingRows({ leagues, draft }: { leagues: readonly MyLeague[]; draft: ReactNode }) {
   const lang = getLangParam()
   return (
     <div className="flex flex-col gap-2">
@@ -176,17 +189,21 @@ function FormingRows({ leagues }: { leagues: readonly MyLeague[] }) {
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium">{league.name}</span>
                 <span className="text-xs text-balance text-muted-foreground">
-                  {m.my_league_forming({
-                    count: league.members,
-                    min: FRIEND_LEAGUE_PUBLIC_MIN,
-                    left: FRIEND_LEAGUE_PUBLIC_MIN - league.members
-                  })}
+                  {/* Big enough but not in the ranking yet: it joins with the next refresh. */}
+                  {league.members < FRIEND_LEAGUE_PUBLIC_MIN
+                    ? m.my_league_forming({
+                        count: league.members,
+                        min: FRIEND_LEAGUE_PUBLIC_MIN,
+                        left: FRIEND_LEAGUE_PUBLIC_MIN - league.members
+                      })
+                    : m.my_league_waiting({ count: league.members })}
                 </span>
               </span>
               <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             </Link>
           </li>
         ))}
+        {draft}
       </ul>
     </div>
   )
@@ -242,12 +259,12 @@ function ColumnHeadings() {
 /** Where a row leads: a company's page, one of the person's own friend leagues, or nowhere for the rest. */
 function RowLink({
   entry,
-  code,
+  own,
   className,
   children
 }: {
   entry: LeagueBoardEntry
-  code: string | undefined
+  own: MyLeague | undefined
   className: string
   children: (end: ReactNode) => ReactNode
 }) {
@@ -265,11 +282,11 @@ function RowLink({
       </Link>
     )
   }
-  if (code) {
+  if (own) {
     return (
       <Link
         to="/{-$lang}/league/$code"
-        params={{ lang, code }}
+        params={{ lang, code: own.code }}
         className={cn(LINK_CLASS, className)}
       >
         {children(chevron)}
@@ -302,9 +319,14 @@ function LeagueMark({ entry }: { entry: LeagueBoardEntry }) {
   )
 }
 
-function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | undefined }) {
+/** A friend league the person is in; company leagues have no member list on the board. */
+function ownLeague(mine: ReadonlyMap<string, MyLeague>, entry: LeagueBoardEntry) {
+  return entry.kind === "friend" ? mine.get(entry.id) : undefined
+}
+
+function BoardRow({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | undefined }) {
   return (
-    <RowLink entry={entry} code={code} className={ROW_CLASS}>
+    <RowLink entry={entry} own={own} className={cn(ROW_CLASS, own && "bg-muted/60")}>
       {(end) => (
         <>
           <span className="w-6 shrink-0 text-center font-mono text-sm text-muted-foreground tabular-nums">
@@ -315,7 +337,9 @@ function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | und
             <span className="truncate text-sm font-medium">{entry.name}</span>
             <span className="truncate text-xs text-muted-foreground">
               {/* Only verified people join a friend league, so its size is already the verified column. */}
-              {entry.kind === "company" ? (
+              {own ? (
+                <OwnStanding league={own} />
+              ) : entry.kind === "company" ? (
                 <>
                   {m.league_board_company()} · <MemberCount entry={entry} />
                 </>
@@ -324,7 +348,7 @@ function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | und
               )}
             </span>
           </span>
-          <Faces entry={entry} className={FACES_CLASS} />
+          <Faces entry={entry} own={own} className={FACES_CLASS} />
           <span className={STANDING_CLASS}>
             <Standing entry={entry} />
           </span>
@@ -340,11 +364,11 @@ function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | und
 }
 
 /** A league with no score yet: its name, size and faces, nothing to rank it by. */
-function WaitingCard({ entry, code }: { entry: LeagueBoardEntry; code: string | undefined }) {
+function WaitingCard({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | undefined }) {
   return (
     <RowLink
       entry={entry}
-      code={code}
+      own={own}
       className="surface flex h-full items-center gap-3 px-3 py-3 hover:bg-muted"
     >
       {(end) => (
@@ -371,12 +395,23 @@ function WaitingCard({ entry, code }: { entry: LeagueBoardEntry; code: string | 
               ) : null}
             </span>
           </span>
-          <Faces entry={entry} />
+          <Faces entry={entry} own={own} />
           {end}
         </>
       )}
     </RowLink>
   )
+}
+
+/** The person's place in their own league, where others see only "Friend league". */
+function OwnStanding({ league }: { league: MyLeague }) {
+  return league.standing
+    ? m.my_league_standing({
+        place: league.standing.place,
+        count: league.members,
+        points: number(league.standing.points)
+      })
+    : m.my_league_waiting({ count: league.members })
 }
 
 /** People in a company league, members who joined a friend league: one wording for both. */
@@ -463,10 +498,24 @@ function Legend() {
   )
 }
 
-function Faces({ entry, className }: { entry: LeagueBoardEntry; className?: string }) {
+/**
+ * A friend league's members as letters for outsiders; its own members see the faces. As many as the letters, so
+ * the column keeps its width.
+ */
+function Faces({
+  entry,
+  own,
+  className
+}: {
+  entry: LeagueBoardEntry
+  own?: MyLeague
+  className?: string
+}) {
+  const faces = own ? own.faces.slice(0, FRIEND_FACES) : entry.faces
+  const initials = own ? [] : entry.initials
   return (
     <span aria-hidden className={cn("flex shrink-0 items-center -space-x-2", className)}>
-      {entry.initials.map((initial, index) => (
+      {initials.map((initial, index) => (
         <span
           key={index}
           className="flex size-6 items-center justify-center rounded-full bg-accent text-[0.6875rem] font-semibold text-foreground ring-2 ring-card"
@@ -474,7 +523,7 @@ function Faces({ entry, className }: { entry: LeagueBoardEntry; className?: stri
           {initial}
         </span>
       ))}
-      {entry.faces.map((face) => (
+      {faces.map((face) => (
         <img
           key={face.login}
           src={avatarSrc(face.avatarUrl, 24)}
