@@ -749,6 +749,7 @@
   "leaderboard_search_empty": "No card for “{query}” yet.",
   "leaderboard_search_empty_hint": "If it's a GitHub username, you can create the card now.",
   "leaderboard_search_submit": "Create the card",
+  "leaderboard_load_error": "The list couldn't load. Check your connection and try again.",
   "leaderboard_search_clear": "Clear search",
   "leaderboard_my_rank": "Find my rank",
   "duel_preparing": "Getting the duel ready…",

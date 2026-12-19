@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { ReactNode } from "react"
 
 import { Link, useLocation, useNavigate } from "@tanstack/react-router"
@@ -62,6 +63,8 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
   const winner = duel.winner === "left" ? left : duel.winner === "right" ? right : null
   const navigate = useNavigate()
   const addPlayer = useAddPlayer({ source: "duel_swap" })
+  // The picker closes its popup on create, so the side being filled shows the wait under its own search box.
+  const [creatingSide, setCreatingSide] = useState<DuelSide | null>(null)
   // If we arrived via a transition from the picker page, the cards are already in place; the entrance animation doesn't play twice.
   const fromPicker = useLocation({ select: (location) => location.state.duelTransition === true })
 
@@ -85,11 +88,13 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
 
   /** If someone not in the list is typed, their card is created first, then they enter the duel. */
   const createAndReplace = (side: DuelSide, username: string) => {
+    setCreatingSide(side)
     addPlayer.mutate(username, {
       onSuccess: (player) => {
         replace(side, player.login)
       },
-      onError: (error) => toast.error(errorText(error))
+      onError: (error) => toast.error(errorText(error)),
+      onSettled: () => setCreatingSide(null)
     })
   }
 
@@ -114,6 +119,12 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
           isCreating={addPlayer.isPending}
           align={side === "right" ? "end" : "start"}
         />
+        <p
+          aria-live="polite"
+          className="text-xs text-balance text-muted-foreground not-empty:mt-1.5"
+        >
+          {creatingSide === side ? m.add_preparing() : null}
+        </p>
       </div>
     )
   }
