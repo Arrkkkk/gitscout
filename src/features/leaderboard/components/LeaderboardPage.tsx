@@ -18,6 +18,7 @@ import { EmptyLeaderboard } from "@/features/leaderboard/components/EmptyLeaderb
 import { LanguageFilterMenu } from "@/features/leaderboard/components/LanguageFilterMenu"
 import { LeaderboardColumnsMenu } from "@/features/leaderboard/components/LeaderboardColumnsMenu"
 import { LeaderboardFilters } from "@/features/leaderboard/components/LeaderboardFilters"
+import { LeaderboardLoadError } from "@/features/leaderboard/components/LeaderboardLoadError"
 import { LeaderboardResultStatus } from "@/features/leaderboard/components/LeaderboardResultStatus"
 import { LeaderboardSearchEmpty } from "@/features/leaderboard/components/LeaderboardSearchEmpty"
 import { LeaderboardSkeleton } from "@/features/leaderboard/components/LeaderboardSkeleton"
@@ -29,10 +30,13 @@ import { useLeaderboardSlice } from "@/features/leaderboard/hooks/use-leaderboar
 import * as m from "@/paraglide/messages.js"
 
 export function LeaderboardPage() {
-  const { data, isPlaceholderData } = useLeaderboardSlice()
+  const { data, isPlaceholderData, isError, isFetching, refetch } = useLeaderboardSlice()
   const { search, filters, extraColumns, hiddenColumns, update, clearFilters } =
     useLeaderboardSearch()
   const { data: viewer } = useViewer()
+  if (!data && isError) {
+    return <LeaderboardLoadError onRetry={() => void refetch()} isRetrying={isFetching} />
+  }
   // The route loader fills the cache before the first render, so this only shows on an unexpected miss.
   if (!data) return <LeaderboardSkeleton />
 

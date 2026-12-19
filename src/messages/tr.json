@@ -728,6 +728,7 @@
   "leaderboard_search_empty": "“{query}” için henüz kart yok.",
   "leaderboard_search_empty_hint": "GitHub kullanıcı adıysa kartını şimdi oluşturabilirsin.",
   "leaderboard_search_submit": "Kartı oluştur",
+  "leaderboard_load_error": "Liste yüklenemedi. Bağlantını kontrol edip tekrar dene.",
   "leaderboard_search_clear": "Aramayı temizle",
   "leaderboard_my_rank": "Sıramı göster",
   "duel_preparing": "Kapışma hazırlanıyor…",
