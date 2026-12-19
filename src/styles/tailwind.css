@@ -2607,17 +2607,18 @@
 
 /*
  * Card finish. The light's position is a pair of typed properties so the entry sweep can animate it;
- * their initial values are the resting pose, which is also what downloads capture.
+ * their initial values are the resting pose, which is also what downloads capture. They don't inherit: the
+ * tilt writes them on the layers that draw the light (see useCardTilt), so a frame restyles those alone.
  */
 @property --card-mx {
   syntax: "<percentage>";
-  inherits: true;
+  inherits: false;
   initial-value: 35%;
 }
 
 @property --card-my {
   syntax: "<percentage>";
-  inherits: true;
+  inherits: false;
   initial-value: 25%;
 }
 
@@ -2627,8 +2628,8 @@
     perspective: 900px;
   }
 
+  /* The turn itself is an inline `transform` that useCardTilt writes each frame and clears on leave. */
   .card-tilt-inner {
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform 500ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
   }
 
@@ -2668,10 +2669,12 @@
     transition: none;
   }
 
-  /* Downloads keep the resting light, wherever the idle sway has moved it on screen. */
-  .scout-card[data-capturing] {
-    --card-mx: 35%;
-    --card-my: 25%;
+  /* Downloads keep the resting light, wherever the idle sway has moved it on screen; `!important` beats the
+     values the tilt writes inline on these layers. */
+  .scout-card[data-capturing]
+    :is(.scout-card-inner, .scout-card-finish, .scout-card-foil, .scout-card-glare) {
+    --card-mx: 35% !important;
+    --card-my: 25% !important;
   }
 
   /*
