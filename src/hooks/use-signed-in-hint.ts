@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react"
 
-import { readSignedInHint, rememberSignedIn } from "@/helpers/signed-in-hint"
+import { readSignedInHint, rememberHasSignedIn, rememberSignedIn } from "@/helpers/signed-in-hint"
 
 import type { PublicViewer } from "@/api/auth.functions"
 
@@ -9,7 +9,10 @@ export function useSignedInHint(viewer: PublicViewer | null | undefined): void {
   const signedIn = viewer === undefined ? undefined : viewer !== null
 
   useEffect(() => {
-    if (signedIn !== undefined) rememberSignedIn(signedIn)
+    if (signedIn === undefined) return
+    rememberSignedIn(signedIn)
+    // Only a session the server confirmed counts; a sign-in cancelled on GitHub never gets here.
+    if (signedIn) rememberHasSignedIn()
   }, [signedIn])
 }
 
