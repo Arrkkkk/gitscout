@@ -17,18 +17,16 @@ vi.mock("@/api/auth.functions", () => ({ getCurrentViewer: vi.fn() }))
 vi.mock("@/server/viewer-guard.server", () => ({ requireViewer: vi.fn() }))
 vi.mock("@/server/friend-leagues.server", () => ({ refreshFriendLeagues: vi.fn() }))
 vi.mock("@/server/league-store.server", () => ({
-  areMonthPointsFinal: vi.fn(),
-  claimStaleMonths: vi.fn(),
+  areCardsFetchedSince: vi.fn(),
   getLeagueChampions: vi.fn(),
   getLeagueRow: vi.fn(),
+  getLeagueCalendars: vi.fn(),
   getLeaguesOf: vi.fn(),
-  getMonthPoints: vi.fn(),
   insertLeague: vi.fn(),
   insertLeagueMember: vi.fn(),
   removeLeague: vi.fn(),
   removeLeagueMember: vi.fn(),
-  saveLeagueChampions: vi.fn(),
-  saveMonthPoints: vi.fn()
+  saveLeagueChampions: vi.fn()
 }))
 
 const { createLeague, deleteLeague, joinLeague, leaveLeague } =

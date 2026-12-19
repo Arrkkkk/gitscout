@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   champions,
   daysLeft,
+  monthDays,
   monthEnd,
   monthPoints,
   monthStart,
@@ -40,6 +41,15 @@ describe("monthPoints", () => {
 })
 
 describe("rankMembers", () => {
+  it("puts whoever scored more in the last 7 days first on equal points, before the card rating", () => {
+    const ranked = rankMembers([
+      { login: "serdar", points: 190, days: [10, 10, 9], player: { ovrExact: 87.6 } },
+      { login: "onur", points: 190, days: [10, 10, 10], player: { ovrExact: 88.2 } },
+      { login: "ada", points: 190, days: [10, 10, 10], player: { ovrExact: 80 } }
+    ])
+    expect(ranked.map((member) => member.login)).toEqual(["ada", "onur", "serdar"])
+  })
+
   it("ranks 1 to N, puts the lower overall first on equal points and unknown points last", () => {
     const member = (login: string, points: number | null, ovrExact: number) => ({
       login,
@@ -103,5 +113,20 @@ describe("monthTitles", () => {
         nameOf
       )
     ).toEqual([{ month: "2027-01-01", names: ["BOB"] }])
+  })
+})
+
+describe("monthDays", () => {
+  it("lists each day so far, capped, with missing days as 0", () => {
+    const days = [
+      { date: "2026-11-30", count: 5 },
+      { date: "2026-12-01", count: 14 },
+      { date: "2026-12-03", count: 2 }
+    ]
+    expect(monthDays(days, "2026-12-01", new Date("2026-12-04T08:00:00Z"))).toEqual([10, 0, 2, 0])
+  })
+
+  it("stops at the month's last day", () => {
+    expect(monthDays([], "2026-11-01", new Date("2026-12-04T08:00:00Z"))).toHaveLength(30)
   })
 })

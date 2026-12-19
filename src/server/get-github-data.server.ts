@@ -4,7 +4,6 @@ import { AGENT_COMMIT_EMAILS } from "@/constants/agent-commits.constants"
 import {
   activeResponseSchema,
   graphqlEnvelopeSchema,
-  monthCalendarsResponseSchema,
   patchSchema,
   profileBaseSchema,
   reposPageSchema,
@@ -580,51 +579,6 @@ export async function fetchSeasonCalendars(
       }
       return [[login.toLowerCase(), calendar] as const]
     })
-  )
-}
-
-/**
- * Daily contributions of several people between two moments, in one request (one quota point), keyed by
- * GitHub id. A login GitHub no longer knows is simply missing.
- */
-export async function fetchCalendars(
-  logins: readonly string[],
-  from: Date,
-  to: Date
-): Promise<Map<number, { date: string; count: number }[]>> {
-  if (logins.length === 0) return new Map()
-  const params = logins.map((_, index) => `$l${index}: String!`).join(", ")
-  const fields = logins
-    .map(
-      (_, index) =>
-        `u${index}: user(login: $l${index}) { databaseId contributionsCollection(from: $from, to: $to) { contributionCalendar { weeks { contributionDays { date contributionCount } } } } }`
-    )
-    .join("\n")
-  const data = await graphql(
-    `query Calendars($from: DateTime!, $to: DateTime!, ${params}) {\n${fields}\n}`,
-    {
-      from: from.toISOString(),
-      to: to.toISOString(),
-      ...Object.fromEntries(logins.map((login, index) => [`l${index}`, login]))
-    },
-    monthCalendarsResponseSchema
-  )
-  return new Map(
-    Object.values(data).flatMap((user) =>
-      user
-        ? [
-            [
-              user.databaseId,
-              user.contributionsCollection.contributionCalendar.weeks.flatMap((week) =>
-                week.contributionDays.map((day) => ({
-                  date: day.date,
-                  count: day.contributionCount
-                }))
-              )
-            ] as const
-          ]
-        : []
-    )
   )
 }
 

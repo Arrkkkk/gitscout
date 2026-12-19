@@ -4,11 +4,11 @@ import { SAMPLE_LEAGUE, SAMPLE_PLAYERS } from "@/constants/sample-players.consta
 import { leagueCodeSchema } from "@/schemas/league.schema"
 import { listPlayerSchema, usernameSchema } from "@/schemas/player.schema"
 
-import { monthStart } from "@/helpers/league-month"
+import { monthPoints, monthStart } from "@/helpers/league-month"
 import {
+  sampleLeagueCalendars,
   sampleLeagueRow,
   sampleListPlayers,
-  sampleMonthPoints,
   sampleProfile,
   sampleRankBaseline,
   sampleTrends
@@ -65,8 +65,7 @@ describe("sample data", () => {
 
   it("gives the two months different points", () => {
     const now = new Date()
-    expect(sampleMonthPoints([1], monthStart(now))).not.toEqual(
-      sampleMonthPoints([1], monthStart(now, -1))
-    )
+    const days = sampleLeagueCalendars([1], now).get(1) ?? []
+    expect(monthPoints(days, monthStart(now))).not.toEqual(monthPoints(days, monthStart(now, -1)))
   })
 })
