@@ -1269,7 +1269,6 @@
   "league_not_found_back": "See leagues",
   "league_lead": "Compete with your friends, your team or people at your company. Starts over every month.",
   "league_meta": "Members: {members} · Days left this month: {days}",
-  "my_league_standing": "#{place}/{count} · {points} pts",
   "my_league_waiting": "{count} members · points pending",
   "my_league_forming": "{count}/{min} members · {left} more to join the ranking",
   "league_forming_hint": "A league joins the public ranking at {min} members. Invite {left} more and it will show there.",
@@ -1614,8 +1613,8 @@
     "declarations": ["input count", "input days", "local countPlural = count: plural"],
     "selectors": ["countPlural"],
     "match": {
-      "countPlural=one": "{count} league · {days} days left this month",
-      "countPlural=other": "{count} leagues · {days} days left this month"
+      "countPlural=one": "{count} league · {days} days left",
+      "countPlural=other": "{count} leagues · {days} days left"
     }
   },
   "league_board_company": "Company",
@@ -1646,6 +1645,18 @@
   "league_board_legend_auto": "Members come from the company field on GitHub profiles. Once 3 of them are verified, the league gets a score and joins the ranking.",
   "league_board_empty": "No league in the ranking yet this month. Start one above and take first place.",
   "league_board_column_league": "League",
+  "league_board_own_pending": "Points pending",
+  "league_board_members_sr": {
+    "declarations": ["input count", "local countPlural = count: plural"],
+    "selectors": ["countPlural"],
+    "match": {
+      "countPlural=one": "{count} member",
+      "countPlural=other": "{count} members"
+    }
+  },
+  "league_board_own_place": "You're #{place}",
+  "league_board_column_members": "Members",
+  "league_board_column_score": "Points",
   "league_board_waiting_heading": "Company leagues",
   "league_board_waiting_meta": {
     "declarations": ["input count", "local countPlural = count: plural"],

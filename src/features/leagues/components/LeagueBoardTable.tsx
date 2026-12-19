@@ -4,12 +4,11 @@ import { Link } from "@tanstack/react-router"
 import { ChevronRight, Lock, Plus, Users } from "lucide-react"
 import { cn } from "cn"
 
-import type { LeagueBoard, LeagueBoardEntry, MyLeague } from "@/types/league.types"
+import type { LeagueBoard, LeagueBoardEntry, LeagueFace, MyLeague } from "@/types/league.types"
 import { FRIEND_LEAGUE_PUBLIC_MIN, LEAGUE_ACTIVE_MIN } from "@/constants/league.constants"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
-import { number } from "@/helpers/player-text"
 
 import { CompanyLogo } from "@/components/shared/CompanyLogo"
 import { VerifiedMark } from "@/components/shared/icons/VerifiedMark"
@@ -17,15 +16,18 @@ import { leagueHue } from "@/features/leagues/helpers/league-hue"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-const ROW_CLASS = "flex items-center gap-3 px-3 py-3 sm:px-4"
+const ROW_CLASS = "flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4"
 const LINK_CLASS =
   "transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
-/** The verified column; fixed so the column heading sits over it on every row. */
-const STANDING_CLASS = "flex w-12 shrink-0 justify-end sm:w-24"
-const SCORE_CLASS = "w-10 shrink-0 text-end"
-const FACES_CLASS = "w-14 max-sm:hidden"
-/** Faces on a friend league's row: as many as the letters outsiders see. */
-const FRIEND_FACES = 3
+/** Fixed columns, so the headings sit over them on every row. */
+const RANK_CLASS = "w-6 shrink-0 text-center sm:w-7"
+const MEMBERS_CLASS = "flex w-10 shrink-0 justify-end sm:w-28"
+const SCORE_CLASS = "w-10 shrink-0 text-end sm:w-12"
+/** Members drawn on a ranked row before the rest become a "+N" circle; a phone has room for fewer. */
+const STACK_DESKTOP = 5
+const STACK_PHONE = 1
+/** Faces on a card waiting for the ranking, where the name needs the room. */
+const CARD_FACES = 3
 /** While the ranking is this short, the next place shows as open. */
 const OPEN_PLACE_UNTIL = 3
 
@@ -72,7 +74,7 @@ export function LeagueBoardTable({
     <>
       <section aria-labelledby="league-board-heading" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="league-board-heading" className="text-lg font-semibold">
+          <h2 id="league-board-heading" className="text-lg font-semibold text-balance">
             {m.league_board_heading()}
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -242,15 +244,15 @@ function OpenPlaceRow({ place, onClick }: { place: number; onClick: () => void }
 /** Visible headings over the ranked rows, so the bare numbers on the right read as the score. */
 function ColumnHeadings() {
   return (
+    // The same tinted band as the leaderboard's header, so the site's tables read alike.
     <div
       aria-hidden
-      className="flex items-center gap-3 px-3 py-2 text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase sm:px-4"
+      className="flex items-center gap-2 border-b bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] px-3 py-2 text-xs font-medium text-muted-foreground uppercase sm:gap-3 sm:px-4"
     >
-      <span className="w-6 shrink-0 text-center">#</span>
-      <span className="min-w-0 flex-1 ps-11">{m.league_board_column_league()}</span>
-      <span className={cn("shrink-0", FACES_CLASS)} />
-      <span className={cn(STANDING_CLASS)}>{m.league_board_legend_verified_term()}</span>
-      <span className={SCORE_CLASS}>{m.league_board_legend_score_term()}</span>
+      <span className={RANK_CLASS}>#</span>
+      <span className="min-w-0 flex-1 ps-10 sm:ps-11">{m.league_board_column_league()}</span>
+      <span className={MEMBERS_CLASS}>{m.league_board_column_members()}</span>
+      <span className={SCORE_CLASS}>{m.league_board_column_score()}</span>
       <span className="size-4 shrink-0" />
     </div>
   )
@@ -326,31 +328,33 @@ function ownLeague(mine: ReadonlyMap<string, MyLeague>, entry: LeagueBoardEntry)
 
 function BoardRow({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | undefined }) {
   return (
-    <RowLink entry={entry} own={own} className={cn(ROW_CLASS, own && "bg-muted/60")}>
+    // No own-row mark: the members' faces already set the person's leagues apart from the letters of the rest.
+    <RowLink entry={entry} own={own} className={ROW_CLASS}>
       {(end) => (
         <>
-          <span className="w-6 shrink-0 text-center font-mono text-sm text-muted-foreground tabular-nums">
+          <span
+            className={cn(
+              RANK_CLASS,
+              "font-mono text-sm tabular-nums",
+              entry.rank !== null && entry.rank <= 3
+                ? "font-medium text-foreground"
+                : "text-muted-foreground"
+            )}
+          >
             {entry.rank}
           </span>
           <LeagueMark entry={entry} />
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-sm font-medium">{entry.name}</span>
+            <span className="text-sm font-medium max-sm:line-clamp-2 sm:truncate">
+              {entry.name}
+            </span>
             <span className="truncate text-xs text-muted-foreground">
-              {/* Only verified people join a friend league, so its size is already the verified column. */}
-              {own ? (
-                <OwnStanding league={own} />
-              ) : entry.kind === "company" ? (
-                <>
-                  {m.league_board_company()} · <MemberCount entry={entry} />
-                </>
-              ) : (
-                m.league_board_friend()
-              )}
+              <SubLine entry={entry} own={own} />
             </span>
           </span>
-          <Faces entry={entry} own={own} className={FACES_CLASS} />
-          <span className={STANDING_CLASS}>
-            <Standing entry={entry} />
+          <span className={MEMBERS_CLASS}>
+            <MemberStack entry={entry} own={own} />
+            <span className="sr-only">{m.league_board_members_sr({ count: entry.members })}</span>
           </span>
           <span className={cn(SCORE_CLASS, "font-mono text-sm font-semibold tabular-nums")}>
             {entry.score}
@@ -395,7 +399,7 @@ function WaitingCard({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | 
               ) : null}
             </span>
           </span>
-          <Faces entry={entry} own={own} />
+          <Faces entry={entry} limit={CARD_FACES} />
           {end}
         </>
       )}
@@ -403,54 +407,31 @@ function WaitingCard({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | 
   )
 }
 
-/** The person's place in their own league, where others see only "Friend league". */
-function OwnStanding({ league }: { league: MyLeague }) {
-  return league.standing
-    ? m.my_league_standing({
-        place: league.standing.place,
-        count: league.members,
-        points: number(league.standing.points)
-      })
-    : m.my_league_waiting({ count: league.members })
+/**
+ * One fact under a ranked league's name: the person's place in their own league, the kind for the rest. A company
+ * league adds its verified members, the one place where they differ from its size.
+ */
+function SubLine({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | undefined }) {
+  if (own) {
+    return own.standing
+      ? m.league_board_own_place({ place: own.standing.place })
+      : m.league_board_own_pending()
+  }
+  if (entry.kind === "friend") return m.league_board_friend()
+  return (
+    <>
+      {m.league_board_company()} ·{" "}
+      <span className="inline-flex items-center gap-1 align-bottom font-medium text-verified">
+        <VerifiedMark size={12} color="var(--verified)" />
+        {m.league_board_verified({ count: entry.verified })}
+      </span>
+    </>
+  )
 }
 
 /** People in a company league, members who joined a friend league: one wording for both. */
 function MemberCount({ entry }: { entry: LeagueBoardEntry }) {
   return m.league_board_people({ count: entry.members })
-}
-
-/** Verified members; a friend league below the active line still shows its count, only without the mark. */
-function Standing({ entry }: { entry: LeagueBoardEntry }) {
-  if (entry.verified >= LEAGUE_ACTIVE_MIN) return <VerifiedCount count={entry.verified} />
-  if (entry.kind === "friend") {
-    return (
-      <span className="text-xs text-muted-foreground">
-        <CountLabel count={entry.verified} />
-      </span>
-    )
-  }
-  return <AutoChip />
-}
-
-function VerifiedCount({ count }: { count: number }) {
-  return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-verified">
-      <VerifiedMark size={14} color="var(--verified)" />
-      <CountLabel count={count} />
-    </span>
-  )
-}
-
-/** "10 verified" on wider screens; on a phone the bare number, so the league's name keeps its room. */
-function CountLabel({ count }: { count: number }) {
-  return (
-    <>
-      <span aria-hidden className="tabular-nums sm:hidden">
-        {count}
-      </span>
-      <span className="max-sm:sr-only">{m.league_board_verified({ count })}</span>
-    </>
-  )
 }
 
 /** The same dashed chip wherever "automatic" appears, so the table and its explanation match. */
@@ -498,41 +479,91 @@ function Legend() {
   )
 }
 
+const CIRCLE_CLASS =
+  "flex size-6 shrink-0 items-center justify-center rounded-full ring-2 ring-card"
+
 /**
- * A friend league's members as letters for outsiders; its own members see the faces. As many as the letters, so
- * the column keeps its width.
+ * A ranked league's members as one row of circles: faces for its members, letters for outsiders, and the rest as
+ * "+N" in the last circle, so the stack is the count. A phone keeps one circle and the rest.
  */
+function MemberStack({ entry, own }: { entry: LeagueBoardEntry; own: MyLeague | undefined }) {
+  const marks: { key: string; node: ReactNode }[] = own
+    ? own.faces.map((face) => ({ key: face.login, node: <FaceImage face={face} /> }))
+    : [
+        ...entry.initials.map((initial, index) => ({
+          key: `${index}:${initial}`,
+          node: <Initial letter={initial} />
+        })),
+        ...entry.faces.map((face) => ({ key: face.login, node: <FaceImage face={face} /> }))
+      ]
+  const desktop = Math.min(marks.length, STACK_DESKTOP)
+  const phone = Math.min(marks.length, STACK_PHONE)
+  return (
+    <span aria-hidden className="flex shrink-0 items-center -space-x-2">
+      {marks.slice(0, desktop).map((mark, index) => (
+        <span key={mark.key} className={cn("flex", index >= phone && "max-sm:hidden")}>
+          {mark.node}
+        </span>
+      ))}
+      <Rest count={entry.members - phone} className="sm:hidden" />
+      <Rest count={entry.members - desktop} className="max-sm:hidden" />
+    </span>
+  )
+}
+
+function Rest({ count, className }: { count: number; className: string }) {
+  if (count <= 0) return null
+  return (
+    <span
+      className={cn(
+        CIRCLE_CLASS,
+        "w-auto min-w-6 bg-muted px-1 text-[0.6875rem] font-medium text-muted-foreground tabular-nums",
+        className
+      )}
+    >
+      +{count}
+    </span>
+  )
+}
+
+function Initial({ letter }: { letter: string }) {
+  return (
+    <span className={cn(CIRCLE_CLASS, "bg-accent text-[0.6875rem] font-semibold text-foreground")}>
+      {letter}
+    </span>
+  )
+}
+
+function FaceImage({ face }: { face: LeagueFace }) {
+  return (
+    <img
+      src={avatarSrc(face.avatarUrl, 24)}
+      alt=""
+      width={24}
+      height={24}
+      loading="lazy"
+      className="size-6 rounded-full bg-muted ring-2 ring-card"
+    />
+  )
+}
+
+/** A waiting company's first faces on its card. */
 function Faces({
   entry,
-  own,
+  limit,
   className
 }: {
   entry: LeagueBoardEntry
-  own?: MyLeague
+  limit: number
   className?: string
 }) {
-  const faces = own ? own.faces.slice(0, FRIEND_FACES) : entry.faces
-  const initials = own ? [] : entry.initials
   return (
     <span aria-hidden className={cn("flex shrink-0 items-center -space-x-2", className)}>
-      {initials.map((initial, index) => (
-        <span
-          key={index}
-          className="flex size-6 items-center justify-center rounded-full bg-accent text-[0.6875rem] font-semibold text-foreground ring-2 ring-card"
-        >
-          {initial}
-        </span>
+      {entry.initials.slice(0, limit).map((initial, index) => (
+        <Initial key={index} letter={initial} />
       ))}
-      {faces.map((face) => (
-        <img
-          key={face.login}
-          src={avatarSrc(face.avatarUrl, 24)}
-          alt=""
-          width={24}
-          height={24}
-          loading="lazy"
-          className="size-6 rounded-full bg-muted ring-2 ring-card"
-        />
+      {entry.faces.slice(0, limit).map((face) => (
+        <FaceImage key={face.login} face={face} />
       ))}
     </span>
   )

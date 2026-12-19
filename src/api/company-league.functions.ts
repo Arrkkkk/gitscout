@@ -17,6 +17,7 @@ import type { ListPlayer } from "@/types/player.types"
 import {
   FRIEND_LEAGUE_PUBLIC_MIN,
   LEAGUE_ACTIVE_MIN,
+  LEAGUE_FACES,
   LEAGUE_SCORE_TOP
 } from "@/constants/league.constants"
 import { companySlugSchema } from "@/schemas/league.schema"
@@ -80,7 +81,7 @@ function boardEntry(
       // A friend league's members are for people with its link; the ranking shows only their initials.
       initials: [...listed]
         .sort((a, b) => b.points - a.points)
-        .slice(0, 3)
+        .slice(0, LEAGUE_FACES)
         .map(({ player }) => initialOf(player)),
       faces: []
     }
@@ -99,7 +100,7 @@ function boardEntry(
     // By card rating, which is public anyway: faces picked by points would give the race away.
     faces: [...listed]
       .sort(byRating)
-      .slice(0, 3)
+      .slice(0, LEAGUE_FACES)
       .map(({ player }) => faceOf(player))
   }
 }

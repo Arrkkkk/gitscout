@@ -121,7 +121,7 @@ describe("LeaguesPage", () => {
     expect(within(waiting).getByText(/automatic/i)).toBeInTheDocument()
     const ranked = screen.getByRole("region", { name: /this month's ranking/i })
     expect(within(ranked).queryByText("Trendyol")).not.toBeInTheDocument()
-    expect(within(ranked).getByText("8 verified")).toBeInTheDocument()
+    expect(within(ranked).getByText("8 members")).toBeInTheDocument()
   })
 
   it("puts companies with verified people above the A–Z grid", async () => {
@@ -205,7 +205,7 @@ describe("LeaguesPage", () => {
 
     const ranked = await screen.findByRole("region", { name: /this month's ranking/i })
     const own = await within(ranked).findByRole("link", { name: /kod sevenler/i })
-    expect(own).toHaveTextContent("#2/8 · 94 pts")
+    expect(own).toHaveTextContent("You're #2")
     expect(own.querySelectorAll("img[src*='ada']")).toHaveLength(1)
     expect(own).not.toHaveTextContent("Friend league")
     expect(screen.queryByRole("heading", { name: /your leagues/i })).not.toBeInTheDocument()
