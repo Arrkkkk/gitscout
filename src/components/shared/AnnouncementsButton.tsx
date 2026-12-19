@@ -75,7 +75,7 @@ export function AnnouncementsButton() {
           />
         ) : null}
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="w-64 gap-0 p-0 sm:w-80">
+      <PopoverContent align="end" sideOffset={8} className="w-64 gap-0 overflow-hidden p-0 sm:w-80">
         <p className="border-b px-3.5 py-2.5 font-mono text-sm font-medium text-balance">
           {m.announcements_title()}
         </p>
