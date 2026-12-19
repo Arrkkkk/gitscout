@@ -3840,3 +3840,14 @@
     animation-timeline: scroll(x self);
   }
 }
+
+/*
+ * Focus rings are box-shadows, which forced-colors mode (Windows High Contrast) drops, and `outline-none`
+ * removes the outline there too. Unlayered so it wins over the utilities that set `outline-style: none`.
+ */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
