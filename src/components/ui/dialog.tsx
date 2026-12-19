@@ -37,7 +37,7 @@ export function DialogContent({
       <BaseDialog.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4",
+          "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4",
           "rounded-lg border border-border bg-background p-6 shadow-lg",
           "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
           "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
@@ -51,7 +51,7 @@ export function DialogContent({
           <BaseDialog.Close
             data-slot="dialog-close"
             className={cn(
-              "absolute top-4 right-4 rounded-xs opacity-70 transition-opacity outline-none",
+              "absolute top-4 right-4 rounded-xs opacity-70 transition-opacity outline-none after:absolute after:-inset-2",
               "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring"
             )}
           >
