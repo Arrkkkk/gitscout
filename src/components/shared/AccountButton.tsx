@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router"
-import { CircleUserRound } from "lucide-react"
+import { CircleUserRound, LoaderCircle } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { useDirectSignIn } from "@/hooks/use-direct-sign-in"
 import { useSignedInHint } from "@/hooks/use-signed-in-hint"
 import { useViewer } from "@/hooks/use-viewer"
 
@@ -20,12 +21,15 @@ const linkClass =
   "relative after:absolute after:-inset-x-1.5 after:-inset-y-2.5 inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground"
 
 /**
- * The sign-in button in the header. Signing in is optional: a signed-out person goes to the info page.
+ * The sign-in button in the header. Signing in is optional: a signed-out person goes to the info page, unless
+ * this browser has signed in before; then it goes straight to GitHub.
  * Until the viewer arrives it draws what this browser last saw, so the header doesn't move.
  */
 export function AccountButton() {
   const lang = getLangParam()
   const { data: viewer, isPending } = useViewer()
+  const directSignIn = useDirectSignIn("header")
+  const SignInIcon = directSignIn.busy ? LoaderCircle : CircleUserRound
 
   useSignedInHint(viewer)
 
@@ -35,10 +39,21 @@ export function AccountButton() {
         <Link
           to="/{-$lang}/login"
           params={{ lang }}
-          className={cn(linkClass, isPending && "in-data-signed-in:hidden")}
+          onClick={directSignIn.onClick}
+          aria-busy={directSignIn.busy || undefined}
+          className={cn(
+            linkClass,
+            isPending && "in-data-signed-in:hidden",
+            directSignIn.busy && "cursor-progress text-foreground"
+          )}
         >
-          <CircleUserRound aria-hidden className="size-4" />
-          <span className="max-md:sr-only">{m.account_login()}</span>
+          <SignInIcon
+            aria-hidden
+            className={cn("size-4", directSignIn.busy && "motion-safe:animate-spin")}
+          />
+          <span className="max-md:sr-only">
+            {directSignIn.busy ? m.account_signing_in() : m.account_login()}
+          </span>
         </Link>
         {isPending ? (
           <span

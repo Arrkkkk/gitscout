@@ -737,6 +737,7 @@
   "duel_more_risers_lead": "Puanı bu ay en çok yükselen kartlar.",
   "duel_more_risers_cta": "Yükselenleri gör",
   "account_login": "Giriş yap",
+  "account_signing_in": "Giriş yapılıyor…",
   "account_menu": "Hesap menüsü: @{login}",
   "account_logout": "Çıkış yap",
   "meta_login": "Giriş yap · Gitscout",

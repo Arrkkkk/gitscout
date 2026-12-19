@@ -63,6 +63,14 @@ export const SIGNED_IN_HINT = {
   attribute: "data-signed-in"
 } as const
 
+/**
+ * Whether this browser has ever finished a sign-in. Unlike the hint above it stays after sign-out, so the header's
+ * sign-in button can skip the login page and go straight to GitHub. Never used for access.
+ */
+export const HAS_SIGNED_IN = {
+  storageKey: "gs-has-signed-in"
+} as const
+
 /** The one-time state of a direct GitHub sign-in, compared on the way back and then deleted. */
 export const LOGIN_STATE_COOKIE = {
   name: "gs_login_state",

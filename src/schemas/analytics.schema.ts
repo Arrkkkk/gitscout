@@ -90,7 +90,9 @@ export const SIGN_IN_PLACEMENTS = [
   "company_league",
   "history",
   "dream_team",
-  "updated_date"
+  "updated_date",
+  "header",
+  "menu"
 ] as const
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
