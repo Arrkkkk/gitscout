@@ -2772,10 +2772,11 @@
     opacity: 0.55;
   }
 
-  /* Each showcase mount sweeps the light across once, so touch screens see the finish too. */
+  /* Each showcase mount sweeps the light across once, so touch screens see the finish too. `backwards`, not
+     `both`: a held last frame would keep the glare at opacity 0 and hide it on hover for good. */
   @media (prefers-reduced-motion: no-preference) {
     .card-glare-sweep .scout-card-glare {
-      animation: glare-sweep 1100ms var(--ease-out) 250ms both;
+      animation: glare-sweep 1100ms var(--ease-out) 250ms backwards;
     }
   }
 }
