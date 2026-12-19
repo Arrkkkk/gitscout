@@ -45,9 +45,7 @@ export function LeagueExitButton({ code, isOwner, successor }: LeagueExitButtonP
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger
-        render={<Button variant="ghost" size="sm" className="text-muted-foreground" />}
-      >
+      <AlertDialogTrigger render={<Button variant="outline" size="sm" />}>
         {deletes ? m.league_delete() : m.league_leave()}
       </AlertDialogTrigger>
       <AlertDialogContent>

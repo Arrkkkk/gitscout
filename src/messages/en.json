@@ -1283,8 +1283,52 @@
   "league_last_champion": "Last month's champion: {name}",
   "league_past_champions": "Past champions",
   "league_empty_seat": "Empty seat",
-  "league_rules": "League points: up to 10 contributions a day. On a tie, the lower card rating ranks higher. Days follow your local date on GitHub. Starts over on the 1st of each month (UTC). Your card rating is not affected.",
+  "league_rules": "League points: up to 10 contributions a day. Points update once a day. Days follow your local date on GitHub. Starts over on the 1st of each month (UTC). Your card rating is not affected.",
+  "league_race_tie": "{names} are level at the top on {points} points.",
+  "league_race_lead": {
+    "declarations": ["input name", "input gap", "local gapPlural = gap: plural"],
+    "selectors": ["gapPlural"],
+    "match": {
+      "gapPlural=one": "{name} leads by {gap} point.",
+      "gapPlural=other": "{name} leads by {gap} points."
+    }
+  },
+  "league_race_you_lead": {
+    "declarations": ["input gap", "local gapPlural = gap: plural"],
+    "selectors": ["gapPlural"],
+    "match": {
+      "gapPlural=one": "You're leading by {gap} point.",
+      "gapPlural=other": "You're leading by {gap} points."
+    }
+  },
+  "league_race_behind": {
+    "declarations": ["input place", "input name", "input gap", "local gapPlural = gap: plural"],
+    "selectors": ["gapPlural"],
+    "match": {
+      "gapPlural=one": "You're #{place}. {gap} point behind {name}.",
+      "gapPlural=other": "You're #{place}. {gap} points behind {name}."
+    }
+  },
+  "league_race_level": "You're #{place}. Level on points with {name}.",
+  "league_days_legend": "Each square is a day of the month; the darker it is, the more contributions that day. The number on the right is the last 7 days' points.",
+  "league_tie_rule": "On equal points, whoever scored more in the last 7 days ranks higher; if that's equal too, the lower card rating.",
+  "league_last_week_label": "in the last 7 days",
+  "league_days_label": "{name}'s days this month: contributions on {active}",
+  "league_stat_points": "This month",
+  "league_stat_active": "Active days",
+  "league_stat_active_value": "{active}/{total}",
+  "league_stat_streak": "Streak",
+  "league_stat_streak_value": {
+    "declarations": ["input count", "local countPlural = count: plural"],
+    "selectors": ["countPlural"],
+    "match": {
+      "countPlural=one": "{count} day",
+      "countPlural=other": "{count} days"
+    }
+  },
+  "league_stat_last_week": "Last 7 days",
   "league_invite": "Invite a friend to the league",
+  "league_invite_short": "Invite friends",
   "league_invite_hint": "Anyone with this link can see the table and join \"{name}\".",
   "league_invite_link_label": "Invite link",
   "league_invite_copy_link": "Copy",
