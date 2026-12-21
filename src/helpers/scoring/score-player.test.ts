@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import type { PlayerFacts, StoredPlayer } from "@/types/player.types"
+import type { PlayerFacts, Stat, StatKey, StoredPlayer } from "@/types/player.types"
 import { REP } from "@/constants/scoring.constants"
 
 import {
@@ -18,6 +18,7 @@ import {
   computePositionBreakdown,
   computeRanking,
   computeRarity,
+  computeTitle,
   computeTopRepos,
   scorePlayer
 } from "@/helpers/scoring/score-player"
@@ -360,6 +361,43 @@ describe("kararlılık", () => {
   it("aynı girdiye aynı unvanı verir", () => {
     const facts = makeFacts({ login: "omergulcicek" })
     expect(scorePlayer(stored(facts), NOW).title).toEqual(scorePlayer(stored(facts), NOW).title)
+  })
+})
+
+function titleStats(raw: Record<StatKey, number>, years: number): Record<StatKey, Stat> {
+  const stat = (key: StatKey): Stat => ({
+    key,
+    value: raw[key],
+    raw: raw[key],
+    summary: key === "exp" ? { key, years, contributions: 0 } : { key: "act", contributions: 0 },
+    parts: []
+  })
+  return {
+    act: stat("act"),
+    imp: stat("imp"),
+    com: stat("com"),
+    rep: stat("rep"),
+    con: stat("con"),
+    exp: stat("exp")
+  }
+}
+
+describe("unvan", () => {
+  const actFirst = titleStats({ act: 90, imp: 10, com: 10, rep: 10, con: 10, exp: 10 }, 10)
+
+  it("aynı nadirlikte puan yükseldikçe daha güçlü unvan verir", () => {
+    expect(computeTitle("a", actFirst, "gold", 77).variant).toBe(0)
+    expect(computeTitle("a", actFirst, "gold", 80).variant).toBe(1)
+    expect(computeTitle("a", actFirst, "gold", 89).variant).toBe(2)
+    expect(computeTitle("a", actFirst, "silver", 70).variant).toBe(1)
+    expect(computeTitle("a", actFirst, "bronze", 40).variant).toBe(0)
+    expect(computeTitle("a", actFirst, "bronze", 64).variant).toBe(2)
+  })
+
+  it("kıdem unvanını yalnızca yeterince eski hesaba verir", () => {
+    const raw = { act: 0, imp: 8, com: 1, rep: 0, con: 0, exp: 11 }
+    expect(computeTitle("a", titleStats(raw, 0), "bronze", 34).stat).toBe("imp")
+    expect(computeTitle("a", titleStats(raw, 6), "bronze", 34).stat).toBe("exp")
   })
 })
 
