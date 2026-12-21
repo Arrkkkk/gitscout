@@ -98,14 +98,15 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
     countries: {
       top: countries.slice(0, HOME_COUNTRY_FLAGS).map((entry) => entry.country),
       total: countries.length
-    }
+    },
+    verifiedTotal: players.filter((player) => player.verified).length
   }
 })
 
 /** The home page's newest cards and the last day's count, on a much shorter CDN time than `getHome`. */
 export const getRecentAdditions = createServerFn({ method: "GET" }).handler(
   async (): Promise<RecentAdditions> => {
-    const { at, players, latest, lastDayCount } = await cachedList()
+    const { at, players, latest, lastWeekCount } = await cachedList()
     const byLogin = new Map(players.map((player) => [player.login.toLowerCase(), player]))
     cacheServerFnAnswer({ maxAgeSeconds: RECENT_ANSWER_SECONDS })
     return {
@@ -115,7 +116,7 @@ export const getRecentAdditions = createServerFn({ method: "GET" }).handler(
           return player ? [{ player, addedAt: entry.addedAt }] : []
         })
         .slice(0, HOME_RECENT_LIMIT),
-      lastDayCount,
+      lastWeekCount,
       generatedAt: new Date(at).toISOString()
     }
   }

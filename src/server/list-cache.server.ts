@@ -54,6 +54,8 @@ const TRENDS_MS = 6 * 60 * 60_000
 const SNAPSHOT_MS = 60 * 60_000
 /** A safety net: read them whole once a week even if no check ever saw a change. */
 const WEEK_MS = 7 * 24 * 60 * 60_000
+/** Hours the home page's "added in the last week" count covers. */
+const WEEK_HOURS = 7 * 24
 
 /** Only the most viewed people weigh the ready-made duels. */
 const DUEL_VIEWS_LIMIT = 300
@@ -69,7 +71,7 @@ const listDataSchema = z.object({
   changedAt: z.record(z.string(), z.number()),
   recentLogins: z.array(z.string()),
   latest: z.array(z.object({ login: z.string(), addedAt: z.string() })),
-  lastDayCount: z.number()
+  lastWeekCount: z.number()
 })
 
 type ListData = z.infer<typeof listDataSchema>
@@ -163,7 +165,7 @@ const pastRises = new Map<string, Rises["rises"]>()
  * projection, or a constant that decides the content (`TREND_WEEKS`, the views limits, `LANGUAGE_MIN_SHARE`,
  * the Gitscout badges). Older deployments still running write the same key, so they must agree on it.
  */
-const FORMAT = 2
+const FORMAT = 3
 const sharedKey = (name: string) => `${name}:${SCORE_VERSION}.${FORMAT}`
 
 /**
@@ -191,8 +193,8 @@ const list = createSharedSnapshot<ListData>({
     const latest = await getLatestAdditions(LATEST_LIMIT)
     const { players, changedAt } = await getListPlayers()
     const recentLogins = await getRecentLogins()
-    const lastDayCount = await countRecentPlayers(24)
-    return { players, changedAt, recentLogins, latest, lastDayCount }
+    const lastWeekCount = await countRecentPlayers(WEEK_HOURS)
+    return { players, changedAt, recentLogins, latest, lastWeekCount }
   },
   update: async (data, since) => {
     const latest = await getLatestAdditions(LATEST_LIMIT)
@@ -206,7 +208,7 @@ const list = createSharedSnapshot<ListData>({
         changedAt,
         latest,
         recentLogins: await getRecentLogins(),
-        lastDayCount: await countRecentPlayers(24)
+        lastWeekCount: await countRecentPlayers(WEEK_HOURS)
       }
     }
     return {
@@ -215,7 +217,7 @@ const list = createSharedSnapshot<ListData>({
       changedAt: { ...data.changedAt, ...changed.changedAt },
       latest,
       recentLogins: await getRecentLogins(),
-      lastDayCount: await countRecentPlayers(24)
+      lastWeekCount: await countRecentPlayers(WEEK_HOURS)
     }
   }
 })
