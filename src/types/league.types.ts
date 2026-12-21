@@ -3,9 +3,14 @@ import type { ListPlayer } from "@/types/player.types"
 export type LeagueMember = {
   login: string
   player: ListPlayer
-  /** This month's points; null until GitHub has answered once. */
+  /** This month's points, from the stored card's calendar; null when the member has no stored card. */
   points: number | null
   rank: number
+  /**
+   * A friend league's member only: each day of the month so far, capped like the points and read from the same
+   * calendar, so the days add up to the points.
+   */
+  days?: number[]
 }
 
 /** A league as anyone with its link sees it; nothing here depends on who is looking. */

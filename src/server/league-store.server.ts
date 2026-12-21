@@ -11,14 +11,14 @@ import {
   LEAGUE_LIMITS
 } from "@/constants/league.constants"
 
-import { sampleLeagueChampions, sampleLeagueRow, sampleMonthPoints } from "@/helpers/sample-data"
+import {
+  sampleLeagueCalendars,
+  sampleLeagueChampions,
+  sampleLeagueRow
+} from "@/helpers/sample-data"
 
 import { usesSampleData } from "@/env.server"
 import { getDb } from "@/server/db.server"
-
-/** GitHub is asked about a member at most once per hour, or sooner while there is nothing to show. */
-const REFRESH_MINUTES = 60
-const RETRY_MINUTES = 5
 
 const newCode = () =>
   Array.from(
@@ -180,11 +180,16 @@ export async function getLeaguesOf(
           1 + (
             select count(*)
             from league_members x
-            join account_months am on am.github_id = x.github_id and am.month = ${month}::date
-            where x.code = l.code and am.points > coalesce(own.points, -1)
+            join players px on px.github_id = x.github_id
+            where x.code = l.code
+              and coalesce((px.month_points ->> ${month.slice(0, 7)})::int, 0) > coalesce(own.points, -1)
           ) as place
         from league_members m join leagues l on l.code = m.code
-        left join account_months own on own.github_id = m.github_id and own.month = ${month}::date
+        left join lateral (
+          select coalesce((p.month_points ->> ${month.slice(0, 7)})::int, 0) as points
+          from players p where p.github_id = m.github_id
+          limit 1
+        ) own on true
         where m.github_id = ${githubId}
         order by m.joined_at
       `
@@ -240,88 +245,50 @@ export async function getLeagueRow(code: string): Promise<LeagueRow | null> {
 }
 
 /**
- * Picks the members GitHub should be asked about now and marks them, so requests arriving together
- * don't ask twice. With `finalAfter`, points fetched after that moment are final and never asked again.
+ * The stored cards' daily contributions from `since` (YYYY-MM-DD) on, keyed by GitHub id. League points are read
+ * from these calendars, which the card refresh keeps up to date (daily for verified accounts), so a league costs
+ * GitHub nothing. Only that slice of the calendar leaves the database.
  */
-export async function claimStaleMonths(
-  githubIds: number[],
-  month: string,
-  finalAfter: Date | null
-): Promise<number[]> {
-  if (usesSampleData || githubIds.length === 0) return []
-  const sql = getDb()
-  const rows = z.array(z.object({ github_id: z.coerce.number() })).parse(
-    await sql`
-      insert into account_months as t (github_id, month)
-      select id, ${month}::date
-      from unnest(string_to_array(${githubIds.join(",")}, ',')::bigint[]) as id
-      on conflict (github_id, month) do update set attempted_at = now()
-      where t.attempted_at < now() - make_interval(
-          mins => case when t.fetched_at is null then ${RETRY_MINUTES}::int else ${REFRESH_MINUTES}::int end
-        )
-        and (
-          ${finalAfter}::timestamptz is null
-          or t.fetched_at is null
-          or t.fetched_at < ${finalAfter}::timestamptz
-        )
-      returning t.github_id
-    `
-  )
-  return rows.map((row) => row.github_id)
-}
-
-export async function saveMonthPoints(
-  month: string,
-  points: ReadonlyMap<number, number>
-): Promise<void> {
-  if (points.size === 0) return
-  const sql = getDb()
-  const ids = [...points.keys()].join(",")
-  const values = [...points.values()].join(",")
-  await sql`
-    update account_months as t
-    set points = v.points::smallint, fetched_at = now()
-    from unnest(
-      string_to_array(${ids}, ',')::bigint[],
-      string_to_array(${values}, ',')::int[]
-    ) as v(github_id, points)
-    where t.github_id = v.github_id and t.month = ${month}::date
-  `
-}
-
-export async function getMonthPoints(
-  githubIds: number[],
-  month: string
-): Promise<Map<number, number>> {
-  if (usesSampleData) return sampleMonthPoints(githubIds, month)
+export async function getLeagueCalendars(
+  githubIds: readonly number[],
+  since: string
+): Promise<Map<number, { date: string; count: number }[]>> {
+  if (usesSampleData) return sampleLeagueCalendars(githubIds, new Date())
   if (githubIds.length === 0) return new Map()
   const sql = getDb()
-  const rows = z.array(z.object({ github_id: z.coerce.number(), points: z.number() })).parse(
-    await sql`
-      select github_id, points from account_months
-      where month = ${month}::date and points is not null
-        and github_id = any(string_to_array(${githubIds.join(",")}, ',')::bigint[])
-    `
-  )
-  return new Map(rows.map((row) => [row.github_id, row.points]))
+  const rows = z
+    .array(
+      z.object({
+        github_id: z.coerce.number(),
+        days: z.array(z.object({ date: z.string(), count: z.number() })).nullable()
+      })
+    )
+    .parse(
+      await sql`
+        select p.github_id, (
+          select jsonb_agg(jsonb_build_object('date', e ->> 'date', 'count', (e ->> 'count')::int))
+          from jsonb_array_elements(coalesce(p.facts -> 'calendar', '[]'::jsonb)) e
+          where e ->> 'date' >= ${since}
+        ) as days
+        from players p
+        where p.github_id = any(string_to_array(${githubIds.join(",")}, ',')::bigint[])
+      `
+    )
+  return new Map(rows.map((row) => [row.github_id, row.days ?? []]))
 }
 
 /**
- * Whether every one of these members' points for the month were fetched after it closed for good, so a title
- * written from them never changes. A member GitHub hasn't answered for keeps the month open.
+ * Whether every one of these people's cards was fetched after `after`, so points read from them for a month that
+ * closed before it never change. A member without a card keeps the month open.
  */
-export async function areMonthPointsFinal(
-  githubIds: number[],
-  month: string,
-  finalAfter: Date
-): Promise<boolean> {
+export async function areCardsFetchedSince(githubIds: number[], after: Date): Promise<boolean> {
   if (usesSampleData || githubIds.length === 0) return false
   const sql = getDb()
   const [row] = countSchema.parse(
     await sql`
       select count(*) from unnest(string_to_array(${githubIds.join(",")}, ',')::bigint[]) as id
-      left join account_months t on t.github_id = id and t.month = ${month}::date
-      where t.fetched_at is null or t.fetched_at < ${finalAfter}::timestamptz
+      left join players p on p.github_id = id
+      where p.fetched_at is null or p.fetched_at < ${after}::timestamptz
     `
   )
   return (row?.count ?? 1) === 0

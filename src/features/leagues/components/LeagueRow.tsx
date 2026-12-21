@@ -5,9 +5,11 @@ import { cn } from "cn"
 import type { LeagueMember } from "@/types/league.types"
 
 import { avatarSrc } from "@/helpers/avatar-src"
+import { recentPoints } from "@/helpers/league-month"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { RarityChip } from "@/components/shared/player/RarityChip"
+import { activeDays } from "@/features/leagues/helpers/league-stats"
 import * as m from "@/paraglide/messages.js"
 
 type LeagueRowProps = {
@@ -15,10 +17,12 @@ type LeagueRowProps = {
   /** The leader's points; the bar is measured against it. */
   max: number
   isViewer: boolean
+  /** Days in the month; with it, a member's `days` show as one square per day in place of the bar. */
+  monthLength?: number
 }
 
-export function LeagueRow({ member, max, isViewer }: LeagueRowProps) {
-  const { player, points, rank, login } = member
+export function LeagueRow({ member, max, isViewer, monthLength }: LeagueRowProps) {
+  const { player, points, rank, login, days } = member
   const share = points && max > 0 ? (points / max) * 100 : 0
   return (
     <li>
@@ -68,15 +72,65 @@ export function LeagueRow({ member, max, isViewer }: LeagueRowProps) {
               )}
             </span>
           </span>
-          <span aria-hidden className="h-1 overflow-hidden rounded-full bg-muted">
-            <span
-              className="block h-full rounded-full bg-chart-home"
-              style={{ width: `${share}%` }}
-            />
-          </span>
+          {days && monthLength ? (
+            <span className="flex items-center gap-2">
+              <DayStrip days={days} monthLength={monthLength} name={player.name} />
+              <span className="w-8 shrink-0 text-end font-mono text-xs text-muted-foreground tabular-nums">
+                +{recentPoints(days)}
+                <span className="sr-only"> {m.league_last_week_label()}</span>
+              </span>
+            </span>
+          ) : (
+            <span aria-hidden className="h-1 overflow-hidden rounded-full bg-muted">
+              <span
+                className="block h-full rounded-full bg-chart-home"
+                style={{ width: `${share}%` }}
+              />
+            </span>
+          )}
         </span>
         <RarityChip ovr={player.ovr} rarity={player.rarity} size="sm" />
       </Link>
     </li>
+  )
+}
+
+/** A day's square, darker with more contributions; the daily cap of 10 is the darkest. */
+const dayTone = (count: number) =>
+  count === 0
+    ? "bg-muted"
+    : count < 4
+      ? "bg-chart-home/35"
+      : count < 7
+        ? "bg-chart-home/65"
+        : "bg-chart-home"
+
+/** The month so far as one square per day; days still to come are faint. */
+function DayStrip({
+  days,
+  monthLength,
+  name
+}: {
+  days: number[]
+  monthLength: number
+  name: string
+}) {
+  return (
+    <span
+      role="img"
+      aria-label={m.league_days_label({ name, active: activeDays(days) })}
+      className="grid h-2 min-w-0 flex-1 gap-px"
+      style={{ gridTemplateColumns: `repeat(${monthLength}, minmax(0, 1fr))` }}
+    >
+      {Array.from({ length: monthLength }, (_, index) => {
+        const count = days[index]
+        return (
+          <span
+            key={index}
+            className={cn("rounded-[1px]", count === undefined ? "bg-muted/40" : dayTone(count))}
+          />
+        )
+      })}
+    </span>
   )
 }

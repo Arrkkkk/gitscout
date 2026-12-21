@@ -82,13 +82,11 @@ export async function getFriendLeagueRows(
         select left(encode(sha256(convert_to(l.created_at::text || ':' || l.name, 'UTF8')), 'hex'), 12) as key, l.name,
           jsonb_agg(jsonb_build_object(
             'github_id', m.github_id, 'login', p.login,
-            -- The league's own page scores from account_months, refreshed hourly; the calendar only fills gaps.
-            'points', coalesce(am.points, ${pointsSql(month)})
+            'points', ${pointsSql(month)}
           )) as members
         from leagues l
         join league_members m on m.code = l.code
         join players p on p.github_id = m.github_id
-        left join account_months am on am.github_id = m.github_id and am.month = ${month}::date
         group by l.code, l.name
         having count(*) >= ${minMembers}
       `

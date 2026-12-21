@@ -31,17 +31,49 @@ export function monthPoints(
 }
 
 /**
- * Highest points first, ranked 1 to N without repeats; members without points yet come last.
- * On equal points the lower overall (`ovrExact`) comes first: the same output from a weaker card is the bigger feat.
+ * Each day of the month so far, up to `now`'s UTC date, as that day's contributions capped like the points.
+ * A day the calendar doesn't have yet counts as 0.
+ */
+export function monthDays(
+  days: readonly { date: string; count: number }[],
+  month: string,
+  now: Date
+): number[] {
+  const counts = new Map(days.map((day) => [day.date, day.count]))
+  const start = new Date(`${month}T00:00:00Z`)
+  const end = Math.min(monthEnd(month).getTime(), now.getTime() + 1)
+  const elapsed = Math.max(0, Math.ceil((end - start.getTime()) / DAY_MS))
+  return Array.from({ length: elapsed }, (_, index) => {
+    const date = new Date(start.getTime() + index * DAY_MS).toISOString().slice(0, 10)
+    return Math.min(counts.get(date) ?? 0, LEAGUE_DAILY_CAP)
+  })
+}
+
+/** Points from the last `span` days of the month so far. */
+export function recentPoints(days: readonly number[], span = 7): number {
+  return days.slice(-span).reduce((sum, count) => sum + count, 0)
+}
+
+/**
+ * Highest points first, ranked 1 to N without repeats; members without points yet come last. On equal points the
+ * one with more points in the last 7 days comes first (the one closing in), then the lower overall (`ovrExact`):
+ * the same output from a weaker card is the bigger feat.
  */
 export function rankMembers<
-  T extends { login: string; points: number | null; player: { ovrExact: number } }
+  T extends {
+    login: string
+    points: number | null
+    days?: readonly number[]
+    player: { ovrExact: number }
+  }
 >(members: readonly T[]): (T & { rank: number })[] {
   const value = (member: T) => member.points ?? -1
+  const recent = (member: T) => (member.days ? recentPoints(member.days) : 0)
   return [...members]
     .sort(
       (a, b) =>
         value(b) - value(a) ||
+        recent(b) - recent(a) ||
         a.player.ovrExact - b.player.ovrExact ||
         a.login.localeCompare(b.login)
     )

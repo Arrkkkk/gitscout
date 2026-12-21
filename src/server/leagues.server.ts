@@ -8,6 +8,7 @@ import { createKeyedCache } from "@/helpers/keyed-cache"
 import {
   champions,
   daysLeft,
+  monthDays,
   monthEnd,
   monthPoints,
   monthStart,
@@ -15,72 +16,44 @@ import {
   rankMembers
 } from "@/helpers/league-month"
 
-import { fetchCalendars } from "@/server/get-github-data.server"
 import {
-  areMonthPointsFinal,
-  claimStaleMonths,
+  areCardsFetchedSince,
+  getLeagueCalendars,
   getLeagueChampions,
   getLeagueRow,
-  getMonthPoints,
-  saveLeagueChampions,
-  saveMonthPoints
+  saveLeagueChampions
 } from "@/server/league-store.server"
 import type { LeagueRow } from "@/server/league-store.server"
 import { findListPlayers } from "@/server/player-reads.server"
 
 export type Member = LeagueRow["members"][number]
+type Calendar = { date: string; count: number }[]
 
 const DAY_MS = 24 * 60 * 60_000
 
-/** A month's points for these members, asking GitHub only for the stale ones. Old points beat none. */
-const loadPoints = createServerOnlyFn(
-  async (members: Member[], month: string, now: Date): Promise<Map<number, number>> => {
-    const ids = members.map((member) => member.githubId)
-    const end = monthEnd(month)
-    // Late contributions still count for a day after the month; what is fetched then is final.
-    const finalAfter = end <= now ? new Date(end.getTime() + DAY_MS) : null
-    const stale = new Set(await claimStaleMonths(ids, month, finalAfter))
-    if (stale.size > 0) {
-      try {
-        const calendars = await fetchCalendars(
-          members.filter((member) => stale.has(member.githubId)).map((member) => member.login),
-          new Date(`${month}T00:00:00Z`),
-          new Date(end.getTime() - 1000)
-        )
-        // Keyed by GitHub id, so a login that changed hands never scores for someone else.
-        await saveMonthPoints(
-          month,
-          new Map(
-            [...calendars].flatMap(([id, days]) =>
-              stale.has(id) ? [[id, monthPoints(days, month)] as const] : []
-            )
-          )
-        )
-      } catch (error) {
-        console.error("[league] could not refresh points", error)
-      }
-    }
-    return getMonthPoints(ids, month)
-  }
-)
-
-/** Points change at most hourly per member, so a server asks about a league's month this often at most. */
-const POINTS_CACHE_MS = 60_000
-const POINTS_MAX = 200
-const pointsCache = createKeyedCache<Map<number, number>>({
-  max: POINTS_MAX,
-  ttlMs: POINTS_CACHE_MS
+/** Cards are refreshed once a day, so a league's calendars are read again at most this often. */
+const CALENDAR_CACHE_MS = 10 * 60_000
+const CALENDAR_MAX = 200
+const calendarCache = createKeyedCache<Map<number, Calendar>>({
+  max: CALENDAR_MAX,
+  ttlMs: CALENDAR_CACHE_MS
 })
 
-/** Keyed by who is in the league: a join or leave is a new key, so membership is never served stale. */
-const cachedPoints = (code: string, members: Member[], month: string, now: Date) =>
-  pointsCache.get(`${code}:${month}`, members.map((member) => member.githubId).join(","), () =>
-    loadPoints(members, month, now)
+/**
+ * Members' stored calendars from `since` on. Keyed by who is in the league: a join or leave is a new key, so
+ * membership is never served stale.
+ */
+const cachedCalendars = (code: string, members: Member[], since: string) =>
+  calendarCache.get(`${code}:${since}`, members.map((member) => member.githubId).join(","), () =>
+    getLeagueCalendars(
+      members.map((member) => member.githubId),
+      since
+    )
   )
 
 /**
  * Writes last month's title the first time the league is opened after its points closed for good: a day after
- * the month, once every competitor's points were fetched since. Before that the page shows the live result.
+ * the month, once every competitor's card was fetched since. Before that the page shows the live result.
  */
 const recordChampions = createServerOnlyFn(
   async (
@@ -94,7 +67,7 @@ const recordChampions = createServerOnlyFn(
     if (now < finalAfter || winners.length === 0) return false
     try {
       const ids = competitors.map((member) => member.githubId)
-      if (!(await areMonthPointsFinal(ids, month, finalAfter))) return false
+      if (!(await areCardsFetchedSince(ids, finalAfter))) return false
       await saveLeagueChampions(
         code,
         month,
@@ -129,14 +102,17 @@ export const findLeague = createServerOnlyFn(async (input: string): Promise<Leag
   // Only people who were already members last month compete for its title.
   const veterans = row.members.filter((member) => member.joinedAt < monthEnd(lastMonth))
   // One after the other: the pooler connection can't take overlapping queries.
-  const points = await cachedPoints(code.data, row.members, month, now)
-  const lastPoints = await cachedPoints(code.data, veterans, lastMonth, now)
+  const calendars = await cachedCalendars(code.data, row.members, lastMonth)
+  const pointsIn = (githubId: number, of: string) => {
+    const calendar = calendars.get(githubId)
+    return calendar ? monthPoints(calendar, of) : null
+  }
   const titles = await getLeagueChampions(code.data)
   const live = champions(
     veterans.map(({ githubId, login }) => ({
       githubId,
       login,
-      points: lastPoints.get(githubId) ?? null
+      points: pointsIn(githubId, lastMonth)
     }))
   )
   const recorded = titles.some((title) => title.month === lastMonth)
@@ -164,7 +140,16 @@ export const findLeague = createServerOnlyFn(async (input: string): Promise<Leag
     members: rankMembers(
       row.members.flatMap(({ githubId, login }) => {
         const player = players.get(login)
-        return player ? [{ login, player, points: points.get(githubId) ?? null }] : []
+        if (!player) return []
+        const calendar = calendars.get(githubId)
+        return [
+          {
+            login,
+            player,
+            points: pointsIn(githubId, month),
+            ...(calendar ? { days: monthDays(calendar, month, now) } : {})
+          }
+        ]
       })
     ),
     champions:

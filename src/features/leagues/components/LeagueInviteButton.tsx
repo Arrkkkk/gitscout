@@ -33,15 +33,21 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 const COPIED_MS = 2000
 
-type LeagueInviteButtonProps = { code: string; name: string; className?: string }
+type LeagueInviteButtonProps = {
+  code: string
+  name: string
+  className?: string
+  /** "Invite" alone, for the narrow column beside the table. */
+  short?: boolean
+}
 
 /** Opens a dialog with the league's invite link and a ready message to send with it. */
-export function LeagueInviteButton({ code, name, className }: LeagueInviteButtonProps) {
+export function LeagueInviteButton({ code, name, className, short }: LeagueInviteButtonProps) {
   return (
     <Dialog>
       <DialogTrigger render={<Button size="sm" className={className} />}>
         <Link2 aria-hidden />
-        {m.league_invite()}
+        {short ? m.league_invite_short() : m.league_invite()}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
@@ -89,9 +95,12 @@ function InviteForm({ code, name }: LeagueInviteButtonProps) {
             onFocus={(event) => event.currentTarget.select()}
           />
           <InputGroupAddon align="inline-end">
-            <InputGroupButton onClick={() => link.copy(url)}>
+            <InputGroupButton
+              size="icon-xs"
+              aria-label={m.league_invite_copy_link()}
+              onClick={() => link.copy(url)}
+            >
               <CopyStateIcon copied={link.copied} checkClassName="text-success" />
-              {m.league_invite_copy_link()}
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

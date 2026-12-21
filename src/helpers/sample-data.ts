@@ -2,7 +2,7 @@ import type { ListPlayer, ScoredPlayer } from "@/types/player.types"
 import { SAMPLE_LEAGUE, SAMPLE_PLAYERS } from "@/constants/sample-players.constants"
 import type { SamplePlayer } from "@/constants/sample-players.constants"
 
-import { monthStart } from "@/helpers/league-month"
+import { monthDays, monthStart } from "@/helpers/league-month"
 import { toListPlayer } from "@/helpers/list-player"
 import { listLanguages } from "@/helpers/player-language"
 import { sampleFacts } from "@/helpers/sample-facts"
@@ -112,15 +112,29 @@ export function sampleLeagueChampions(code: string) {
   })
 }
 
-export function sampleMonthPoints(
+/**
+ * The sample players' daily contributions for last month and this one, so their league points read as
+ * `leaguePoints`: full days from the 1st, the rest on the next day, as far as the month has gone.
+ */
+export function sampleLeagueCalendars(
   githubIds: readonly number[],
-  month: string
-): Map<number, number> {
-  const period = month === monthStart(new Date()) ? "current" : "last"
+  now: Date
+): Map<number, { date: string; count: number }[]> {
+  const spread = (month: string, points: number) =>
+    monthDays([], month, now).map((_, index) => {
+      const date = new Date(Date.parse(`${month}T00:00:00Z`) + index * 86_400_000)
+      return {
+        date: date.toISOString().slice(0, 10),
+        count: Math.max(0, Math.min(10, points - index * 10))
+      }
+    })
   return new Map(
     SAMPLE_PLAYERS.filter((sample) => githubIds.includes(sample.githubId)).map((sample) => [
       sample.githubId,
-      sample.leaguePoints[period]
+      [
+        ...spread(monthStart(now, -1), sample.leaguePoints.last),
+        ...spread(monthStart(now), sample.leaguePoints.current)
+      ]
     ])
   )
 }
