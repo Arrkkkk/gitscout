@@ -84,7 +84,7 @@ function HomePage() {
           <HeroProof
             countries={data.countries}
             total={data.totals.world}
-            lastDayCount={recent.lastDayCount}
+            verifiedTotal={data.verifiedTotal ?? 0}
           />
           <GithubStarLink placement="hero" className="self-start" />
         </section>
@@ -95,7 +95,7 @@ function HomePage() {
 
       <RecentlyAdded
         entries={recent.recent}
-        lastDayCount={recent.lastDayCount}
+        lastWeekCount={recent.lastWeekCount}
         generatedAt={recent.generatedAt}
       />
 

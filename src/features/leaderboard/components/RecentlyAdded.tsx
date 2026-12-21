@@ -10,13 +10,13 @@ import { getLocale } from "@/paraglide/runtime.js"
 type RecentlyAddedProps = {
   /** Newest first; the server sends as many as the wide grid fits in one row. */
   entries: RecentEntry[]
-  lastDayCount: number
+  lastWeekCount: number
   /** The moment relative times are computed from; it comes with the data so server and browser render the same text. */
   generatedAt: string
 }
 
 /** Recently added cards on the home page and how fresh the site is. */
-export function RecentlyAdded({ entries, lastDayCount, generatedAt }: RecentlyAddedProps) {
+export function RecentlyAdded({ entries, lastWeekCount, generatedAt }: RecentlyAddedProps) {
   const locale = getLocale()
   if (entries.length === 0) return null
 
@@ -29,7 +29,7 @@ export function RecentlyAdded({ entries, lastDayCount, generatedAt }: RecentlyAd
           {m.recent_title()}
         </h2>
         <p className="text-sm text-balance text-muted-foreground">
-          {m.recent_last_day({ count: number(lastDayCount) })}
+          {m.recent_last_week({ count: number(lastWeekCount) })}
         </p>
       </div>
       {/* On narrow screens the strip scrolls on its own; on wide screens all eight cards fit one row. */}

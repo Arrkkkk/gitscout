@@ -41,8 +41,8 @@
     "declarations": ["input count", "local countPlural = count: plural"],
     "selectors": ["countPlural"],
     "match": {
-      "countPlural=one": "{count}\u00a0card created",
-      "countPlural=other": "{count}\u00a0cards created"
+      "countPlural=one": "{count}\u00a0card in total",
+      "countPlural=other": "{count}\u00a0cards in total"
     }
   },
   "home_proof_countries": {
@@ -53,7 +53,14 @@
       "countPlural=other": "from {count}\u00a0countries"
     }
   },
-  "home_proof_day": "{count} in the last 24 hours",
+  "home_proof_verified": {
+    "declarations": ["input count", "local countPlural = count: plural"],
+    "selectors": ["countPlural"],
+    "match": {
+      "countPlural=one": "{count}\u00a0verified account",
+      "countPlural=other": "{count}\u00a0verified accounts"
+    }
+  },
   "home_top": "Top {count}",
   "home_top_world": "World",
   "home_top_tr": "Türkiye",
@@ -86,12 +93,12 @@
   "home_special_all": "All special cards",
   "home_special_programmers_when": "The 256th day of the year, all day.",
   "recent_title": "Recently added",
-  "recent_last_day": {
+  "recent_last_week": {
     "declarations": ["input count", "local countPlural = count: plural"],
     "selectors": ["countPlural"],
     "match": {
-      "countPlural=one": "{count}\u00a0card created in the last 24\u00a0hours",
-      "countPlural=other": "{count}\u00a0cards created in the last 24\u00a0hours"
+      "countPlural=one": "{count}\u00a0card created in the last week",
+      "countPlural=other": "{count}\u00a0cards created in the last week"
     }
   },
   "daily_best_title": "Today's best",

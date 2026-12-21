@@ -47,7 +47,7 @@ export async function countPlayers(): Promise<number> {
   return row?.count ?? 0
 }
 
-/** Number of players added in the last `hours` hours. The hourly count limits bulk adds without storing personal data; the daily count is shown on the home page. */
+/** Number of players added in the last `hours` hours. The hourly count limits bulk adds without storing personal data; the weekly count is shown on the home page. */
 export async function countRecentPlayers(hours = 1): Promise<number> {
   if (usesSampleData) return sampleAdditions().length
   const sql = getDb()

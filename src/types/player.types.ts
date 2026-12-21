@@ -533,12 +533,14 @@ export type HomeData = {
   risers?: WeeklyRisers
   /** The most common countries (most players first) and how many countries the leaderboard spans. */
   countries: { top: CountryCode[]; total: number }
+  /** Cards whose owner signed in and verified; optional because a cached response can predate it. */
+  verifiedTotal?: number
 }
 
-/** The home page's newest cards and the last day's count, kept apart from `HomeData` to stay fresh. */
+/** The home page's newest cards and the last week's count, kept apart from `HomeData` to stay fresh. */
 export type RecentAdditions = {
   recent: RecentEntry[]
-  lastDayCount: number
+  lastWeekCount: number
   /** When the data was built; relative times are written against it so server and browser agree. */
   generatedAt: string
 }

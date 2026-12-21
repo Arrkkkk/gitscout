@@ -15,14 +15,15 @@ type HeroProofProps = {
   countries: { top: CountryCode[]; total: number }
   /** Everyone on the leaderboard. */
   total: number
-  lastDayCount: number
+  /** Cards whose owner verified the account. */
+  verifiedTotal: number
 }
 
 /**
  * The proof line under the hero: flags of the most common countries and the counts. Flags rather than
  * avatars, because the "recently added" strip right below already shows the newest faces.
  */
-export function HeroProof({ countries, total, lastDayCount }: HeroProofProps) {
+export function HeroProof({ countries, total, verifiedTotal }: HeroProofProps) {
   if (total === 0) return null
 
   return (
@@ -56,19 +57,23 @@ export function HeroProof({ countries, total, lastDayCount }: HeroProofProps) {
           className="size-1.5 shrink-0 rounded-full bg-success ring-3 ring-success/20"
         />
         <span>
-          {m.home_proof_total({ count: number(total) })}
+          <span className="whitespace-nowrap">{m.home_proof_total({ count: number(total) })}</span>
+          {/* Spaces stay outside the nowrap spans, so a narrow screen breaks the line between the parts. */}
           {countries.total > 0 ? (
-            <span className="whitespace-nowrap">
+            <span className="max-sm:hidden">
               {" "}
-              · {m.home_proof_countries({ count: number(countries.total) })}
+              <span className="whitespace-nowrap">
+                · {m.home_proof_countries({ count: number(countries.total) })}
+              </span>
             </span>
           ) : null}
-          {/* Phones drop the daily count to keep one line; the "Recently added" heading repeats it. */}
-          {lastDayCount > 0 ? (
-            <span className="hidden sm:inline">
+          {verifiedTotal > 0 ? (
+            <>
               {" "}
-              · {m.home_proof_day({ count: number(lastDayCount) })}
-            </span>
+              <span className="whitespace-nowrap">
+                · {m.home_proof_verified({ count: number(verifiedTotal) })}
+              </span>
+            </>
           ) : null}
         </span>
       </p>
