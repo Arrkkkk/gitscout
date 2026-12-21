@@ -98,15 +98,15 @@ describe("CardActions", () => {
     expect(screen.queryByRole("menuitem", { name: /challenge/i })).not.toBeInTheDocument()
   })
 
-  it("gives the owner a challenge that opens the site's own menu on desktop", async () => {
-    const user = userEvent.setup()
+  it("sends the owner to the duel picker with their own card on the left", async () => {
     mockReducedMotion(false)
     renderActions("readme-badge", true)
 
-    expect(screen.queryByRole("link", { name: "Duel" })).not.toBeInTheDocument()
-    await user.click(await screen.findByRole("button", { name: "Duel" }))
-    expect(await screen.findByRole("menuitem", { name: "Share on WhatsApp" })).toBeInTheDocument()
-    expect(screen.getByRole("menuitem", { name: "Copy message" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Duel" })).toHaveAttribute(
+      "href",
+      "/vs?left=octocat"
+    )
+    expect(screen.queryByRole("button", { name: "Duel" })).not.toBeInTheDocument()
   })
 
   it("draws the duel link and the heart at once, before the session has answered", async () => {
