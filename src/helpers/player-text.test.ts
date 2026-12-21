@@ -92,7 +92,7 @@ describe("rarity, club, badge, and title helpers", () => {
     expect(titleText({ stat: "act", rarity: "icon", variant: 99 }, "en")).toBe(
       "Icon of Productivity"
     )
-    expect(titleText({ stat: "rep", rarity: "gold", variant: 0 }, "tr")).toBe("Güvenilir Katkıcı")
+    expect(titleText({ stat: "rep", rarity: "gold", variant: 0 }, "tr")).toBe("Saygın Katkıcı")
   })
 })
 
