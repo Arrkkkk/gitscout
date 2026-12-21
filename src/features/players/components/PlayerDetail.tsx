@@ -141,7 +141,7 @@ export function PlayerDetail({ username, ProfileSetup, renderPrivateTip }: Playe
   // it has hydrated it renders as the server did, with the viewer unknown, so the markup matches.
   const hydrated = useHydrated()
   const viewer = hydrated ? viewerQuery.data : undefined
-  // A card just created counts as the viewer's own too, so unverified owners see the challenge at the best moment.
+  // A card just created counts as the viewer's own too, so a new owner gets the duel picker with their card waiting.
   const isOwner = revealing || sameLogin(viewer?.login, player.login)
   const ownVisit = !revealing && sameLogin(viewer?.login, player.login)
   useEffect(() => {

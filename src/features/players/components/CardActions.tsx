@@ -27,7 +27,6 @@ import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { ChallengeButton } from "@/features/players/components/ChallengeButton"
 import { DreamTeamButton } from "@/features/players/components/DreamTeamButton"
 import { DuelSwordsIcon } from "@/features/players/components/DuelSwordsIcon"
 import { showReadmeBadge } from "@/features/players/components/ReadmeBadgeSection"
@@ -43,7 +42,7 @@ type CardActionsProps = {
   isSaveReady: boolean
   /** Id of the README badge section further down the page. */
   readmeBadgeId: string
-  /** The viewer owns this card (signed in as it, or just created it): a challenge replaces the duel link. */
+  /** The viewer owns this card (signed in as it, or just created it): the duel picker opens with it on the left. */
   isOwner: boolean
   /** The signed-in visitor's login: their duel with this card opens at once, with no pick left to make. */
   viewerLogin?: string
@@ -125,7 +124,7 @@ export function CardActions({
         </Button>
       ) : (
         <>
-          {/* Download reads from its icon alone, so share and the duel or challenge keep their labels. */}
+          {/* Download reads from its icon alone, so share and the duel keep their labels. */}
           <Tooltip>
             <TooltipTrigger
               render={
@@ -175,9 +174,7 @@ export function CardActions({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      {isOwner ? (
-        <ChallengeButton player={player} />
-      ) : viewerLogin ? (
+      {viewerLogin && !isOwner ? (
         // The same side order as the duel card further down, so both open the same page.
         <Link
           to="/{-$lang}/vs/$left/$right"
@@ -189,7 +186,7 @@ export function CardActions({
           {m.duel_button()}
         </Link>
       ) : (
-        // Signed out, this card waits on the left and the picker offers matched rivals for the other side.
+        // The owner, or anyone signed out: this card waits on the left and the picker offers matched rivals.
         <Link
           to="/{-$lang}/vs"
           params={{ lang: getLangParam() }}
@@ -201,8 +198,7 @@ export function CardActions({
           {m.duel_button()}
         </Link>
       )}
-      {/* Both read "Duel" and share one width, so they draw at once and swap in place when the session says
-          whose card this is. Nobody picks themselves, so the owner's row then ends at the challenge. */}
+      {/* Nobody picks themselves, so the owner's row ends at the duel link. */}
       {isOwner ? null : <DreamTeamButton player={player} />}
     </div>
   )
