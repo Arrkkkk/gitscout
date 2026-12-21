@@ -25,13 +25,14 @@ export function playerCountryFilter(player: CountryHolder): CountryFilter {
 
 /**
  * Names written here instead of read from `Intl`. The US has a long name that overflows the menu ("ABD" instead of
- * "Amerika Birleşik Devletleri"); Node, Chrome and Safari name the others differently, which broke hydration.
+ * "Amerika Birleşik Devletleri") and DR Congo reads "Kongo - Kinşasa"; Node, Chrome and Safari name the others differently, which broke hydration.
  */
 const FIXED_NAMES: Partial<Record<CountryCode, typeof m.country_us>> = {
   US: m.country_us,
   CN: m.country_cn,
   HK: m.country_hk,
-  PS: m.country_ps
+  PS: m.country_ps,
+  CD: m.country_cd
 }
 
 /**

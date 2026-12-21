@@ -74,6 +74,7 @@ export const LOCATION_ALIASES: Record<CountryCode, readonly string[]> = {
   AU: ["australia", "sydney", "melbourne", "brisbane", "perth", "canberra"],
   AZ: ["azerbaijan", "azerbaycan", "azərbaycan", "baku", "ganja"],
   BA: ["bosnia", "bosnia and herzegovina", "sarajevo"],
+  BB: ["barbados", "bridgetown"],
   BD: ["bangladesh", "dhaka", "chittagong", "chattogram", "sylhet", "khulna"],
   BE: ["belgium", "belgique", "belgie", "brussels", "bruxelles", "antwerp", "ghent"],
   BG: ["bulgaria", "sofia bulgaria", "plovdiv", "varna"],
@@ -82,6 +83,14 @@ export const LOCATION_ALIASES: Record<CountryCode, readonly string[]> = {
   BR: ["brazil", "brasil", "sao paulo", "rio de janeiro", "brasilia", "curitiba"],
   BY: ["belarus", "minsk"],
   CA: ["canada", "toronto", "vancouver", "montreal", "ottawa", "calgary", "waterloo ontario"],
+  CD: [
+    "democratic republic of the congo",
+    "dr congo",
+    "drc",
+    "congo kinshasa",
+    "kinshasa",
+    "lubumbashi"
+  ],
   CH: [
     "switzerland",
     "schweiz",
