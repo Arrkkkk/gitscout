@@ -6,7 +6,10 @@ import { siteConfig } from "@/config/site.config"
 import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { useLogoPlay } from "@/hooks/use-logo-play"
+
 import { BuyMeACoffeeButton } from "@/components/shared/BuyMeACoffeeButton"
+import { GitscoutLogo } from "@/components/shared/icons/GitscoutLogo"
 import { ViraStackMark } from "@/components/shared/ViraStackMark"
 import * as m from "@/paraglide/messages.js"
 
@@ -17,6 +20,7 @@ const navLinkClass = cn(linkClass, "site-nav-link gap-0 data-[status=active]:tex
 
 export function SiteFooter() {
   const lang = getLangParam()
+  const logoPlay = useLogoPlay()
 
   return (
     <footer className="border-t text-sm text-muted-foreground">
@@ -27,9 +31,10 @@ export function SiteFooter() {
               to="/{-$lang}"
               params={{ lang }}
               lang="en"
-              className="inline-flex items-center gap-2 self-start rounded-sm font-mono text-base font-bold tracking-wide text-foreground uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+              {...logoPlay}
+              className="site-logo inline-flex items-center gap-2 self-start rounded-sm font-mono text-base font-bold tracking-wide text-foreground uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
             >
-              <img src="/logo.svg" alt="" width={24} height={24} className="size-6" />
+              <GitscoutLogo width={24} height={24} className="size-6" />
               Gitscout
             </Link>
             <p className="max-w-xs text-pretty">{m.footer_tagline()}</p>

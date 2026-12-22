@@ -7,8 +7,11 @@ import type { CtaPlacement } from "@/schemas/analytics.schema"
 import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { useLogoPlay } from "@/hooks/use-logo-play"
+
 import { AccountButton } from "@/components/shared/AccountButton"
 import { GithubStarButton } from "@/components/shared/GithubStarButton"
+import { GitscoutLogo } from "@/components/shared/icons/GitscoutLogo"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { MobileMenu } from "@/components/shared/MobileMenu"
 import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
@@ -24,6 +27,7 @@ function trackHeaderLink(placement: CtaPlacement) {
 
 export function SiteHeader() {
   const lang = getLangParam()
+  const logoPlay = useLogoPlay()
 
   return (
     // One solid, blurred ground from the start, so the links always read clearly. The bottom margin gives every
@@ -38,10 +42,11 @@ export function SiteHeader() {
           to="/{-$lang}"
           params={{ lang }}
           lang="en"
+          {...logoPlay}
           onClick={trackHeaderLink("header_logo")}
-          className="relative z-10 inline-flex items-center gap-2 rounded-sm font-mono text-base font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:gap-2.5 sm:text-xl"
+          className="site-logo relative z-10 inline-flex items-center gap-2 rounded-sm font-mono text-base font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:gap-2.5 sm:text-xl"
         >
-          <img src="/logo-flat.svg" alt="" width={28} height={28} className="size-6 sm:size-7" />
+          <GitscoutLogo width={28} height={28} className="size-6 sm:size-7" />
           <span className="max-sm:sr-only">Gitscout</span>
         </Link>
         {/* Below md the links move into the bottom sheet, so the landmark goes with them: a screen reader never
