@@ -1,12 +1,24 @@
-[![Gitscout: a gold developer card counting up from 0 to 80 beside the radar chart, scouting report panels and the leaderboard](.github/assets/gitscout-preview.webp)](https://gitscout.io)
+<h1 align="center"><img src="public/logo.svg" alt="" width="40" height="40" align="center" />&nbsp;Gitscout</h1>
 
-# <img src="public/logo.svg" alt="" width="36" height="36" align="center" /> Gitscout
+<p align="center"><strong>Turn any GitHub profile into a collectible card and see where it ranks.</strong></p>
 
-**Turn any GitHub profile into a collectible card and see where it ranks.**
+<p align="center">
+  <a href="https://gitscout.io"><img src=".github/assets/gitscout-hero.webp" alt="A developer card counting up from 0 to 80: the bronze card at 64, the silver one at 74 and the gold one at 80 end up side by side like a hand of cards" width="450" /></a>
+</p>
 
-[![CI](https://github.com/omergulcicek/gitscout/actions/workflows/ci.yml/badge.svg)](https://github.com/omergulcicek/gitscout/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![GitHub stars](https://img.shields.io/github/stars/omergulcicek/gitscout?style=social)](https://github.com/omergulcicek/gitscout/stargazers)
+<p align="center">
+  <a href="https://github.com/omergulcicek/gitscout/actions/workflows/ci.yml"><img src="https://github.com/omergulcicek/gitscout/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
+  <a href="https://github.com/omergulcicek/gitscout/stargazers"><img src="https://img.shields.io/github/stars/omergulcicek/gitscout?style=social" alt="GitHub stars" /></a>
+</p>
 
-[Website](https://gitscout.io) · [Leaderboard](https://gitscout.io/leaderboard) · [Risers](https://gitscout.io/risers) · [2026 recap](https://gitscout.io/recap) · [How ratings work](https://gitscout.io/rating)
+<p align="center">
+  <a href="https://gitscout.io">Website</a> ·
+  <a href="https://gitscout.io/leaderboard">Leaderboard</a> ·
+  <a href="https://gitscout.io/risers">Risers</a> ·
+  <a href="https://gitscout.io/recap">2026 recap</a> ·
+  <a href="https://gitscout.io/rating">How ratings work</a>
+</p>
 
 Type a GitHub username and Gitscout reads the public profile: contributions, repos, stars, followers, pull requests and reviews. A few seconds later you get a card with an overall rating, six stats, a role and a spot on the leaderboard.
 
