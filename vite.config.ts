@@ -41,6 +41,7 @@ const config = defineConfig({
         "/icon-maskable-512.png": STATIC_CACHE,
         "/apple-touch-icon.png": STATIC_CACHE,
         "/logo.svg": STATIC_CACHE,
+        "/logo-flat.svg": STATIC_CACHE,
         "/llms.txt": STATIC_CACHE
       },
       vercel: {
