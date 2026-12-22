@@ -1,6 +1,6 @@
 [![Gitscout: a gold developer card counting up from 0 to 80 beside the radar chart, scouting report panels and the leaderboard](.github/assets/gitscout-preview.webp)](https://gitscout.io)
 
-# Gitscout
+# <img src="public/logo.svg" alt="" width="36" height="36" align="center" /> Gitscout
 
 **Turn any GitHub profile into a collectible card and see where it ranks.**
 
