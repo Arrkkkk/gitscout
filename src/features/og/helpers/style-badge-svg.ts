@@ -4,7 +4,8 @@ import { SMALL_ROWS } from "@/constants/bitmap-font.constants"
 import {
   GITSCOUT_MARK_CELLS,
   GITSCOUT_MARK_PIXELS,
-  GITSCOUT_MARK_SVG
+  GITSCOUT_MARK_SVG,
+  GITSCOUT_MARK_VIEW_BOX
 } from "@/constants/gitscout-mark.constants"
 import {
   LEGO_COLORS,
@@ -532,7 +533,7 @@ export function legoBadgeSvg(input: StyleBadgeInput): string {
   const siteW = textWidth("gitscout.io", 11) + 16 + 16
   parts.push(tileRect(296 - siteW, 428, siteW, 25, colors.tile))
   parts.push(
-    `<svg x="${n(296 - siteW + 8)}" y="434.5" width="12" height="12" viewBox="0 0 64 64" color="${C.ink}">${GITSCOUT_MARK_SVG}</svg>`
+    `<svg x="${n(296 - siteW + 8)}" y="434.5" width="12" height="12" viewBox="${GITSCOUT_MARK_VIEW_BOX}" color="${C.ink}">${GITSCOUT_MARK_SVG}</svg>`
   )
   parts.push(legoText("gitscout.io", 296 - siteW + 24, 440.5, 11))
 
